@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape>
+            <corners android:radius="16dp" />
+            <gradient android:angle="0" android:startColor="#6622D3EE" android:endColor="#668B5CF6" />
+        </shape>
+    </item>
+    <item>
+        <ripple android:color="#55FFFFFF">
+            <item>
+                <shape>
+                    <corners android:radius="16dp" />
+                    <gradient android:angle="0" android:startColor="@color/orbit_cyan"
+                        android:centerColor="#7C9BFF" android:endColor="@color/orbit_violet" />
+                </shape>
+            </item>
+        </ripple>
+    </item>
+</selector>

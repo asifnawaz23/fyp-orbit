@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="OrbitView">
+        <!-- Vertical position of the orbit system as a fraction of the view height. -->
+        <attr name="orbitCenterY" format="float" />
+        <!-- Size multiplier for the orbit system. -->
+        <attr name="orbitScale" format="float" />
+    </declare-styleable>
+    <declare-styleable name="TiltCardView">
+        <!-- Maximum 3D tilt in degrees while touched. 0 disables tilt. -->
+        <attr name="maxTilt" format="float" />
+    </declare-styleable>
+</resources>

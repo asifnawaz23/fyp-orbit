@@ -1,0 +1,13 @@
+{
+  "name": "fyp-orbit-rules-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npx firebase emulators:exec --only firestore --project demo-fyp-orbit \"node --test firestore.rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.1.0",
+    "firebase-tools": "^14.0.0"
+  }
+}

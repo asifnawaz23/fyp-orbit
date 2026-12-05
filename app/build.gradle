@@ -1,0 +1,82 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Hosted Firebase is used only when the real config file is present locally (it is git-ignored).
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+}
+
+def useEmulator = (project.findProperty('fypOrbit.useEmulator') ?: 'true').toString()
+def emulatorHost = (project.findProperty('fypOrbit.emulatorHost') ?: '10.0.2.2').toString()
+
+android {
+    namespace 'com.fyporbit.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.fyporbit.app'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '0.2.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+
+        buildConfigField 'String', 'FIREBASE_PROJECT_ID', '"demo-fyp-orbit"'
+        buildConfigField 'int', 'MAX_LOGIN_ATTEMPTS', '5'
+        buildConfigField 'long', 'INACTIVITY_TIMEOUT_MS', '900000L' // 15 minutes
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField 'boolean', 'USE_FIREBASE_EMULATOR', useEmulator
+            buildConfigField 'String', 'EMULATOR_HOST', "\"${emulatorHost}\""
+        }
+        release {
+            // Release never talks to emulators and is shrunk/obfuscated with R8.
+            buildConfigField 'boolean', 'USE_FIREBASE_EMULATOR', 'false'
+            buildConfigField 'String', 'EMULATOR_HOST', '""'
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+        disable 'GradleDependency', 'NewerVersionAvailable', 'AndroidGradlePluginVersion', 'OldTargetApi'
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+}

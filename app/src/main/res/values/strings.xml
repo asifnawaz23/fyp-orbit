@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FYP Orbit</string>
+    <string name="app_title_caps">FYP ORBIT</string>
+    <string name="app_tagline">From group formation to defense, in one orbit.</string>
+    <string name="env_badge">Local emulator · fictional data</string>
+
+    <!-- Login -->
+    <string name="login_welcome">Welcome back</string>
+    <string name="login_subtitle">Sign in with your university email</string>
+    <string name="label_email">University email</string>
+    <string name="label_password">Password</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_new_student">New student? Create an account</string>
+    <string name="login_staff_note">Staff accounts are issued by the FYP coordinator.</string>
+    <string name="login_locked">Too many wrong attempts. Try again in %1$d s.</string>
+    <string name="network_retry_hint">Connection problem.</string>
+    <string name="action_retry">Retry</string>
+    <string name="cd_signing_in">Signing in</string>
+
+    <!-- Sign up -->
+    <string name="signup_title">Create student account</string>
+    <string name="signup_subtitle">Staff roles cannot be chosen here. They are assigned by the department.</string>
+    <string name="label_full_name">Full name</string>
+    <string name="label_confirm_password">Confirm password</string>
+    <string name="action_create_account">Create account</string>
+    <string name="password_hint_rules">8+ characters with letters, numbers and a symbol</string>
+    <string name="strength_none">Password strength</string>
+    <string name="strength_weak">Weak</string>
+    <string name="strength_fair">Fair</string>
+    <string name="strength_good">Good</string>
+    <string name="strength_strong">Strong</string>
+    <string name="cd_back">Back</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_greeting">%1$s, %2$s</string>
+    <string name="dashboard_focus_label">TODAY\'S FOCUS</string>
+    <string name="dashboard_modules">Your modules</string>
+    <string name="tile_arrives">Arrives in %1$s</string>
+    <string name="tile_not_ready">%1$s is built in phase %2$s. It is not available yet.</string>
+    <string name="cd_sign_out">Sign out</string>
+    <string name="sign_out_title">Sign out?</string>
+    <string name="sign_out_message">Your session on this phone will end. Unsaved screens will be cleared.</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_cancel">Cancel</string>
+</resources>
