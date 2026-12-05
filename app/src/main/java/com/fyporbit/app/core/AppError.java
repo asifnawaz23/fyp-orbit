@@ -14,6 +14,11 @@ public final class AppError {
         NETWORK,
         PERMISSION_DENIED,
         PROFILE,
+        VALIDATION,
+        CONFLICT,
+        CAPACITY,
+        NOT_FOUND,
+        UPLOAD,
         UNKNOWN
     }
 
@@ -35,6 +40,6 @@ public final class AppError {
 
     /** Retrying makes sense for network problems only. */
     public boolean isRetryable() {
-        return kind == Kind.NETWORK;
+        return kind == Kind.NETWORK || kind == Kind.UPLOAD;
     }
 }

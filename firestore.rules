@@ -1,32 +1,39 @@
 rules_version = '2';
 
-// FYP Orbit — Firestore security rules.
+// FYP Orbit — Firestore security rules (P1 + P2).
 // Default deny: anything not matched below is refused. The Android app is NOT trusted;
-// these rules are what stop a modified app or a direct REST call.
+// these rules are the backend that stops a modified app or a direct REST call.
+// Multi-document operations (join, submit, review, assign) are checked with getAfter(), so every
+// document in one transaction must agree with the others or the whole write is rejected.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    function isSelf(uid) {
-      return signedIn() && request.auth.uid == uid;
-    }
-
-    function validName(name) {
-      return name is string && name.size() >= 2 && name.size() <= 60;
-    }
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function isSelf(id) { return signedIn() && uid() == id; }
+    function docPath(p) { return path('/databases/' + database + '/documents/' + p); }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasRole(r) { return signedIn() && me().role == r; }
+    function isCommittee() { return hasRole('committee'); }
+    function isCoordinator() { return hasRole('coordinator'); }
+    function isStudent() { return hasRole('student'); }
+    function groupOf(gid) { return get(/databases/$(database)/documents/groups/$(gid)).data; }
+    function isMemberOf(gid) { return signedIn() && uid() in groupOf(gid).memberUids; }
+    function supervises(gid) { return signedIn() && groupOf(gid).get('supervisorUid', null) == uid(); }
+    function canSeeGroup(gid) { return isMemberOf(gid) || supervises(gid) || isCommittee() || isCoordinator(); }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function validName(name) { return name is string && name.size() >= 2 && name.size() <= 60; }
+    function strLen(s, lo, hi) { return s is string && s.size() >= lo && s.size() <= hi; }
 
     // ---------- users/{uid}: role profiles ----------
-    match /users/{uid} {
-      // P1: a user reads only their own profile. Staff-wide reads arrive with P2 (committee/supervisor).
-      allow get: if isSelf(uid);
-      allow list: if false;
+    match /users/{userId} {
+      allow get: if isSelf(userId) || isCommittee() || isCoordinator();
+      // Committee lists supervisors when allocating.
+      allow list: if isCommittee() || isCoordinator();
 
-      // Self sign-up may create ONLY a student profile, with exactly these fields.
-      // A request with role "committee", "coordinator", etc. is rejected here.
-      allow create: if isSelf(uid)
+      // Self sign-up may create ONLY a student profile with exactly these fields.
+      allow create: if isSelf(userId)
         && request.resource.data.keys().hasOnly(['role', 'name', 'email', 'skills', 'active', 'createdAt'])
         && request.resource.data.role == 'student'
         && validName(request.resource.data.name)
@@ -36,15 +43,191 @@ service cloud.firestore {
         && request.resource.data.active == true
         && request.resource.data.createdAt == request.time;
 
-      // A user may edit harmless profile fields, never role, active flag, email, cap or timestamps.
-      allow update: if isSelf(uid)
-        && !request.resource.data.diff(resource.data).affectedKeys()
-              .hasAny(['role', 'active', 'email', 'createdAt', 'maxGroups'])
-        && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['name', 'skills', 'expertise', 'available'])
-        && validName(request.resource.data.name);
+      allow update: if isSelf(userId) && (
+        // (a) harmless profile fields; never role, active, email, cap, groupId
+        (changed().hasOnly(['name', 'skills', 'expertise', 'available'])
+          && validName(request.resource.data.name)
+          && request.resource.data.get('expertise', []) is list
+          && request.resource.data.get('expertise', []).size() <= 20
+          && request.resource.data.get('available', true) is bool)
+        ||
+        // (b) a student records the ONE group they created/joined, in the same transaction
+        (changed().hasOnly(['groupId'])
+          && resource.data.role == 'student'
+          && resource.data.get('groupId', null) == null
+          && request.resource.data.groupId is string
+          && userId in getAfter(docPath('groups/' + request.resource.data.groupId)).data.memberUids)
+      );
 
       allow delete: if false;
+    }
+
+    // ---------- invites/{code}: one-time-readable join codes ----------
+    match /invites/{code} {
+      // A student can look up one code they were given; listing (guessing) is impossible.
+      allow get: if isStudent();
+      allow list: if false;
+      allow create: if isStudent()
+        && request.resource.data.keys().hasOnly(['groupId', 'createdBy', 'active', 'createdAt'])
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time
+        && getAfter(docPath('groups/' + request.resource.data.groupId)).data.leaderUid == uid()
+        && getAfter(docPath('groups/' + request.resource.data.groupId)).data.inviteCode == code;
+      allow update, delete: if false;
+    }
+
+    // ---------- groups/{gid} ----------
+    match /groups/{gid} {
+      allow get: if canSeeGroup(gid);
+      // Queries: a supervisor lists own groups; committee/coordinator list all.
+      allow list: if isCommittee() || isCoordinator()
+        || (signedIn() && resource.data.get('supervisorUid', null) == uid());
+
+      // Create: a student without a group becomes leader and sole member.
+      allow create: if isStudent()
+        && me().get('groupId', null) == null
+        && request.resource.data.keys().hasOnly(['name', 'leaderUid', 'memberUids', 'memberNames',
+             'inviteCode', 'supervisorUid', 'supervisorName', 'stage', 'maxMembers', 'createdAt', 'updatedAt'])
+        && strLen(request.resource.data.name, 3, 40)
+        && request.resource.data.leaderUid == uid()
+        && request.resource.data.memberUids == [uid()]
+        && request.resource.data.memberNames.keys().hasOnly([uid()])
+        && request.resource.data.supervisorUid == null
+        && request.resource.data.supervisorName == null
+        && request.resource.data.stage == 'forming'
+        && request.resource.data.maxMembers == 4
+        && request.resource.data.inviteCode is string && request.resource.data.inviteCode.size() == 6
+        && request.resource.data.createdAt == request.time
+        && getAfter(docPath('users/' + uid())).data.groupId == gid
+        && getAfter(docPath('invites/' + request.resource.data.inviteCode)).data.groupId == gid;
+
+      allow update: if
+        // Join: a student without a group adds exactly themself, using a valid invite for THIS group.
+        (isStudent()
+          && !(uid() in resource.data.memberUids)
+          && me().get('groupId', null) == null
+          && changed().hasOnly(['memberUids', 'memberNames', 'lastJoinCode', 'updatedAt'])
+          && request.resource.data.memberUids == resource.data.memberUids.concat([uid()])
+          && request.resource.data.memberUids.size() <= resource.data.maxMembers
+          && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([uid()])
+          && validName(request.resource.data.memberNames[uid()])
+          && get(docPath('invites/' + request.resource.data.lastJoinCode)).data.groupId == gid
+          && get(docPath('invites/' + request.resource.data.lastJoinCode)).data.active == true
+          && request.resource.data.updatedAt == request.time
+          && getAfter(docPath('users/' + uid())).data.groupId == gid)
+        ||
+        // Assign / reassign supervisor: committee only, approved proposal, loads updated in the same transaction.
+        (isCommittee()
+          && changed().hasOnly(['supervisorUid', 'supervisorName', 'stage', 'updatedAt'])
+          && get(docPath('proposals/' + gid)).data.status == 'approved'
+          && request.resource.data.stage == 'assigned'
+          && request.resource.data.supervisorUid is string
+          && request.resource.data.supervisorUid != resource.data.get('supervisorUid', null)
+          && request.resource.data.updatedAt == request.time
+          && gid in getAfter(docPath('supervisorLoads/' + request.resource.data.supervisorUid)).data.groupIds
+          && (resource.data.get('supervisorUid', null) == null
+              || !(gid in getAfter(docPath('supervisorLoads/' + resource.data.supervisorUid)).data.groupIds)));
+
+      allow delete: if false;
+    }
+
+    // ---------- supervisorLoads/{supervisorUid}: capacity counters ----------
+    match /supervisorLoads/{supId} {
+      allow read: if isCommittee() || isCoordinator() || isSelf(supId);
+      allow create, delete: if false; // provisioned by a trusted admin with the departmental cap
+      allow update: if isCommittee()
+        && changed().hasOnly(['assignedCount', 'groupIds', 'lastGroupId', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.assignedCount == request.resource.data.groupIds.size()
+        && (
+          // take one slot: never above the cap; the group must now point at this supervisor
+          (request.resource.data.groupIds == resource.data.groupIds.concat([request.resource.data.lastGroupId])
+            && !(request.resource.data.lastGroupId in resource.data.groupIds)
+            && request.resource.data.assignedCount <= resource.data.cap
+            && getAfter(docPath('groups/' + request.resource.data.lastGroupId)).data.supervisorUid == supId)
+          ||
+          // release one slot: the group must now point at someone else
+          (request.resource.data.lastGroupId in resource.data.groupIds
+            && request.resource.data.groupIds == resource.data.groupIds.removeAll([request.resource.data.lastGroupId])
+            && getAfter(docPath('groups/' + request.resource.data.lastGroupId)).data.supervisorUid != supId)
+        );
+    }
+
+    // ---------- proposals/{gid}: one proposal per group ----------
+    match /proposals/{pid} {
+      function proposalAfter() { return getAfter(docPath('proposals/' + pid)).data; }
+
+      allow get: if canSeeGroup(pid);
+      allow list: if isCommittee() || isCoordinator();
+
+      // First submission (revision 1) by a group member.
+      allow create: if isMemberOf(pid)
+        && request.resource.data.keys().hasOnly(['groupId', 'groupName', 'title', 'domain', 'status',
+             'currentRevision', 'submittedAt', 'updatedAt', 'lastRequestId'])
+        && request.resource.data.groupId == pid
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.currentRevision == 1
+        && request.resource.data.submittedAt == request.time
+        && existsAfter(docPath('proposals/' + pid + '/revisions/1'));
+
+      allow update: if
+        // Resubmission after "changes requested": revision number must be exactly +1.
+        (isMemberOf(pid)
+          && resource.data.status == 'changes_requested'
+          && changed().hasOnly(['title', 'domain', 'status', 'currentRevision', 'submittedAt', 'updatedAt', 'lastRequestId'])
+          && request.resource.data.status == 'submitted'
+          && request.resource.data.currentRevision == resource.data.currentRevision + 1
+          && request.resource.data.submittedAt == request.time
+          && existsAfter(docPath('proposals/' + pid + '/revisions/' + string(request.resource.data.currentRevision))))
+        ||
+        // Committee decision on the CURRENT submitted revision; a stale decision is rejected.
+        (isCommittee()
+          && resource.data.status == 'submitted'
+          && changed().hasOnly(['status', 'lastRemark', 'lastReviewerName', 'lastReviewId', 'reviewedRevision', 'updatedAt'])
+          && request.resource.data.status in ['approved', 'changes_requested', 'rejected']
+          && request.resource.data.reviewedRevision == resource.data.currentRevision
+          && getAfter(docPath('proposals/' + pid + '/reviews/' + request.resource.data.lastReviewId)).data.outcome == request.resource.data.status
+          && getAfter(docPath('proposals/' + pid + '/reviews/' + request.resource.data.lastReviewId)).data.revision == resource.data.currentRevision);
+
+      allow delete: if false;
+
+      // Immutable revision history.
+      match /revisions/{rev} {
+        allow read: if canSeeGroup(pid);
+        allow create: if isMemberOf(pid)
+          && rev == string(proposalAfter().currentRevision)
+          && request.resource.data.keys().hasOnly(['revision', 'title', 'domain', 'description', 'objectives',
+               'technologies', 'storagePath', 'fileName', 'fileSize', 'authorUid', 'authorName', 'requestId', 'createdAt'])
+          && request.resource.data.revision == proposalAfter().currentRevision
+          && request.resource.data.authorUid == uid()
+          && request.resource.data.createdAt == request.time
+          && strLen(request.resource.data.title, 5, 120)
+          && strLen(request.resource.data.domain, 2, 60)
+          && strLen(request.resource.data.description, 30, 4000)
+          && strLen(request.resource.data.objectives, 10, 2000)
+          && request.resource.data.technologies is list
+          && request.resource.data.technologies.size() >= 1
+          && request.resource.data.technologies.size() <= 10
+          && (request.resource.data.storagePath == null
+              || request.resource.data.storagePath.matches('groups/' + pid + '/proposals/' + rev + '/[A-Za-z0-9-]+[.]pdf'));
+        allow update, delete: if false;
+      }
+
+      // Immutable reviews, each linked to the revision it judged.
+      match /reviews/{reviewId} {
+        allow read: if canSeeGroup(pid);
+        allow create: if isCommittee()
+          && request.resource.data.keys().hasOnly(['revision', 'reviewerUid', 'reviewerName', 'outcome', 'remark', 'createdAt'])
+          && request.resource.data.reviewerUid == uid()
+          && request.resource.data.revision == proposalAfter().reviewedRevision
+          && request.resource.data.outcome == proposalAfter().status
+          && request.resource.data.outcome in ['approved', 'changes_requested', 'rejected']
+          && strLen(request.resource.data.remark, 0, 2000)
+          && (request.resource.data.outcome == 'approved' || request.resource.data.remark.size() > 0)
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
     }
 
     // Everything else is closed until its phase adds a narrow rule.

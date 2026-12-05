@@ -1,0 +1,38 @@
+package com.fyporbit.app.ui.dashboard;
+
+import android.content.Context;
+import android.content.Intent;
+
+import androidx.annotation.Nullable;
+
+import com.fyporbit.app.data.model.Module;
+import com.fyporbit.app.ui.committee.AllocationActivity;
+import com.fyporbit.app.ui.committee.ReviewQueueActivity;
+import com.fyporbit.app.ui.faculty.ExpertiseActivity;
+import com.fyporbit.app.ui.group.GroupActivity;
+import com.fyporbit.app.ui.supervisor.SupervisedGroupsActivity;
+
+/** Maps a dashboard module to its screen. Returns null for modules of later phases. */
+public final class ModuleRouter {
+
+    private ModuleRouter() {
+    }
+
+    @Nullable
+    public static Intent intentFor(Context c, Module module) {
+        switch (module) {
+            case GROUP_AND_PROPOSAL:
+                return new Intent(c, GroupActivity.class);
+            case REVIEW_QUEUE:
+                return new Intent(c, ReviewQueueActivity.class);
+            case ALLOCATION:
+                return new Intent(c, AllocationActivity.class);
+            case ASSIGNED_GROUPS:
+                return new Intent(c, SupervisedGroupsActivity.class);
+            case FACULTY_PROFILE:
+                return new Intent(c, ExpertiseActivity.class);
+            default:
+                return null;
+        }
+    }
+}

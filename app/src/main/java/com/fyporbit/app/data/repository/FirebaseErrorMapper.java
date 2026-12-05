@@ -1,6 +1,7 @@
 package com.fyporbit.app.data.repository;
 
 import com.fyporbit.app.core.AppError;
+import com.fyporbit.app.core.DomainException;
 import com.fyporbit.app.data.model.ProfileException;
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
@@ -9,6 +10,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.storage.StorageException;
 
 /**
  * Converts Firebase exceptions into safe messages. "Wrong password" and "no such user" get the
@@ -20,6 +22,25 @@ final class FirebaseErrorMapper {
     }
 
     static AppError map(Exception e) {
+        // Business-rule failures raised inside our own transactions keep their exact message.
+        Throwable t = e;
+        for (int depth = 0; t != null && depth < 4; depth++, t = t.getCause()) {
+            if (t instanceof DomainException) return ((DomainException) t).getError();
+        }
+        if (e instanceof StorageException) {
+            int code = ((StorageException) e).getErrorCode();
+            if (code == StorageException.ERROR_NOT_AUTHORIZED) {
+                return new AppError(AppError.Kind.PERMISSION_DENIED, "You are not allowed to access this file.");
+            }
+            if (code == StorageException.ERROR_OBJECT_NOT_FOUND) {
+                return new AppError(AppError.Kind.NOT_FOUND, "The PDF could not be found.");
+            }
+            return new AppError(AppError.Kind.UPLOAD, "File transfer failed. Check internet and retry.");
+        }
+        if (e instanceof FirebaseFirestoreException
+                && ((FirebaseFirestoreException) e).getCode() == FirebaseFirestoreException.Code.ABORTED) {
+            return new AppError(AppError.Kind.CONFLICT, "Someone else changed this at the same time. Try again.");
+        }
         if (e instanceof ProfileException) {
             return new AppError(AppError.Kind.PROFILE, e.getMessage());
         }

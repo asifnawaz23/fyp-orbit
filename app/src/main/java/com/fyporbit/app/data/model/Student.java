@@ -1,6 +1,7 @@
 package com.fyporbit.app.data.model;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.fyporbit.app.R;
 
@@ -13,10 +14,24 @@ import java.util.List;
 public class Student extends User {
 
     private final List<String> skills;
+    @Nullable
+    private final String groupId;
 
     public Student(@NonNull String uid, @NonNull String name, @NonNull String email, List<String> skills) {
+        this(uid, name, email, skills, null);
+    }
+
+    public Student(@NonNull String uid, @NonNull String name, @NonNull String email, List<String> skills,
+                   @Nullable String groupId) {
         super(uid, name, email);
         this.skills = skills == null ? new ArrayList<>() : new ArrayList<>(skills);
+        this.groupId = groupId;
+    }
+
+    /** The one group this student belongs to, or null before creating/joining. */
+    @Nullable
+    public String getGroupId() {
+        return groupId;
     }
 
     /** Defensive copy: callers cannot change the student's skills from outside. */
@@ -37,11 +52,10 @@ public class Student extends User {
     @Override
     public List<DashboardTile> getDashboardTiles() {
         return Arrays.asList(
-                new DashboardTile("My Group", "Create or join with an invite", R.drawable.ic_tile_group, "P2"),
-                new DashboardTile("Proposal", "Submit, revise and track versions", R.drawable.ic_tile_proposal, "P2"),
-                new DashboardTile("Tasks", "Your assigned work and deadlines", R.drawable.ic_tile_tasks, "P3"),
-                new DashboardTile("Meetings", "Join calls and check in by QR", R.drawable.ic_tile_meeting, "P4"),
-                new DashboardTile("Group Chat", "Talk with members and supervisor", R.drawable.ic_tile_chat, "P4"),
-                new DashboardTile("Results", "Published grades and reports", R.drawable.ic_tile_grade, "P6"));
+                DashboardTile.ready(Module.GROUP_AND_PROPOSAL, "Group & Proposal", "Create or join, submit and revise", R.drawable.ic_tile_group),
+                new DashboardTile(Module.TASKS, "Tasks", "Your assigned work and deadlines", R.drawable.ic_tile_tasks, "P3"),
+                new DashboardTile(Module.MEETINGS, "Meetings", "Join calls and check in by QR", R.drawable.ic_tile_meeting, "P4"),
+                new DashboardTile(Module.CHAT, "Group Chat", "Talk with members and supervisor", R.drawable.ic_tile_chat, "P4"),
+                new DashboardTile(Module.RESULTS, "Results", "Published grades and reports", R.drawable.ic_tile_grade, "P6"));
     }
 }

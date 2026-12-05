@@ -7,12 +7,19 @@ import com.fyporbit.app.core.security.Clock;
 import com.fyporbit.app.core.security.LoginAttemptLimiter;
 import com.fyporbit.app.core.security.PrefsAttemptStore;
 import com.fyporbit.app.core.security.SessionGuard;
+import com.fyporbit.app.data.repository.AllocationRepository;
 import com.fyporbit.app.data.repository.AuthRepository;
+import com.fyporbit.app.data.repository.FirestoreAllocationRepository;
+import com.fyporbit.app.data.repository.FirestoreGroupRepository;
+import com.fyporbit.app.data.repository.FirestoreProposalRepository;
+import com.fyporbit.app.data.repository.GroupRepository;
+import com.fyporbit.app.data.repository.ProposalRepository;
 import com.fyporbit.app.data.repository.FirebaseAuthRepository;
 import com.fyporbit.app.data.repository.FirestoreUserRepository;
 import com.fyporbit.app.data.repository.UserRepository;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.storage.FirebaseStorage;
 
 /**
  * Singleton that builds and shares app-wide objects in one place, so Activities never
@@ -26,6 +33,10 @@ public final class ServiceLocator {
     private final SessionGuard sessionGuard;
     private final LoginAttemptLimiter loginLimiter;
     private AuthRepository authRepository;
+    private UserRepository userRepository;
+    private GroupRepository groupRepository;
+    private ProposalRepository proposalRepository;
+    private AllocationRepository allocationRepository;
 
     private ServiceLocator(Context appContext) {
         sessionGuard = new SessionGuard(Clock.SYSTEM, BuildConfig.INACTIVITY_TIMEOUT_MS);
@@ -44,10 +55,33 @@ public final class ServiceLocator {
 
     public synchronized AuthRepository authRepository() {
         if (authRepository == null) {
-            UserRepository users = new FirestoreUserRepository(FirebaseFirestore.getInstance());
-            authRepository = new FirebaseAuthRepository(FirebaseAuth.getInstance(), users);
+            authRepository = new FirebaseAuthRepository(FirebaseAuth.getInstance(), userRepository());
         }
         return authRepository;
+    }
+
+    public synchronized UserRepository userRepository() {
+        if (userRepository == null) userRepository = new FirestoreUserRepository(FirebaseFirestore.getInstance());
+        return userRepository;
+    }
+
+    public synchronized GroupRepository groupRepository() {
+        if (groupRepository == null) groupRepository = new FirestoreGroupRepository(FirebaseFirestore.getInstance());
+        return groupRepository;
+    }
+
+    public synchronized ProposalRepository proposalRepository() {
+        if (proposalRepository == null) {
+            proposalRepository = new FirestoreProposalRepository(FirebaseFirestore.getInstance(), FirebaseStorage.getInstance());
+        }
+        return proposalRepository;
+    }
+
+    public synchronized AllocationRepository allocationRepository() {
+        if (allocationRepository == null) {
+            allocationRepository = new FirestoreAllocationRepository(FirebaseFirestore.getInstance());
+        }
+        return allocationRepository;
     }
 
     public SessionManager sessionManager() {

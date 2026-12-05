@@ -53,9 +53,19 @@ public class TileAdapter extends RecyclerView.Adapter<TileAdapter.TileHolder> {
         b.tileIcon.setImageResource(tile.getIconRes());
         b.tileTitle.setText(tile.getTitle());
         b.tileSubtitle.setText(tile.getSubtitle());
-        b.tileBadge.setText(b.getRoot().getContext().getString(R.string.tile_arrives, tile.getArrivesIn()));
-        b.getRoot().setContentDescription(tile.getTitle() + ". " + tile.getSubtitle()
-                + ". Arrives in phase " + tile.getArrivesIn());
+        android.content.Context ctx = b.getRoot().getContext();
+        if (tile.isAvailable()) {
+            b.tileBadge.setText(R.string.tile_open);
+            b.tileBadge.setTextColor(ctx.getColor(R.color.status_success));
+            b.tileBadge.setBackgroundResource(R.drawable.bg_env_badge);
+            b.getRoot().setContentDescription(tile.getTitle() + ". " + tile.getSubtitle());
+        } else {
+            b.tileBadge.setText(ctx.getString(R.string.tile_arrives, tile.getArrivesIn()));
+            b.tileBadge.setTextColor(ctx.getColor(R.color.orbit_amber));
+            b.tileBadge.setBackgroundResource(R.drawable.bg_badge);
+            b.getRoot().setContentDescription(tile.getTitle() + ". " + tile.getSubtitle()
+                    + ". Arrives in phase " + tile.getArrivesIn());
+        }
         b.getRoot().setOnClickListener(v -> {
             int current = holder.getBindingAdapterPosition();
             if (current != RecyclerView.NO_POSITION) listener.onTileClick(tiles.get(current));

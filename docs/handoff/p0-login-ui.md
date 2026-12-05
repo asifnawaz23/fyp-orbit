@@ -54,7 +54,8 @@ finger. Empty or invalid fields show an inline red error under the field and the
 | `.\gradlew.bat assembleDebug` | PASS, 2026-12-05, APK 11.4 MB at `app/build/outputs/apk/debug/app-debug.apk` |
 | `.\gradlew.bat testDebugUnitTest` | PASS — `InputValidatorTest` 11/11 |
 | `.\gradlew.bat lintDebug` | PASS — 0 errors, 0 warnings |
-| `LoginActivityTest.emptyEmail_showsInlineError` (instrumented) | Written and compiles. **Pending**: not run — Android emulator refused to start (C: drive had 1.2 GB free). |
-| Pixel 7 phone check | **Pending** |
+| `LoginActivityTest.emptyEmail_showsInlineError` (instrumented) | PASS on Pixel_7 AVD, Android 16 (2026-12-05) |
+| Manual AVD check | Empty email → "Email is required"; malformed email → "Enter a valid email address"; form readable with keyboard open |
+| Physical Pixel 7 phone | **Pending** |
 
-Next action: free disk space or plug in the Pixel, then run `.\gradlew.bat connectedDebugAndroidTest`.
+Next action: repeat section 5 on the physical Pixel 7.

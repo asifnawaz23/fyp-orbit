@@ -3,8 +3,9 @@
 Native Android app (Java + XML + Firebase) that follows one university Final Year Project from
 group formation to defense and archive. Roles: Student, Committee, Supervisor, Faculty, Coordinator.
 
-**Status:** P0 (3D animated login) and P1 (auth, five roles, session security) are built and tested on
-the PC. Device test pending. See [PROGRESS.md](PROGRESS.md).
+**Status:** P0 (3D animated login), P1 (auth, five roles, session security) and P2 (groups, invite codes,
+versioned proposals with PDFs, committee review, capacity-safe supervisor allocation) are built and verified
+on the Android emulator with the local Firebase Emulator Suite. Physical phone pending. See [PROGRESS.md](PROGRESS.md).
 
 | Document | Purpose |
 |---|---|
@@ -15,6 +16,11 @@ the PC. Device test pending. See [PROGRESS.md](PROGRESS.md).
 | TEST_RESULTS.md, VIVA.md, DEMO.md | Added at P7 |
 
 APK (after building): `app/build/outputs/apk/debug/app-debug.apk`
+
+## Screens (Android emulator, fictional data)
+| Login | Student dashboard | Changes requested | History | Allocation |
+|---|---|---|---|---|
+| <img src="docs/screenshots/login.png" width="160"> | <img src="docs/screenshots/student-dashboard.png" width="160"> | <img src="docs/screenshots/changes-requested.png" width="160"> | <img src="docs/screenshots/proposal-history.png" width="160"> | <img src="docs/screenshots/allocation.png" width="160"> |
 
 ## Tech stack
 Java 17 · XML Views · Material 3 · ViewBinding · ViewModel + LiveData · Firebase Auth + Firestore ·
@@ -28,10 +34,14 @@ app/src/main/java/com/fyporbit/app/
   core/validation/            InputValidator, ValidationResult  (pure Java, unit tested)
   core/security/              LoginAttemptLimiter, SessionGuard, Clock, AttemptStore
   data/model/                 abstract User → Student, Supervisor, Faculty, CommitteeMember, Coordinator; Role; UserFactory
-  data/repository/            AuthRepository / UserRepository interfaces + Firebase implementations
+  data/model/ (P2)            Group, Proposal, ProposalRevision, ProposalReview, ProposalStatus, SupervisorLoad …
+  data/repository/            Auth / User / Group / Proposal / Allocation interfaces + Firebase implementations
   ui/base/SecureActivity      shared security for every screen
   ui/auth/                    LoginActivity, SignUpActivity, ViewModels, AuthUiState
-  ui/dashboard/               DashboardActivity, TileAdapter
+  ui/dashboard/               DashboardActivity, TileAdapter, ModuleRouter
+  ui/group, ui/proposal       GroupActivity, ProposalFormActivity, ProposalDetailActivity (+ ViewModels)
+  ui/committee, ui/supervisor ReviewQueueActivity, AllocationActivity, SupervisedGroupsActivity
+  ui/faculty, ui/common       ExpertiseActivity; RecordListActivity (template), RecordAdapter, ActionState
   ui/widget/                  OrbitView (3D canvas animation), TiltCardView, Motion
 ```
 
@@ -52,7 +62,7 @@ app/src/main/java/com/fyporbit/app/
 cd tools\rules-tests; npm install; npm test; cd ..\..
 ```
 ```powershell
-npx --prefix tools/rules-tests firebase emulators:start --only auth,firestore --project demo-fyp-orbit
+npx --prefix tools/rules-tests firebase emulators:start --only auth,firestore,storage --project demo-fyp-orbit
 ```
    In a second terminal:
 ```powershell
@@ -60,10 +70,14 @@ node tools/seed/seed-emulator.mjs
 ```
 4. Run the app on the Android emulator (it reaches the PC at 10.0.2.2). For a USB phone:
 ```powershell
-adb reverse tcp:9099 tcp:9099; adb reverse tcp:8080 tcp:8080
+adb reverse tcp:9099 tcp:9099; adb reverse tcp:8080 tcp:8080; adb reverse tcp:9199 tcp:9199
 ```
    and set `fypOrbit.emulatorHost=127.0.0.1` in `gradle.properties`.
-5. Hosted Firebase: see section 5 of [docs/handoff/p1-auth-roles.md](docs/handoff/p1-auth-roles.md).
+5. Device tests (emulator + Firebase emulators running and seeded):
+```powershell
+.\gradlew.bat connectedDebugAndroidTest
+```
+6. Hosted Firebase: see section 5 of [docs/handoff/p1-auth-roles.md](docs/handoff/p1-auth-roles.md).
    Never commit `app/google-services.json`.
 
 All accounts and records in the seed script are fictional (`example.edu`).

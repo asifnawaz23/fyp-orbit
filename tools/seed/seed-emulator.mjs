@@ -15,9 +15,14 @@ const DEV_PASSWORD = 'Orbit#Dev2026'; // emulator-only fictional password
 const ACCOUNTS = [
   { email: 'student.a@example.edu', name: 'Ayesha Khan', role: 'student', skills: ['Java', 'Android'] },
   { email: 'student.b@example.edu', name: 'Bilal Ahmed', role: 'student', skills: ['Python', 'ML'] },
+  { email: 'student.c@example.edu', name: 'Chand Bibi', role: 'student', skills: ['Web', 'React'] },
+  { email: 'student.d@example.edu', name: 'Danish Ali', role: 'student', skills: ['Networks'] },
   { email: 'committee@example.edu', name: 'Dr. Sara Malik', role: 'committee' },
-  { email: 'supervisor1@example.edu', name: 'Dr. Usman Tariq', role: 'supervisor', maxGroups: 3 },
-  { email: 'supervisor2@example.edu', name: 'Ms. Hina Raza', role: 'supervisor', maxGroups: 3 },
+  { email: 'committee2@example.edu', name: 'Dr. Imran Shah', role: 'committee' },
+  { email: 'supervisor1@example.edu', name: 'Dr. Usman Tariq', role: 'supervisor', maxGroups: 3,
+    expertise: ['Artificial Intelligence', 'Mobile Applications'], available: true },
+  { email: 'supervisor2@example.edu', name: 'Ms. Hina Raza', role: 'supervisor', maxGroups: 3,
+    expertise: ['Web Development', 'Cyber Security'], available: true },
   { email: 'faculty@example.edu', name: 'Mr. Kamran Ali', role: 'faculty', expertise: ['Networks'], available: true },
   { email: 'coordinator@example.edu', name: 'Dr. Nadia Hussain', role: 'coordinator' },
 ];
@@ -58,19 +63,44 @@ async function writeProfile(uid, account) {
   const { email, name, role, ...rest } = account;
   const doc = { role, name, email, active: true, ...rest };
   // "Bearer owner" is the emulator's admin bypass: it skips security rules, like a trusted server.
-  const res = await fetch(`${FIRESTORE}/users/${uid}`, {
+  // updateMask: touch only seeded fields, so re-seeding never erases a student's groupId.
+  const fields = toFields(doc);
+  const mask = Object.keys(fields).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&');
+  const res = await fetch(`${FIRESTORE}/users/${uid}?${mask}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
-    body: JSON.stringify({ fields: toFields(doc) }),
+    body: JSON.stringify({ fields }),
   });
   if (!res.ok) throw new Error(`Profile write failed for ${email}: ${await res.text()}`);
+}
+
+// Supervisor capacity counter (trusted admin path). Created only if missing, so re-running the
+// seed never wipes real assignments. cap = departmental default of 3 groups.
+async function ensureLoad(uid, cap) {
+  const url = `${FIRESTORE}/supervisorLoads/${uid}`;
+  const existing = await fetch(url, { headers: { Authorization: 'Bearer owner' } });
+  if (existing.ok) return 'kept';
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
+    body: JSON.stringify({ fields: {
+      supervisorUid: { stringValue: uid },
+      cap: { integerValue: String(cap) },
+      assignedCount: { integerValue: '0' },
+      groupIds: { arrayValue: { values: [] } },
+    } }),
+  });
+  if (!res.ok) throw new Error(`Load write failed for ${uid}: ${await res.text()}`);
+  return 'created';
 }
 
 try {
   for (const account of ACCOUNTS) {
     const uid = await ensureAuthUser(account.email);
     await writeProfile(uid, account);
-    console.log(`OK  ${account.role.padEnd(11)} ${account.email}`);
+    let extra = '';
+    if (account.role === 'supervisor') extra = `  (capacity record ${await ensureLoad(uid, account.maxGroups ?? 3)})`;
+    console.log(`OK  ${account.role.padEnd(11)} ${account.email}${extra}`);
   }
   console.log(`\nSeeded ${ACCOUNTS.length} fictional accounts. Password for all: see DEV_PASSWORD in this file.`);
 } catch (e) {

@@ -40,9 +40,10 @@ public final class UserFactory {
 
         switch (role) {
             case STUDENT:
-                return new Student(uid, name, email, asStringList(data.get("skills")));
+                return new Student(uid, name, email, asStringList(data.get("skills")), asString(data.get("groupId")));
             case SUPERVISOR:
-                return new Supervisor(uid, name, email, asInt(data.get("maxGroups"), Supervisor.DEFAULT_MAX_GROUPS));
+                return new Supervisor(uid, name, email, asInt(data.get("maxGroups"), Supervisor.DEFAULT_MAX_GROUPS),
+                        asStringList(data.get("expertise")), !Boolean.FALSE.equals(data.get("available")));
             case FACULTY:
                 return new Faculty(uid, name, email, asStringList(data.get("expertise")),
                         !Boolean.FALSE.equals(data.get("available")));

@@ -43,4 +43,97 @@
     <string name="sign_out_message">Your session on this phone will end. Unsaved screens will be cleared.</string>
     <string name="action_sign_out">Sign out</string>
     <string name="action_cancel">Cancel</string>
+
+    <!-- Shared -->
+    <string name="tile_open">Open</string>
+    <string name="action_ok">OK</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_share">Share</string>
+    <string name="action_save">Save</string>
+    <string name="action_remove">Remove</string>
+
+    <!-- Group -->
+    <string name="group_title">Group &amp; Proposal</string>
+    <string name="group_create_label">CREATE A GROUP</string>
+    <string name="group_create_hint">You become the leader. Up to 4 members can join with your invite code.</string>
+    <string name="label_group_name">Group name</string>
+    <string name="action_create_group">Create group</string>
+    <string name="group_join_label">JOIN WITH AN INVITE CODE</string>
+    <string name="label_invite_code">Invite code</string>
+    <string name="action_join_group">Join group</string>
+    <string name="group_label">YOUR GROUP</string>
+    <string name="group_member_count">Members %1$d of %2$d</string>
+    <string name="group_supervisor">Supervisor: %1$s</string>
+    <string name="group_no_supervisor">Supervisor: assigned after approval</string>
+    <string name="invite_copied">Invite code copied</string>
+    <string name="invite_share_title">Share invite code</string>
+    <string name="invite_share_text">Join my FYP group \"%1$s\" on FYP Orbit. Invite code: %2$s</string>
+
+    <!-- Proposal -->
+    <string name="proposal_label">PROPOSAL</string>
+    <string name="proposal_none_yet">No proposal submitted yet</string>
+    <string name="proposal_revision_line">Revision %1$d  ·  %2$s</string>
+    <string name="proposal_remark_from">Remark from %1$s</string>
+    <string name="action_submit_proposal">Submit proposal</string>
+    <string name="action_revise_proposal">Revise proposal</string>
+    <string name="action_waiting_review">Waiting for committee review</string>
+    <string name="action_view_proposal">View proposal</string>
+    <string name="action_view_history">Revision history</string>
+    <string name="proposal_form_title">New proposal · revision %1$d</string>
+    <string name="proposal_form_revise_title">Revise · revision %1$d</string>
+    <string name="label_proposal_title">Project title</string>
+    <string name="label_domain">Domain</string>
+    <string name="label_description">Problem and description</string>
+    <string name="helper_description">What problem, for whom, and how you will solve it (30+ characters)</string>
+    <string name="label_objectives">Objectives</string>
+    <string name="label_technologies">Technologies</string>
+    <string name="helper_technologies">Separate with commas, e.g. Java, Firebase, ML Kit</string>
+    <string name="action_attach_pdf">Attach proposal PDF (optional, max 10 MB)</string>
+    <string name="proposal_no_pdf">No PDF attached</string>
+    <string name="proposal_pdf_line">%1$s  ·  %2$s</string>
+    <string name="action_submit_revision">Submit revision %1$d</string>
+    <string name="proposal_detail_title">Proposal</string>
+    <string name="proposal_detail_empty">This group has not submitted a proposal yet.</string>
+    <string name="proposal_detail_sub">Revision %1$d  ·  %2$s  ·  %3$s</string>
+    <string name="action_open_pdf">Open PDF  ·  %1$s</string>
+    <string name="proposal_no_pdf_attached">No PDF attached to this revision.</string>
+    <string name="no_pdf_viewer">No PDF viewer app is installed on this phone.</string>
+    <string name="proposal_history">History</string>
+
+    <!-- Review -->
+    <string name="review_heading">YOUR DECISION ON REVISION %1$d</string>
+    <string name="label_remark">Remark for the group</string>
+    <string name="helper_remark">Required for "Request changes" and "Reject"</string>
+    <string name="action_approve">Approve</string>
+    <string name="action_request_changes">Request changes</string>
+    <string name="action_reject">Reject</string>
+    <string name="review_confirm_title">%1$s?</string>
+    <string name="review_confirm_message">Your decision is saved against revision %1$d of \"%2$s\" and cannot be edited later.</string>
+    <string name="queue_title">Review queue</string>
+    <string name="queue_intro">Submitted proposals waiting for a decision, oldest first. Updates live.</string>
+    <string name="queue_empty">Nothing to review. New submissions appear here instantly.</string>
+    <string name="action_open_review">Review</string>
+
+    <!-- Allocation -->
+    <string name="allocation_title">Supervisor allocation</string>
+    <string name="allocation_intro">Approved groups. Each supervisor takes at most their cap (default 3).</string>
+    <string name="allocation_empty">No approved proposals yet.</string>
+    <string name="action_assign">Assign</string>
+    <string name="action_reassign">Reassign</string>
+    <string name="allocation_choose">Supervisor for %1$s</string>
+    <string name="allocation_full">%1$s cannot take another group (full or unavailable).</string>
+    <string name="allocation_done">%1$s now supervises %2$s.</string>
+    <string name="allocation_no_supervisors">No other supervisor is set up for allocation.</string>
+
+    <!-- Supervisor / faculty -->
+    <string name="supervised_title">Assigned groups</string>
+    <string name="supervised_intro">Groups the committee assigned to you. Open one to read its proposal and history.</string>
+    <string name="supervised_empty">No groups assigned yet.</string>
+    <string name="action_open_proposal">Proposal</string>
+    <string name="expertise_title">Expertise &amp; availability</string>
+    <string name="expertise_intro">The committee sees this when assigning supervisors. Your role and group limit are set by the department.</string>
+    <string name="label_expertise">Expertise areas</string>
+    <string name="label_available">Available for new groups</string>
+    <string name="expertise_saved">Profile saved</string>
+    <string name="expertise_too_many">Use at most 20 areas</string>
 </resources>
