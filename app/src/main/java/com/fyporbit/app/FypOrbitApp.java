@@ -22,6 +22,7 @@ public class FypOrbitApp extends Application {
     private static final int AUTH_PORT = 9099;
     private static final int FIRESTORE_PORT = 8080;
     private static final int STORAGE_PORT = 9199;
+    private static final long STORAGE_RETRY_MS = 20_000L;
 
     @Override
     public void onCreate() {
@@ -50,11 +51,18 @@ public class FypOrbitApp extends Application {
                 .build();
         firestore.setFirestoreSettings(settings);
 
+        // Without internet the Storage SDK silently retries for ~10 minutes. Give up after 20 s
+        // so the user gets a clear "no internet, retry" message instead of an endless spinner.
+        FirebaseStorage storage = FirebaseStorage.getInstance();
+        storage.setMaxUploadRetryTimeMillis(STORAGE_RETRY_MS);
+        storage.setMaxDownloadRetryTimeMillis(STORAGE_RETRY_MS);
+        storage.setMaxOperationRetryTimeMillis(STORAGE_RETRY_MS);
+
         if (BuildConfig.USE_FIREBASE_EMULATOR) {
             String host = BuildConfig.EMULATOR_HOST;
             FirebaseAuth.getInstance().useEmulator(host, AUTH_PORT);
             firestore.useEmulator(host, FIRESTORE_PORT);
-            FirebaseStorage.getInstance().useEmulator(host, STORAGE_PORT);
+            storage.useEmulator(host, STORAGE_PORT);
             Log.i(TAG, "Using Firebase emulators at " + host);
         }
     }

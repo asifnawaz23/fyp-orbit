@@ -36,6 +36,15 @@
             android:paddingHorizontal="20dp"
             android:textColor="@color/text_secondary" />
 
+        <!-- Optional chart/header supplied by a subclass (e.g. supervisor comparison bars). -->
+        <FrameLayout
+            android:id="@+id/headerSlot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:paddingTop="8dp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/count"
             android:layout_width="wrap_content"

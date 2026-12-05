@@ -130,6 +130,91 @@ service cloud.firestore {
               || !(gid in getAfter(docPath('supervisorLoads/' + resource.data.supervisorUid)).data.groupIds)));
 
       allow delete: if false;
+
+      // ================= P3: group workspace =================
+      function isMemberUid(u) { return u in groupOf(gid).memberUids; }
+      function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+      // ---------- tasks ----------
+      match /tasks/{tid} {
+        allow read: if canSeeGroup(gid);
+
+        // Members (or the supervisor) create OPEN tasks for a member of THIS group.
+        allow create: if (isMemberOf(gid) || supervises(gid))
+          && request.resource.data.keys().hasOnly(['title', 'description', 'assigneeUid', 'assigneeName', 'dueAt',
+               'status', 'evidencePath', 'evidenceName', 'evidenceNote', 'createdBy', 'createdByName',
+               'reviewedBy', 'reviewerName', 'reviewRemark', 'reviewedAt', 'createdAt', 'updatedAt'])
+          && strLen(request.resource.data.title, 3, 120)
+          && strLen(request.resource.data.description, 0, 1000)
+          && isMemberUid(request.resource.data.assigneeUid)
+          && request.resource.data.dueAt is timestamp
+          && request.resource.data.status == 'open'
+          && request.resource.data.evidencePath == null
+          && request.resource.data.reviewedBy == null
+          && request.resource.data.createdBy == uid()
+          && request.resource.data.createdAt == request.time;
+
+        allow update: if
+          // Student moves work forward; never approves it.
+          (isMemberOf(gid)
+            && onlyChanged(['status', 'evidencePath', 'evidenceName', 'evidenceNote', 'updatedAt'])
+            && request.resource.data.updatedAt == request.time
+            && (
+              (resource.data.status == 'open' && request.resource.data.status in ['in_progress', 'submitted'])
+              || (resource.data.status == 'in_progress' && request.resource.data.status == 'submitted')
+              || (resource.data.status == 'needs_changes' && request.resource.data.status in ['in_progress', 'submitted'])
+            )
+            && (request.resource.data.status != 'submitted'
+                || request.resource.data.evidencePath is string
+                || (request.resource.data.evidenceNote is string && request.resource.data.evidenceNote.size() > 0))
+            && (request.resource.data.get('evidencePath', null) == null
+                || request.resource.data.evidencePath.matches('groups/' + gid + '/tasks/' + tid + '/[A-Za-z0-9-]+[.](pdf|png|jpg)'))
+            && (request.resource.data.get('evidenceNote', null) == null
+                || strLen(request.resource.data.evidenceNote, 0, 1000)))
+          ||
+          // Assigned supervisor reviews submitted work only; changes need a remark.
+          (supervises(gid)
+            && resource.data.status == 'submitted'
+            && onlyChanged(['status', 'reviewedBy', 'reviewerName', 'reviewRemark', 'reviewedAt', 'updatedAt'])
+            && request.resource.data.status in ['approved', 'needs_changes']
+            && request.resource.data.reviewedBy == uid()
+            && request.resource.data.reviewedAt == request.time
+            && strLen(request.resource.data.reviewRemark, 0, 1000)
+            && (request.resource.data.status == 'approved' || request.resource.data.reviewRemark.size() > 0));
+
+        // Only an untouched task can be removed (by a member or the supervisor).
+        allow delete: if (isMemberOf(gid) || supervises(gid)) && resource.data.status == 'open';
+      }
+
+      // ---------- milestones (supervisor manages, everyone in the group reads) ----------
+      match /milestones/{mid} {
+        allow read: if canSeeGroup(gid);
+        allow create: if supervises(gid)
+          && request.resource.data.keys().hasOnly(['title', 'dueAt', 'status', 'completedAt', 'createdBy', 'createdAt'])
+          && strLen(request.resource.data.title, 3, 120)
+          && request.resource.data.dueAt is timestamp
+          && request.resource.data.status == 'pending'
+          && request.resource.data.completedAt == null
+          && request.resource.data.createdBy == uid()
+          && request.resource.data.createdAt == request.time;
+        allow update: if supervises(gid)
+          && onlyChanged(['status', 'completedAt'])
+          && ((request.resource.data.status == 'done' && request.resource.data.completedAt == request.time)
+              || (request.resource.data.status == 'pending' && request.resource.data.completedAt == null));
+        allow delete: if false;
+      }
+
+      // ---------- weekly remarks (supervisor writes, immutable) ----------
+      match /remarks/{rid} {
+        allow read: if canSeeGroup(gid);
+        allow create: if supervises(gid)
+          && request.resource.data.keys().hasOnly(['week', 'text', 'authorUid', 'authorName', 'createdAt'])
+          && request.resource.data.week.matches('[0-9]{4}-W[0-9]{2}')
+          && strLen(request.resource.data.text, 1, 2000)
+          && request.resource.data.authorUid == uid()
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
     }
 
     // ---------- supervisorLoads/{supervisorUid}: capacity counters ----------

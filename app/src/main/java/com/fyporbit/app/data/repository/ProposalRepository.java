@@ -42,6 +42,9 @@ public interface ProposalRepository {
     /** Live reviews, newest first. */
     Subscription observeReviews(String proposalId, Callback<List<ProposalReview>> callback);
 
+    /** Live list of every proposal (committee / coordinator pipeline chart). */
+    Subscription observeAll(Callback<List<Proposal>> callback);
+
     /** Live list of proposals in one status, oldest submission first (committee queue). */
     Subscription observeByStatus(ProposalStatus status, Callback<List<Proposal>> callback);
 

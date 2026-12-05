@@ -12,15 +12,31 @@ import static org.junit.Assert.assertNull;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
+import android.content.Context;
+
+import androidx.test.platform.app.InstrumentationRegistry;
+
 import com.fyporbit.app.R;
+import com.fyporbit.app.core.ServiceLocator;
 import com.google.android.material.textfield.TextInputLayout;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /** P0 acceptance: an empty email shows an inline field error and nothing is sent. */
 @RunWith(AndroidJUnit4.class)
 public class LoginActivityTest {
+
+    /** Start signed out, otherwise a session left by another test opens the dashboard instead. */
+    @Before
+    public void signedOut() {
+        Context ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        ServiceLocator.get(ctx).authRepository().signOut();
+        // LiveData may only change on the main thread.
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(
+                () -> ServiceLocator.get(ctx).sessionManager().clear());
+    }
 
     @Test
     public void emptyEmail_showsInlineError() {

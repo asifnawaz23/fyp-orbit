@@ -17,6 +17,8 @@ import com.fyporbit.app.data.repository.ProposalRepository;
 import com.fyporbit.app.data.repository.FirebaseAuthRepository;
 import com.fyporbit.app.data.repository.FirestoreUserRepository;
 import com.fyporbit.app.data.repository.UserRepository;
+import com.fyporbit.app.data.repository.FirestoreWorkspaceRepository;
+import com.fyporbit.app.data.repository.WorkspaceRepository;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
@@ -37,6 +39,7 @@ public final class ServiceLocator {
     private GroupRepository groupRepository;
     private ProposalRepository proposalRepository;
     private AllocationRepository allocationRepository;
+    private WorkspaceRepository workspaceRepository;
 
     private ServiceLocator(Context appContext) {
         sessionGuard = new SessionGuard(Clock.SYSTEM, BuildConfig.INACTIVITY_TIMEOUT_MS);
@@ -82,6 +85,13 @@ public final class ServiceLocator {
             allocationRepository = new FirestoreAllocationRepository(FirebaseFirestore.getInstance());
         }
         return allocationRepository;
+    }
+
+    public synchronized WorkspaceRepository workspaceRepository() {
+        if (workspaceRepository == null) {
+            workspaceRepository = new FirestoreWorkspaceRepository(FirebaseFirestore.getInstance(), FirebaseStorage.getInstance());
+        }
+        return workspaceRepository;
     }
 
     public SessionManager sessionManager() {

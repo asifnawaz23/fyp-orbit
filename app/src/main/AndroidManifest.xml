@@ -64,6 +64,17 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".ui.workspace.WorkspaceActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.workspace.TaskDetailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.committee.PipelineActivity"
+            android:exported="false" />
+
         <!-- Shares only cache/pdf/ files, read-only, with the PDF viewer the user picks. -->
         <provider
             android:name="androidx.core.content.FileProvider"
