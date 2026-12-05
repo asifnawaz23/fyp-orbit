@@ -1,0 +1,30 @@
+# Gradle / Android Studio
+.gradle/
+build/
+/app/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets and signing (never commit)
+app/google-services.json
+google-services.json
+*.jks
+*.keystore
+keystore.properties
+.env
+.env.*
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+
+# Firebase / Node tooling
+node_modules/
+firebase-debug.log
+firestore-debug.log
+database-debug.log
+ui-debug.log
+emulator-data/

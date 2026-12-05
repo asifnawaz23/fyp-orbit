@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.FypOrbit" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/orbit_cyan</item>
+        <item name="colorOnPrimary">@color/space_900</item>
+        <item name="colorPrimaryContainer">@color/orbit_indigo</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
+        <item name="colorSecondary">@color/orbit_violet</item>
+        <item name="colorOnSecondary">@color/text_primary</item>
+        <item name="colorTertiary">@color/orbit_amber</item>
+        <item name="colorError">@color/status_error</item>
+        <item name="colorSurface">@color/space_800</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/glass_stroke</item>
+        <item name="android:colorBackground">@color/space_900</item>
+        <item name="android:windowBackground">@color/space_900</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/space_900</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="textInputStyle">@style/Widget.FypOrbit.TextInput</item>
+        <item name="materialCardViewStyle">@style/Widget.FypOrbit.GlassCard</item>
+        <item name="snackbarStyle">@style/Widget.Material3.Snackbar</item>
+    </style>
+
+    <!-- Splash screen shown while a saved session is restored -->
+    <style name="Theme.FypOrbit.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/space_900</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.FypOrbit</item>
+    </style>
+
+    <style name="Widget.FypOrbit.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/text_input_stroke</item>
+        <item name="hintTextColor">@color/orbit_cyan</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxBackgroundColor">#14FFFFFF</item>
+        <item name="startIconTint">@color/text_secondary</item>
+        <item name="endIconTint">@color/text_secondary</item>
+        <item name="errorIconDrawable">@null</item>
+    </style>
+
+    <style name="Widget.FypOrbit.GlassCard" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/glass_fill</item>
+        <item name="strokeColor">@color/glass_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">24dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="TextAppearance.FypOrbit.Overline" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:textColor">@color/orbit_cyan</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.FypOrbit.GradientButton" parent="Widget.AppCompat.Button">
+        <item name="android:background">@drawable/bg_button_gradient</item>
+        <item name="android:textColor">@color/space_900</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+</resources>

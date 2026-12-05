@@ -1,0 +1,55 @@
+rules_version = '2';
+
+// FYP Orbit — Firestore security rules.
+// Default deny: anything not matched below is refused. The Android app is NOT trusted;
+// these rules are what stop a modified app or a direct REST call.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validName(name) {
+      return name is string && name.size() >= 2 && name.size() <= 60;
+    }
+
+    // ---------- users/{uid}: role profiles ----------
+    match /users/{uid} {
+      // P1: a user reads only their own profile. Staff-wide reads arrive with P2 (committee/supervisor).
+      allow get: if isSelf(uid);
+      allow list: if false;
+
+      // Self sign-up may create ONLY a student profile, with exactly these fields.
+      // A request with role "committee", "coordinator", etc. is rejected here.
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['role', 'name', 'email', 'skills', 'active', 'createdAt'])
+        && request.resource.data.role == 'student'
+        && validName(request.resource.data.name)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.skills is list
+        && request.resource.data.skills.size() <= 30
+        && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time;
+
+      // A user may edit harmless profile fields, never role, active flag, email, cap or timestamps.
+      allow update: if isSelf(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['role', 'active', 'email', 'createdAt', 'maxGroups'])
+        && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['name', 'skills', 'expertise', 'available'])
+        && validName(request.resource.data.name);
+
+      allow delete: if false;
+    }
+
+    // Everything else is closed until its phase adds a narrow rule.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

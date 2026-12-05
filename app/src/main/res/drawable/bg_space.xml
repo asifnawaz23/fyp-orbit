@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deep-space backdrop behind the animated OrbitView -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="270" android:endColor="@color/space_900"
+                android:centerColor="@color/space_800" android:startColor="@color/space_700" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient android:type="radial" android:gradientRadius="420dp"
+                android:centerX="0.85" android:centerY="0.05"
+                android:startColor="#334F46E5" android:endColor="#00000000" />
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <gradient android:type="radial" android:gradientRadius="380dp"
+                android:centerX="0.1" android:centerY="0.95"
+                android:startColor="#2222D3EE" android:endColor="#00000000" />
+        </shape>
+    </item>
+</layer-list>
