@@ -3,7 +3,7 @@
 Current state: **P0–P4 implemented**, plus the staff registration portal, the redesign (welcome splash, student-orbit logo,
 light/dark mode) and the Java lab concurrency classes. Verified on the PC, the Firebase Emulator Suite, the Android emulator
 and a physical phone (Infinix X625C, Android 9). Pending: two-device Jitsi call, QR scan with the real camera, FCM push
-(hosted), P2FlowTest rerun with the phone's WiFi on.
+(hosted).
 Next work: P5 (archive, filters, AI assistance).
 
 | Date | Phase | Command or action | Observed result | Remaining work |
@@ -44,7 +44,9 @@ Next work: P5 (archive, filters, AI assistance).
 | 2026-12-05 | Staff + P4 | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` on Infinix X625C | P4FlowTest, P3FlowTest, LoginActivityTest PASS. P2FlowTest FAILED only at the PDF upload: "No internet connection…" because phone WiFi was off (`wifi_on 0`); it passed earlier with WiFi on | Rerun with WiFi on |
 | 2026-12-05 | UI | Redesign checked on the phone | Welcome splash shows 2.8 s after the system splash (timer starts after first draw), then login; compact login fits one screen; dashboard orbit highlights "1 GROUP"; light and dark mode via the theme pill. Fixed: tinted pill buttons, clipped stage labels, "→" glyph shown as "ʼn" on the phone font | Tablet screenshots |
 | 2026-12-05 | P4 | Manual: two-device Jitsi call, camera QR scan, reminder notification, FCM push | **Pending** | Teammate with two phones; hosted Firebase for FCM |
+| 2026-12-06 | P0–P4 | Phone WiFi on; same full run | First run: P2FlowTest + P3FlowTest FAILED at the supervisor check (`expected <uid> but was <uid>`): approved teachers created by P4FlowTest had free capacity and were picked, but the test cannot sign in as them. Fixed the tests to choose only seeded supervisors (`isSeededSupervisor`), then `seed-emulator.mjs --reset` | — |
+| 2026-12-06 | P0–P4 | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` on Infinix X625C | **4/4 PASS, 0 skipped** in one run: LoginActivityTest, P2FlowTest (incl. PDF upload), P3FlowTest, P4FlowTest | — |
 
 Last working screen: login (light mode) on the physical phone after signing out.
-First failing check: P2FlowTest on the phone while its WiFi is off (environment, not code). Pending: evidence/PDF picked by hand through the phone's file picker, hosted Firebase/Storage (Blaze decision by owner).
+First failing check: none open. Pending: evidence/PDF picked by hand through the phone's file picker, hosted Firebase/Storage (Blaze decision by owner).
 Environments: local PC builds, Firebase Emulator Suite (demo-fyp-orbit), Android emulator. Physical phone: Infinix X625C (Android 9) over USB. No hosted service used yet.
