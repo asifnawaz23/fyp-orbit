@@ -92,7 +92,7 @@ Accounts (fictional, from `tools/seed/seed-emulator.mjs`): `student.a@example.ed
 | `.\gradlew.bat lintDebug` | PASS, 0 issues |
 | Seed script against emulator | see PROGRESS.md |
 | Sign-in on Android emulator | PASS — student, committee and supervisor accounts reached their dashboards; sign-out returned to login (Pixel_7 AVD) |
-| Physical Pixel 7 | **Pending** |
+| Physical phone (Infinix X625C, Android 9, USB) | PASS 2026-12-05 — student signs in via `adb reverse` to laptop emulators and reaches dashboard |
 | Hosted Firebase project | **Pending** — owner must create it |
 
 Limitations: staff cannot yet read other users (added with P2 needs). Faculty profile editing UI
