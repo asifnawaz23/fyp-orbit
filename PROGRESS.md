@@ -1,8 +1,10 @@
 # Development log
 
-Current state: **P0–P3 implemented and verified** on the PC, the Firebase Emulator Suite and the
-Android emulator (Pixel_7 AVD, Android 16). On a physical phone (Infinix X625C, Android 9) login and dashboard are verified; the P2 flow by hand and hosted Firebase remain Pending.
-Next work: P4 (group chat, announcements, meeting invitations, Jitsi calls, reminders, QR attendance, meeting history).
+Current state: **P0–P4 implemented**, plus the staff registration portal, the redesign (welcome splash, student-orbit logo,
+light/dark mode) and the Java lab concurrency classes. Verified on the PC, the Firebase Emulator Suite, the Android emulator
+and a physical phone (Infinix X625C, Android 9). Pending: two-device Jitsi call, QR scan with the real camera, FCM push
+(hosted), P2FlowTest rerun with the phone's WiFi on.
+Next work: P5 (archive, filters, AI assistance).
 
 | Date | Phase | Command or action | Observed result | Remaining work |
 |---|---|---|---|---|
@@ -36,7 +38,13 @@ Next work: P4 (group chat, announcements, meeting invitations, Jitsi calls, remi
 | 2026-12-05 | P0–P3 | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` on Infinix X625C | **3/3 PASS in one run**: P2FlowTest (incl. PDF upload), P3FlowTest, LoginActivityTest | — |
 | 2026-12-05 | P3 | Manual walk-through on the phone (screenshots in `docs/screenshots/phone-*.png`) | Supervisor bar chart (Workspace Test 40% · 1 late; Team Orbit Test "Not started"), workspace donut 40% "approved: 2 of 5", coloured legend, 1 late task, milestone bar, weekly remark 2026-W49, task list with LATE badge, committee pipeline donut (2 proposals, approved 2) | — |
 | 2026-12-05 | P3 | Polish from the phone walk-through | Greeting skipped titles ("Good evening, Ms." → "Hina", avatar "MH" → "HR"); groups with no tasks say "Not started"; legend bullets use chart colours. Unit 60/60, lint 0 | — |
+| 2026-12-05 | Lab | `ConcurrencyLabTest` (real threads) | 12/12 PASS: 64 threads → 1 check-in, invokeAll, worker start/sleep/stop, 60 s sleep interrupted at once, consumer WAITING, 3 producers in order, retry keeps order, stop refuses new messages, QR payload | — |
+| 2026-12-05 | Staff + P4 | Rules tests (`node --test` against running emulators) | 36/36 PASS (STAFF ×5, P4 ×5: chat member-only/immutable, meetings supervisor-only, attendance token + expiry + once, announcement audience) | — |
+| 2026-12-05 | All | `.\gradlew.bat testDebugUnitTest` / `lintDebug` / `assembleDebug` | 79 tests, 0 failures; lint 0 issues (fixed InflateParams, PluralsCandidate, UnusedResources, UselessParent ×3, SmallSp); build OK | — |
+| 2026-12-05 | Staff + P4 | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` on Infinix X625C | P4FlowTest, P3FlowTest, LoginActivityTest PASS. P2FlowTest FAILED only at the PDF upload: "No internet connection…" because phone WiFi was off (`wifi_on 0`); it passed earlier with WiFi on | Rerun with WiFi on |
+| 2026-12-05 | UI | Redesign checked on the phone | Welcome splash shows 2.8 s after the system splash (timer starts after first draw), then login; compact login fits one screen; dashboard orbit highlights "1 GROUP"; light and dark mode via the theme pill. Fixed: tinted pill buttons, clipped stage labels, "→" glyph shown as "ʼn" on the phone font | Tablet screenshots |
+| 2026-12-05 | P4 | Manual: two-device Jitsi call, camera QR scan, reminder notification, FCM push | **Pending** | Teammate with two phones; hosted Firebase for FCM |
 
-Last working screen: committee → Pipeline Charts on the physical phone.
-First failing check: none open. Pending: evidence/PDF picked by hand through the phone's file picker, hosted Firebase/Storage (Blaze decision by owner).
+Last working screen: login (light mode) on the physical phone after signing out.
+First failing check: P2FlowTest on the phone while its WiFi is off (environment, not code). Pending: evidence/PDF picked by hand through the phone's file picker, hosted Firebase/Storage (Blaze decision by owner).
 Environments: local PC builds, Firebase Emulator Suite (demo-fyp-orbit), Android emulator. Physical phone: Infinix X625C (Android 9) over USB. No hosted service used yet.

@@ -205,7 +205,7 @@
                             android:elevation="4dp"
                             android:indeterminate="true"
                             android:visibility="gone"
-                            app:indicatorColor="@color/space_900"
+                            app:indicatorColor="@color/button_text"
                             app:indicatorSize="26dp"
                             app:trackThickness="3dp" />
                     </FrameLayout>

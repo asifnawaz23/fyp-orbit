@@ -32,16 +32,49 @@ service cloud.firestore {
       // Committee lists supervisors when allocating.
       allow list: if isCommittee() || isCoordinator();
 
-      // Self sign-up may create ONLY a student profile with exactly these fields.
+      // Self sign-up may create ONLY (a) a student profile, or (b) a PENDING staff request.
+      // Nobody can create themselves as faculty / supervisor / committee / coordinator.
       allow create: if isSelf(userId)
-        && request.resource.data.keys().hasOnly(['role', 'name', 'email', 'skills', 'active', 'createdAt'])
-        && request.resource.data.role == 'student'
         && validName(request.resource.data.name)
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.skills is list
-        && request.resource.data.skills.size() <= 30
         && request.resource.data.active == true
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && (
+          (request.resource.data.keys().hasOnly(['role', 'name', 'email', 'skills', 'active', 'createdAt'])
+            && request.resource.data.role == 'student'
+            && request.resource.data.skills is list
+            && request.resource.data.skills.size() <= 30)
+          ||
+          (request.resource.data.keys().hasOnly(['role', 'requestedRole', 'status', 'name', 'email',
+               'department', 'staffId', 'expertise', 'active', 'createdAt'])
+            && request.resource.data.role == 'pending'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.requestedRole in ['faculty', 'supervisor', 'committee']
+            && strLen(request.resource.data.department, 2, 60)
+            && strLen(request.resource.data.staffId, 0, 30)
+            && request.resource.data.expertise is list
+            && request.resource.data.expertise.size() <= 20)
+        );
+
+      // Coordinator decides a staff request: approve → exactly the requested role; reject → inactive.
+      // A new supervisor's capacity record must be created in the same batch.
+      allow update: if isCoordinator()
+        && resource.data.role == 'pending'
+        && resource.data.status == 'pending'
+        && changed().hasOnly(['role', 'status', 'active', 'reviewedBy', 'reviewedAt'])
+        && request.resource.data.reviewedBy == uid()
+        && request.resource.data.reviewedAt == request.time
+        && (
+          (request.resource.data.status == 'approved'
+            && request.resource.data.role == resource.data.requestedRole
+            && request.resource.data.active == true
+            && (resource.data.requestedRole != 'supervisor'
+                || existsAfter(docPath('supervisorLoads/' + userId))))
+          ||
+          (request.resource.data.status == 'rejected'
+            && request.resource.data.role == 'pending'
+            && request.resource.data.active == false)
+        );
 
       allow update: if isSelf(userId) && (
         // (a) harmless profile fields; never role, active, email, cap, groupId
@@ -204,6 +237,72 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // ================= P4: communication =================
+
+      // ---------- group chat (members + assigned supervisor; immutable, no impersonation) ----------
+      match /messages/{mid} {
+        allow read: if canSeeGroup(gid);
+        allow create: if (isMemberOf(gid) || supervises(gid))
+          && request.resource.data.keys().hasOnly(['senderUid', 'senderName', 'text', 'clientSeq', 'createdAt'])
+          && request.resource.data.senderUid == uid()
+          && strLen(request.resource.data.senderName, 1, 60)
+          && strLen(request.resource.data.text, 1, 1000)
+          && request.resource.data.clientSeq is int
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      // ---------- meetings (assigned supervisor hosts; the group reads) ----------
+      match /meetings/{mtg} {
+        allow read: if canSeeGroup(gid);
+        allow create: if supervises(gid)
+          && request.resource.data.keys().hasOnly(['title', 'agenda', 'startsAt', 'durationMin', 'hostUid',
+               'hostName', 'roomId', 'status', 'summary', 'qrToken', 'qrExpiresAt', 'createdAt', 'updatedAt'])
+          && strLen(request.resource.data.title, 3, 80)
+          && strLen(request.resource.data.agenda, 0, 1000)
+          && request.resource.data.startsAt is timestamp
+          && request.resource.data.durationMin is int
+          && request.resource.data.durationMin >= 15 && request.resource.data.durationMin <= 180
+          && request.resource.data.hostUid == uid()
+          && strLen(request.resource.data.roomId, 12, 40)
+          && request.resource.data.status == 'scheduled'
+          && request.resource.data.summary == ''
+          && request.resource.data.qrToken == null
+          && request.resource.data.createdAt == request.time;
+        // Host moves the meeting on: go live, rotate the QR token (short expiry), end with a summary.
+        allow update: if supervises(gid)
+          && onlyChanged(['status', 'summary', 'qrToken', 'qrExpiresAt', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time
+          && (
+            (resource.data.status in ['scheduled', 'live'] && request.resource.data.status == 'live'
+              && strLen(request.resource.data.qrToken, 16, 40)
+              && request.resource.data.qrExpiresAt is timestamp
+              && request.resource.data.qrExpiresAt <= request.time + duration.value(2, 'm'))
+            ||
+            (resource.data.status in ['scheduled', 'live'] && request.resource.data.status == 'ended'
+              && request.resource.data.qrToken == null
+              && strLen(request.resource.data.summary, 0, 2000))
+          );
+        allow delete: if false;
+
+        // ---------- QR attendance: one record per student, valid token, before it expires ----------
+        match /attendance/{studentId} {
+          function meeting() { return get(docPath('groups/' + gid + '/meetings/' + mtg)).data; }
+          allow read: if canSeeGroup(gid);
+          allow create: if isSelf(studentId)
+            && isMemberOf(gid)
+            && request.resource.data.keys().hasOnly(['token', 'method', 'name', 'checkedAt'])
+            && meeting().status == 'live'
+            && request.resource.data.token == meeting().qrToken
+            && request.time < meeting().qrExpiresAt
+            && request.resource.data.method == 'qr'
+            && strLen(request.resource.data.name, 1, 60)
+            && request.resource.data.checkedAt == request.time;
+          // no update: a repeated scan cannot overwrite or duplicate the record
+          allow update, delete: if false;
+        }
+      }
+
       // ---------- weekly remarks (supervisor writes, immutable) ----------
       match /remarks/{rid} {
         allow read: if canSeeGroup(gid);
@@ -220,7 +319,17 @@ service cloud.firestore {
     // ---------- supervisorLoads/{supervisorUid}: capacity counters ----------
     match /supervisorLoads/{supId} {
       allow read: if isCommittee() || isCoordinator() || isSelf(supId);
-      allow create, delete: if false; // provisioned by a trusted admin with the departmental cap
+      // Created by the coordinator when approving a supervisor (or by a trusted admin): always starts
+      // empty with the departmental default cap of 3. The cap is never editable from the app.
+      allow create: if isCoordinator()
+        && request.resource.data.keys().hasOnly(['supervisorUid', 'cap', 'assignedCount', 'groupIds', 'createdAt'])
+        && request.resource.data.supervisorUid == supId
+        && request.resource.data.cap == 3
+        && request.resource.data.assignedCount == 0
+        && request.resource.data.groupIds == []
+        && request.resource.data.createdAt == request.time
+        && getAfter(docPath('users/' + supId)).data.role == 'supervisor';
+      allow delete: if false;
       allow update: if isCommittee()
         && changed().hasOnly(['assignedCount', 'groupIds', 'lastGroupId', 'updatedAt'])
         && request.resource.data.updatedAt == request.time
@@ -313,6 +422,27 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time;
         allow update, delete: if false;
       }
+    }
+
+    // ---------- announcements/{id} (P4): coordinator / committee post; audience-scoped reading ----------
+    match /announcements/{aid} {
+      function myRole() { return me().role; }
+      function canSeeAudience(aud) {
+        return isCoordinator() || isCommittee() || aud == 'all'
+          || (aud == 'students' && myRole() == 'student')
+          || (aud == 'staff' && myRole() in ['faculty', 'supervisor']);
+      }
+      // Pending staff requests see nothing. Queries must filter by audience (rules are not filters).
+      allow read: if signedIn() && myRole() != 'pending' && canSeeAudience(resource.data.audience);
+      allow create: if (isCoordinator() || isCommittee())
+        && request.resource.data.keys().hasOnly(['title', 'body', 'audience', 'authorUid', 'authorName', 'authorRole', 'createdAt'])
+        && strLen(request.resource.data.title, 3, 80)
+        && strLen(request.resource.data.body, 1, 1000)
+        && request.resource.data.audience in ['all', 'students', 'staff']
+        && request.resource.data.authorUid == uid()
+        && request.resource.data.authorRole == myRole()
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
     }
 
     // Everything else is closed until its phase adds a narrow rule.

@@ -1,18 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FYP Orbit</string>
-    <string name="app_title_caps">FYP ORBIT</string>
-    <string name="app_tagline">From group formation to defense, in one orbit.</string>
     <string name="env_badge">Local emulator · fictional data</string>
 
     <!-- Login -->
-    <string name="login_welcome">Welcome back</string>
-    <string name="login_subtitle">Sign in with your university email</string>
     <string name="label_email">University email</string>
     <string name="label_password">Password</string>
     <string name="action_sign_in">Sign in</string>
-    <string name="action_new_student">New student? Create an account</string>
-    <string name="login_staff_note">Staff accounts are issued by the FYP coordinator.</string>
+    <string name="action_new_student">New student? Create account</string>
     <string name="login_locked">Too many wrong attempts. Try again in %1$d s.</string>
     <string name="network_retry_hint">Connection problem.</string>
     <string name="action_retry">Retry</string>
@@ -33,9 +28,10 @@
     <string name="cd_back">Back</string>
 
     <!-- Dashboard -->
-    <string name="dashboard_greeting">%1$s, %2$s</string>
+    <string name="dashboard_greeting">%1$s,\n%2$s.</string>
     <string name="dashboard_focus_label">TODAY\'S FOCUS</string>
-    <string name="dashboard_modules">Your modules</string>
+    <string name="dashboard_role_line">%1$s · FYP ORBIT</string>
+    <string name="dashboard_modules">YOUR MODULES</string>
     <string name="tile_arrives">Arrives in %1$s</string>
     <string name="tile_not_ready">%1$s is built in phase %2$s. It is not available yet.</string>
     <string name="cd_sign_out">Sign out</string>
@@ -202,4 +198,97 @@
     <string name="pipeline_intro">Live status of every proposal in the cohort.</string>
     <string name="pipeline_empty">No proposals yet.</string>
     <string name="pipeline_sub">proposals · approved: %1$d</string>
+
+    <!-- Redesign -->
+    <string name="brand_vertical">FYP.Orbit</string>
+    <string name="login_kicker">Your FYP companion</string>
+    <string name="login_headline">From idea
+to defense.</string>
+    <string name="login_description">Form your group, ship your proposal, meet your
+supervisor and track every milestone, in one orbit.</string>
+    <string name="login_card_label">SIGN IN · ALL ROLES</string>
+    <string name="action_staff_access">Teacher or faculty? Request staff access</string>
+    <string name="cd_theme">Switch light or dark theme</string>
+
+    <!-- Staff portal -->
+    <string name="staff_kicker">STAFF PORTAL · TEACHERS &amp; FACULTY</string>
+    <string name="staff_headline">Request
+staff access.</string>
+    <string name="staff_explain">Choose the role you need. Your account stays "pending" until the FYP coordinator approves it, so no one can give themselves supervisor or committee powers.</string>
+    <string name="label_staff_role">Role you need</string>
+    <string name="label_staff_email">University email</string>
+    <string name="label_department">Department</string>
+    <string name="label_staff_id">Staff / employee ID (optional)</string>
+    <string name="action_request_access">Send access request</string>
+    <string name="staff_requests_title">Staff requests</string>
+    <string name="staff_requests_intro">Teachers waiting for access. Approve gives exactly the requested role.</string>
+    <string name="staff_requests_empty">No pending requests.</string>
+    <string name="action_review_request">Review</string>
+    <string name="staff_review_message">Requested role: %1$s
+Department: %2$s
+Email: %3$s
+
+Check this person is real university staff before approving.</string>
+    <string name="action_approve_as">Approve as %1$s</string>
+    <string name="staff_approved">%1$s approved.</string>
+    <string name="staff_rejected">%1$s rejected.</string>
+    <string name="welcome_tap">tap to continue</string>
+    <string name="login_headline_short">Welcome\nback.</string>
+    <string name="login_subtitle_short">Sign in with your university email. Students, supervisors, committee, faculty and the coordinator all use this one portal.</string>
+
+    <!-- P4 -->
+    <string name="action_open_chat">Group chat</string>
+    <string name="action_open_meetings">Meetings</string>
+    <string name="chat_title">Group chat</string>
+    <string name="chat_subtitle">Group of %1$d · plus supervisor</string>
+    <string name="chat_hint">Message</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_empty">No messages yet. Say salam to your group.</string>
+    <string name="chat_sending">Sending %1$d…</string>
+    <string name="meetings_title">Meetings</string>
+    <string name="meetings_intro">Upcoming first, then history with summaries. Tap one for the call, QR attendance and reminder.</string>
+    <string name="meetings_empty">No meetings yet.</string>
+    <string name="action_schedule_meeting">Schedule meeting</string>
+    <string name="meeting_scheduled">Meeting scheduled.</string>
+    <string name="label_agenda">Agenda (optional)</string>
+    <string name="label_duration">Duration</string>
+    <string name="action_pick_date">Pick date</string>
+    <string name="action_pick_time">Pick time</string>
+    <string name="meeting_title">Meeting</string>
+    <string name="meeting_when">%1$s · %2$d min · host %3$s</string>
+    <string name="meeting_no_agenda">No agenda.</string>
+    <string name="action_join_call">Join video call</string>
+    <string name="action_scan_qr">Scan attendance QR</string>
+    <string name="checked_in">✓ Attendance recorded</string>
+    <string name="action_remind_me">Remind me 15 min before</string>
+    <string name="host_label">HOST TOOLS</string>
+    <string name="cd_attendance_qr">Attendance QR code</string>
+    <string name="qr_hint">Code refreshes every 30 s</string>
+    <string name="action_start_qr">Start attendance QR</string>
+    <string name="action_stop_qr">Hide attendance QR</string>
+    <string name="action_end_meeting">End meeting &amp; save summary</string>
+    <string name="label_summary">What was discussed / decided</string>
+    <string name="meeting_ended">Meeting ended. Summary saved.</string>
+    <string name="attendance_count">ATTENDANCE · %1$d of %2$d</string>
+    <string name="attendance_none">Nobody has checked in yet.</string>
+    <string name="summary_label">SUMMARY</string>
+    <string name="meeting_no_summary">No summary was written.</string>
+    <string name="scan_prompt">Scan the attendance QR on your supervisor\'s screen</string>
+    <string name="scan_wrong_code">This QR is not for this meeting.</string>
+    <string name="scan_already">You are already checked in.</string>
+    <string name="scan_ok">Checked in. Your attendance is recorded.</string>
+    <string name="no_browser">No browser or Jitsi app found.</string>
+    <string name="reminder_set">Reminder set for %1$s.</string>
+    <string name="reminder_too_late">The meeting starts in less than 15 minutes.</string>
+    <string name="channel_meetings">Meeting reminders</string>
+    <string name="reminder_title">Meeting in 15 minutes</string>
+    <string name="reminder_text">%1$s starts soon. Open FYP Orbit to join.</string>
+    <string name="announcements_title">Announcements</string>
+    <string name="announcements_intro">Notices from the coordinator and committee.</string>
+    <string name="announcements_empty">No announcements yet.</string>
+    <string name="action_post_announcement">Post announcement</string>
+    <string name="action_post">Post</string>
+    <string name="label_notice">Notice</string>
+    <string name="label_audience">Who should see it</string>
+    <string name="announcement_posted">Announcement posted.</string>
 </resources>

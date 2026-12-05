@@ -61,6 +61,34 @@
                 android:orientation="vertical"
                 android:visibility="gone">
 
+                <!-- P4 shortcuts for this group -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/chatButton"
+                        style="@style/Widget.FypOrbit.PillButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="@string/action_open_chat" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/meetingsButton"
+                        style="@style/Widget.FypOrbit.PillButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="@string/action_open_meetings" />
+                </LinearLayout>
+
                 <!-- Live progress -->
                 <com.fyporbit.app.ui.widget.TiltCardView
                     android:id="@+id/progressCard"
@@ -128,7 +156,7 @@
                             android:layout_marginTop="6dp"
                             android:max="100"
                             app:indicatorColor="@color/orbit_amber"
-                            app:trackColor="#22FFFFFF"
+                            app:trackColor="@color/track"
                             app:trackCornerRadius="4dp"
                             app:trackThickness="8dp" />
                     </LinearLayout>

@@ -19,6 +19,8 @@ import com.fyporbit.app.data.repository.FirestoreUserRepository;
 import com.fyporbit.app.data.repository.UserRepository;
 import com.fyporbit.app.data.repository.FirestoreWorkspaceRepository;
 import com.fyporbit.app.data.repository.WorkspaceRepository;
+import com.fyporbit.app.data.repository.CommunicationRepository;
+import com.fyporbit.app.data.repository.FirestoreCommunicationRepository;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
@@ -34,12 +36,16 @@ public final class ServiceLocator {
     private final SessionManager sessionManager = new SessionManager();
     private final SessionGuard sessionGuard;
     private final LoginAttemptLimiter loginLimiter;
+    /** Shared across screens so a repeated scan on any screen is caught (synchronization lab topic). */
+    private final com.fyporbit.app.core.concurrent.AttendanceRegister attendanceRegister =
+            new com.fyporbit.app.core.concurrent.AttendanceRegister();
     private AuthRepository authRepository;
     private UserRepository userRepository;
     private GroupRepository groupRepository;
     private ProposalRepository proposalRepository;
     private AllocationRepository allocationRepository;
     private WorkspaceRepository workspaceRepository;
+    private CommunicationRepository communicationRepository;
 
     private ServiceLocator(Context appContext) {
         sessionGuard = new SessionGuard(Clock.SYSTEM, BuildConfig.INACTIVITY_TIMEOUT_MS);
@@ -92,6 +98,17 @@ public final class ServiceLocator {
             workspaceRepository = new FirestoreWorkspaceRepository(FirebaseFirestore.getInstance(), FirebaseStorage.getInstance());
         }
         return workspaceRepository;
+    }
+
+    public synchronized CommunicationRepository communicationRepository() {
+        if (communicationRepository == null) {
+            communicationRepository = new FirestoreCommunicationRepository(FirebaseFirestore.getInstance());
+        }
+        return communicationRepository;
+    }
+
+    public com.fyporbit.app.core.concurrent.AttendanceRegister attendanceRegister() {
+        return attendanceRegister;
     }
 
     public SessionManager sessionManager() {

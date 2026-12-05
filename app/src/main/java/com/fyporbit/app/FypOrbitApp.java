@@ -3,6 +3,7 @@ package com.fyporbit.app;
 import android.app.Application;
 import android.util.Log;
 
+import com.fyporbit.app.ui.common.ThemePrefs;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.FirebaseOptions;
 import com.google.firebase.auth.FirebaseAuth;
@@ -27,6 +28,7 @@ public class FypOrbitApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        ThemePrefs.apply(this);
         initFirebase();
     }
 

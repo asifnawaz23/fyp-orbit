@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 
 import androidx.annotation.Nullable;
-import androidx.core.splashscreen.SplashScreen;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.fyporbit.app.BuildConfig;
@@ -17,6 +16,7 @@ import com.fyporbit.app.R;
 import com.fyporbit.app.core.validation.ValidationResult;
 import com.fyporbit.app.databinding.ActivityLoginBinding;
 import com.fyporbit.app.ui.base.SecureActivity;
+import com.fyporbit.app.ui.common.ThemePrefs;
 import com.fyporbit.app.ui.dashboard.DashboardActivity;
 import com.fyporbit.app.ui.widget.Motion;
 import com.google.android.material.snackbar.Snackbar;
@@ -39,17 +39,13 @@ public class LoginActivity extends SecureActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        SplashScreen splash = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // The launch screen (WelcomeActivity) already checked the saved session; this check is quick
+        // and also covers opening the login page directly (e.g. after sign-out).
         viewModel = new ViewModelProvider(this).get(LoginViewModel.class);
-        // Keep the splash on screen until we know whether a session exists.
-        splash.setKeepOnScreenCondition(() -> {
-            AuthUiState s = viewModel.getState().getValue();
-            return s == null || s.getStatus() == AuthUiState.Status.RESTORING;
-        });
 
         setupForm();
         viewModel.getState().observe(this, this::render);
@@ -57,7 +53,10 @@ public class LoginActivity extends SecureActivity {
     }
 
     private void setupForm() {
-        Motion.gradientText(binding.appTitle, getColor(R.color.orbit_cyan), getColor(R.color.orbit_violet));
+        binding.themeButton.setText(ThemePrefs.get(this).label);
+        binding.themeButton.setOnClickListener(v -> binding.themeButton.setText(ThemePrefs.cycle(this).label));
+        binding.staffAccessButton.setOnClickListener(v ->
+                startActivity(new Intent(this, StaffRegisterActivity.class)));
         binding.envBadge.setVisibility(BuildConfig.USE_FIREBASE_EMULATOR ? View.VISIBLE : View.GONE);
 
         binding.signInButton.setOnClickListener(v -> submit());
@@ -150,8 +149,7 @@ public class LoginActivity extends SecureActivity {
     private void showFormOnce() {
         if (formShown) return;
         formShown = true;
-        Motion.flyIn(binding.appTitle, 0);
-        Motion.flyIn(binding.appTagline, 120);
+        Motion.flyIn(binding.headline, 0);
         Motion.flyIn(binding.loginCard, 260);
         Motion.flyIn(binding.footerGroup, 420);
     }

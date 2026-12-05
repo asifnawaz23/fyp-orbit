@@ -54,6 +54,27 @@ public final class InputValidator {
         return result;
     }
 
+    public static final String DEPARTMENT = "department";
+    public static final String STAFF_ROLE = "staffRole";
+    public static final String STAFF_ID = "staffId";
+
+    /** Staff access request = sign-up rules + a requestable role + department (+ optional staff id). */
+    public static ValidationResult validateStaffRequest(@Nullable String name, @Nullable String email,
+                                                        @Nullable String password, @Nullable String confirm,
+                                                        @Nullable com.fyporbit.app.data.model.Role role,
+                                                        @Nullable String department, @Nullable String staffId) {
+        ValidationResult r = validateSignUp(name, email, password, confirm);
+        if (role == null || !role.isRequestableStaffRole()) {
+            r.addError(STAFF_ROLE, "Choose Faculty, Supervisor or Committee");
+        }
+        String d = department == null ? "" : department.trim();
+        if (d.length() < 2 || d.length() > 60) r.addError(DEPARTMENT, "Department is required (2 to 60 characters)");
+        String id = staffId == null ? "" : staffId.trim();
+        if (id.length() > 30) r.addError(STAFF_ID, "Staff ID is too long");
+        else if (!id.isEmpty() && !id.matches("[A-Za-z0-9-/]+")) r.addError(STAFF_ID, "Use letters, digits, - or /");
+        return r;
+    }
+
     /** Strong-enough password for a student account: 8+ chars with a letter, a digit and a symbol. */
     @Nullable
     public static String passwordPolicyError(@Nullable String password) {

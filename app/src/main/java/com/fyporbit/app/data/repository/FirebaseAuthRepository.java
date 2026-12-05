@@ -4,6 +4,7 @@ import androidx.annotation.Nullable;
 
 import com.fyporbit.app.core.AppError;
 import com.fyporbit.app.core.Callback;
+import com.fyporbit.app.data.model.Role;
 import com.fyporbit.app.data.model.User;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -57,6 +58,36 @@ public class FirebaseAuthRepository implements AuthRepository {
                             });
                         }
                     });
+                })
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
+    }
+
+    @Override
+    public void signUpStaff(String name, String email, String password, Role requestedRole, String department,
+                            String staffId, java.util.List<String> expertise, Callback<User> callback) {
+        auth.createUserWithEmailAndPassword(email, password)
+                .addOnSuccessListener(result -> {
+                    FirebaseUser fbUser = result.getUser();
+                    if (fbUser == null) {
+                        callback.onError(new AppError(AppError.Kind.UNKNOWN, "Account creation did not complete."));
+                        return;
+                    }
+                    users.createStaffRequest(fbUser.getUid(), name, email, requestedRole, department, staffId,
+                            expertise, new Callback<User>() {
+                                @Override
+                                public void onSuccess(User value) {
+                                    callback.onSuccess(value);
+                                }
+
+                                @Override
+                                public void onError(AppError error) {
+                                    // Recovery: never leave a login without a profile behind.
+                                    fbUser.delete().addOnCompleteListener(task -> {
+                                        auth.signOut();
+                                        callback.onError(error);
+                                    });
+                                }
+                            });
                 })
                 .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
     }

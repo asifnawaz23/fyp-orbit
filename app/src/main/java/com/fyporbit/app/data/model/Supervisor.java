@@ -59,7 +59,8 @@ public class Supervisor extends User {
                 DashboardTile.ready(Module.FACULTY_PROFILE, "Expertise", "Domains and availability", R.drawable.ic_tile_profile),
                 DashboardTile.ready(Module.TASKS, "Task Reviews", "Approve work or request changes", R.drawable.ic_tile_tasks),
                 DashboardTile.ready(Module.LATE_WORK, "Late Work", "Overdue tasks and milestones", R.drawable.ic_tile_calendar),
-                new DashboardTile(Module.MEETINGS, "Meetings", "Host calls and take attendance", R.drawable.ic_tile_meeting, "P4"),
+                DashboardTile.ready(Module.SUPERVISOR_MEETINGS, "Meetings & Chat", "Open a group to host calls, QR attendance and chat", R.drawable.ic_tile_meeting),
+                DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Notices from the department", R.drawable.ic_tile_chat),
                 DashboardTile.ready(Module.CHARTS, "Analytics", "Live charts per group", R.drawable.ic_tile_chart));
     }
 }

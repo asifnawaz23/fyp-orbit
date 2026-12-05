@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <declare-styleable name="OrbitView">
-        <!-- Vertical position of the orbit system as a fraction of the view height. -->
+        <!-- Vertical position of the orbit centre as a fraction of the view height. -->
         <attr name="orbitCenterY" format="float" />
-        <!-- Size multiplier for the orbit system. -->
+        <!-- Horizontal position of the orbit centre as a fraction of the view width (default 0.5). -->
+        <attr name="orbitCenterX" format="float" />
+        <!-- Size multiplier for the orbit. -->
         <attr name="orbitScale" format="float" />
+        <!-- Draw the student figure in the middle (default true). -->
+        <attr name="showStudent" format="boolean" />
+        <!-- Draw the FYP stage labels around the ring like a dial (default true). -->
+        <attr name="showStages" format="boolean" />
+        <!-- Number of particles (default 1400). -->
+        <attr name="particleCount" format="integer" />
     </declare-styleable>
     <declare-styleable name="TiltCardView">
         <!-- Maximum 3D tilt in degrees while touched. 0 disables tilt. -->

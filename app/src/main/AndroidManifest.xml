@@ -4,6 +4,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- P4: QR attendance scanner (requested at runtime by the scanner) and meeting reminders -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- allowBackup=false: profile data and sessions are never copied to cloud/ADB backups. -->
     <application
@@ -19,16 +23,20 @@
         android:theme="@style/Theme.FypOrbit"
         tools:targetApi="31">
 
+        <!-- Launch screen (orbit intro) → sign-in page or dashboard -->
         <activity
-            android:name=".ui.auth.LoginActivity"
+            android:name=".ui.auth.WelcomeActivity"
             android:exported="true"
-            android:theme="@style/Theme.FypOrbit.Starting"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.FypOrbit.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.auth.SignUpActivity"
@@ -73,6 +81,30 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.committee.PipelineActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.auth.StaffRegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.coordinator.StaffRequestsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.chat.ChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.meetings.MeetingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.meetings.MeetingDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.announcements.AnnouncementsActivity"
+            android:exported="false" />
+        <receiver
+            android:name=".ui.meetings.MeetingReminders$Receiver"
             android:exported="false" />
 
         <!-- Shares only cache/pdf/ files, read-only, with the PDF viewer the user picks. -->

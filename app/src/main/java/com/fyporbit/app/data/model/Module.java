@@ -12,6 +12,8 @@ public enum Module {
     FACULTY_PROFILE,
     WORKSPACE,
     PIPELINE,
+    STAFF_REQUESTS,
+    SUPERVISOR_MEETINGS,
     TASKS,
     LATE_WORK,
     MEETINGS,

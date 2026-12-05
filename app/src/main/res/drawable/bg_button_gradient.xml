@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Primary pill button (black in light mode, deep violet in dark mode). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false">
         <shape>
-            <corners android:radius="16dp" />
-            <gradient android:angle="0" android:startColor="#6622D3EE" android:endColor="#668B5CF6" />
+            <corners android:radius="999dp" />
+            <solid android:color="@color/track" />
         </shape>
     </item>
     <item>
-        <ripple android:color="#55FFFFFF">
+        <ripple android:color="#40B48CFF">
             <item>
                 <shape>
-                    <corners android:radius="16dp" />
-                    <gradient android:angle="0" android:startColor="@color/orbit_cyan"
-                        android:centerColor="#7C9BFF" android:endColor="@color/orbit_violet" />
+                    <corners android:radius="999dp" />
+                    <solid android:color="@color/button_bg" />
                 </shape>
             </item>
         </ripple>
