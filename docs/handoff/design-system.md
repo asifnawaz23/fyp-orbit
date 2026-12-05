@@ -16,6 +16,18 @@ The first UI felt heavy. The redesign follows a clean edtech style: flat warm ba
 
 Journey highlight: `DashboardActivity.watchJourney()` → `JourneyStage.of(group, proposal)` → `OrbitView.setActiveStage(i)`.
 
+### Splash on every app start (fixed 2026-12-06)
+Problem seen on the phone: the orbit splash showed only on a *cold* start. When the app was still in memory, tapping
+its icon brought back the last screen (Android's normal behaviour) and skipped the splash.
+Fix: `WelcomeActivity` is now `launchMode="singleTask"` and stays at the **bottom of the task** instead of finishing.
+- Tapping the icon delivers `onNewIntent()` → screens above are cleared → the intro plays again → Dashboard or Login.
+- Opening from **Recents** still returns to the exact screen the user left.
+- Back on the first screen finishes WelcomeActivity too, so the app closes normally.
+- Sign in, sign up, staff request and sign out use `WelcomeActivity.route(...)`, which rebuilds this root and forwards
+  at once (no intro), so the root is always there.
+Verified on the Infinix: cold start → Welcome 3 s → Dashboard; Archive open → Home → icon → Welcome → Dashboard;
+Back on the Dashboard → app closed (0 activities left).
+
 ## 3. Rules for new screens
 - Use semantic colours only (`space_900`, `glass_fill`, `text_primary`, `orbit_cyan` = violet accent, `button_bg`). Never hard-code hex values in layouts, so both themes keep working.
 - Primary action: `Widget.FypOrbit.GradientButton` (pill). Secondary: `PillButton` on an `AppCompatButton`, because a plain `Button` gets a Material tint.
@@ -27,6 +39,7 @@ Screenshots on Infinix X625C (Android 9): welcome, compact login, dark dashboard
 Pending: screenshots on a large/tablet screen.
 
 ## 5. Viva questions (Roman Urdu)
+0. **Splash har dafa kyun nahi aata tha?** App memory mein ho to Android icon dabane par purani screen wapas laata hai. Ab `WelcomeActivity` task ka root (`singleTask`) hai, is liye icon dabane par `onNewIntent` aata hai aur intro dobara chalta hai; Recents se khole to wahi screen milti hai.
 1. **Particles ko Canvas par khud kyun draw kiya? (why this design?)** Koi heavy animation library nahi chahiye thi; ek `drawPoints` call mein 2400 points, `onDraw` mein koi allocation nahi, is liye purane phone par bhi smooth chalta hai.
 2. **Dark mode kaise kaam karta hai?** Same colour names `values` aur `values-night` mein alag values rakhte hain; `AppCompatDelegate` mode badalta hai.
 3. **Failure case: system splash welcome screen ka time kha jaye?** Timer pehle draw ke baad `root.post()` se shuru hota hai, is liye poore 2.8 s dikhta hai.

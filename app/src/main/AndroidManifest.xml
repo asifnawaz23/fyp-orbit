@@ -27,6 +27,7 @@
         <activity
             android:name=".ui.auth.WelcomeActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.FypOrbit.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

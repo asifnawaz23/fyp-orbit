@@ -17,6 +17,7 @@ Java lab topics (threads, synchronization, wait/notifyAll, executors, optimizati
 | Document | Purpose |
 |---|---|
 | [PROGRESS.md](PROGRESS.md) | What is done, actual test results, where to resume |
+| [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) | Users signed up live through the app, and how to repeat the sign-up demo |
 | [docs/HANDOFF_INDEX.md](docs/HANDOFF_INDEX.md) | One handoff per feature: code trace, exercise, viva questions |
 | [CLAUDE.md](CLAUDE.md) | Phase plan and rules for the coding agent |
 | [FYP_Orbit_Handbook.md](FYP_Orbit_Handbook.md) | Full requirements, data model, security and AI plan |
@@ -24,28 +25,32 @@ Java lab topics (threads, synchronization, wait/notifyAll, executors, optimizati
 
 APK (after building): `app/build/outputs/apk/debug/app-debug.apk`
 
-## Redesign on a physical phone (Infinix X625C, Android 9)
-| Welcome splash | Login (light) | Dashboard (dark) | Dashboard (light) |
-|---|---|---|---|
-| <img src="docs/screenshots/redesign-welcome.png" width="160"> | <img src="docs/screenshots/redesign-login-light.png" width="160"> | <img src="docs/screenshots/redesign-dashboard-dark.png" width="160"> | <img src="docs/screenshots/redesign-dashboard-light.png" width="160"> |
+## Screens (physical phone Infinix X625C, Android 9 · fictional data · light and dark mode)
+All screenshots are from the current UI. The theme pill switches System / Light / Dark on any screen.
+
+### Start, sign in and sign up
+| Welcome splash | Login (dark) | Login (light) | Student sign-up | New student's dashboard |
+|---|---|---|---|---|
+| <img src="docs/screenshots/redesign-welcome.png" width="150"> | <img src="docs/screenshots/login-dark.png" width="150"> | <img src="docs/screenshots/redesign-login-light.png" width="150"> | <img src="docs/screenshots/signup-student.png" width="150"> | <img src="docs/screenshots/signup-student-dashboard.png" width="150"> |
+
+### Staff portal and dashboards
+| Teacher requests access | Coordinator approves | Approved supervisor (light) | Coordinator dashboard | Student dashboard (light) |
+|---|---|---|---|---|
+| <img src="docs/screenshots/staff-request-form.png" width="150"> | <img src="docs/screenshots/staff-requests-coordinator.png" width="150"> | <img src="docs/screenshots/supervisor-dashboard-light.png" width="150"> | <img src="docs/screenshots/coordinator-dashboard.png" width="150"> | <img src="docs/screenshots/redesign-dashboard-light.png" width="150"> |
+
+### P2-P4: proposals, allocation, workspace, chat
+| Proposal pipeline | Supervisor allocation | Supervisor comparison | Workspace donut (40%) | Task list | Group chat |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/pipeline-donut.png" width="130"> | <img src="docs/screenshots/allocation.png" width="130"> | <img src="docs/screenshots/supervisor-groups-bars.png" width="130"> | <img src="docs/screenshots/workspace-donut.png" width="130"> | <img src="docs/screenshots/task-list.png" width="130"> | <img src="docs/screenshots/group-chat.png" width="130"> |
+
+### P5: archive and explained insights
+| Idea Lab near match | Starter ideas | Archive filter | Topic Trends | Proposal insights | Supervisor fit | Advisory matching |
+|---|---|---|---|---|---|---|
+| <img src="docs/screenshots/p5-idea-lab-near-match.png" width="115"> | <img src="docs/screenshots/p5-idea-lab-ideas.png" width="115"> | <img src="docs/screenshots/p5-archive-filter.png" width="115"> | <img src="docs/screenshots/p5-topic-trends.png" width="115"> | <img src="docs/screenshots/p5-insights-similarity.png" width="115"> | <img src="docs/screenshots/p5-insights-supervisors.png" width="115"> | <img src="docs/screenshots/p5-advisory-matching.png" width="115"> |
 
 The logo is a student in a graduation cap with an orbit ring around them: the project circles the student from
-GROUP to ARCHIVE, and the dashboard orbit highlights the stage the student is on.
-
-### P5 on the phone
-| Idea Lab near match | Archive filter | Topic Trends | Proposal insights | Supervisor fit |
-|---|---|---|---|---|
-| <img src="docs/screenshots/p5-idea-lab-near-match.png" width="150"> | <img src="docs/screenshots/p5-archive-filter.png" width="150"> | <img src="docs/screenshots/p5-topic-trends.png" width="150"> | <img src="docs/screenshots/p5-insights-similarity.png" width="150"> | <img src="docs/screenshots/p5-insights-supervisors.png" width="150"> |
-
-## Earlier screens (Android emulator, before the redesign)
-| Login | Student dashboard | Changes requested | History | Allocation |
-|---|---|---|---|---|
-| <img src="docs/screenshots/login.png" width="160"> | <img src="docs/screenshots/student-dashboard.png" width="160"> | <img src="docs/screenshots/changes-requested.png" width="160"> | <img src="docs/screenshots/proposal-history.png" width="160"> | <img src="docs/screenshots/allocation.png" width="160"> |
-
-### P3 live charts on a physical phone (Infinix X625C, Android 9)
-| Workspace donut | Task list | Supervisor comparison | Committee pipeline |
-|---|---|---|---|
-| <img src="docs/screenshots/phone-workspace-donut.png" width="160"> | <img src="docs/screenshots/phone-task-list.png" width="160"> | <img src="docs/screenshots/phone-supervisor-bars.png" width="160"> | <img src="docs/screenshots/phone-pipeline.png" width="160"> |
+GROUP to ARCHIVE, and the dashboard orbit highlights the stage the student is on. The orbit splash plays every time
+the app is opened from its icon (see `ui/auth/WelcomeActivity.java`).
 
 ## Tech stack
 Java 17 · XML Views · Material 3 · ViewBinding · ViewModel + LiveData · Firebase Auth + Firestore ·

@@ -102,10 +102,10 @@ public abstract class SecureActivity extends AppCompatActivity {
     }
 
     private void goToLogin(@Nullable String notice) {
-        Intent intent = new Intent(this, LoginActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        if (notice != null) intent.putExtra(EXTRA_NOTICE, notice);
-        startActivity(intent);
+        Bundle extras = new Bundle();
+        if (notice != null) extras.putString(EXTRA_NOTICE, notice);
+        // fresh task with the launch screen kept underneath as its root (see WelcomeActivity)
+        startActivity(com.fyporbit.app.ui.auth.WelcomeActivity.route(this, LoginActivity.class, extras));
         finish();
     }
 }

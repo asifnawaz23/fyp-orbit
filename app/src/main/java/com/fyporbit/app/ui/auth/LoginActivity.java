@@ -61,7 +61,9 @@ public class LoginActivity extends SecureActivity {
 
         binding.signInButton.setOnClickListener(v -> submit());
         binding.passwordInput.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
+            boolean hardwareEnter = event != null && event.getKeyCode() == android.view.KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == android.view.KeyEvent.ACTION_DOWN;
+            if (actionId == EditorInfo.IME_ACTION_DONE || hardwareEnter) {
                 submit();
                 return true;
             }
@@ -155,9 +157,7 @@ public class LoginActivity extends SecureActivity {
     }
 
     private void openDashboard() {
-        Intent intent = new Intent(this, DashboardActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
+        startActivity(WelcomeActivity.route(this, DashboardActivity.class, null));
         overridePendingTransition(R.anim.orbit_enter, R.anim.orbit_exit);
         finish();
     }

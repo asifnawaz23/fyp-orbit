@@ -191,7 +191,8 @@ public class MatchingActivity extends InsightScreenActivity {
         clearCards();
         int freeSlots = 0;
         for (int c : p.capacity.values()) freeSlots += c;
-        addCard("ADVISORY · GALE-SHAPLEY", p.waiting.size() + " approved groups wait · " + freeSlots + " free slots",
+        addCard("ADVISORY · GALE-SHAPLEY", p.waiting.size() + (p.waiting.size() == 1 ? " approved group waits · " : " approved groups wait · ")
+                        + freeSlots + (freeSlots == 1 ? " free slot" : " free slots"),
                 getString(R.string.matching_explain), InsightSource.ON_DEVICE,
                 p.waiting.isEmpty() ? null : "Stable result: " + (p.stable ? "yes (no group and supervisor would both swap)" : "no"));
         for (Proposal pr : p.waiting) {
