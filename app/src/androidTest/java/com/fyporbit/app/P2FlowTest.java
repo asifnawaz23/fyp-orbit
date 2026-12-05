@@ -1,7 +1,6 @@
 package com.fyporbit.app;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
@@ -12,7 +11,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.fyporbit.app.core.AppError;
-import com.fyporbit.app.core.Callback;
 import com.fyporbit.app.core.ServiceLocator;
 import com.fyporbit.app.core.Subscription;
 import com.fyporbit.app.data.model.Group;
@@ -32,9 +30,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * P2 acceptance on the real Java repositories against the LOCAL Firebase emulators (fictional data):
@@ -48,49 +43,18 @@ public class P2FlowTest {
     private static final String DEV_PASSWORD = "Orbit#Dev2026"; // emulator-only fictional password
     private static final String STUDENT_PASSWORD = "Orbit#Test2026";
 
-    /** Small helper that turns a callback into a blocking result (test thread only). */
-    private static final class Result<T> implements Callback<T> {
-        final CountDownLatch latch = new CountDownLatch(1);
-        final AtomicReference<T> value = new AtomicReference<>();
-        final AtomicReference<AppError> error = new AtomicReference<>();
-
-        @Override
-        public void onSuccess(T v) {
-            value.set(v);
-            latch.countDown();
-        }
-
-        @Override
-        public void onError(AppError e) {
-            error.set(e);
-            latch.countDown();
-        }
-
-        T get() throws InterruptedException {
-            assertTrue("timed out", latch.await(30, TimeUnit.SECONDS));
-            if (error.get() != null) throw new AssertionError(error.get().getKind() + ": " + error.get().getMessage());
-            return value.get();
-        }
-
-        AppError failure() throws InterruptedException {
-            assertTrue("timed out", latch.await(30, TimeUnit.SECONDS));
-            assertNotNull("expected an error", error.get());
-            return error.get();
-        }
-    }
-
     private ServiceLocator sl;
 
     private User signIn(String email, String password) throws InterruptedException {
         sl.authRepository().signOut();
-        Result<User> r = new Result<>();
+        Await<User> r = new Await<>();
         sl.authRepository().signIn(email, password, r);
         return r.get();
     }
 
     private User signUp(String name) throws InterruptedException {
         sl.authRepository().signOut();
-        Result<User> r = new Result<>();
+        Await<User> r = new Await<>();
         String email = "t" + UUID.randomUUID().toString().substring(0, 8) + "@example.edu";
         sl.authRepository().signUpStudent(name, email, STUDENT_PASSWORD, r);
         return r.get();
@@ -111,16 +75,16 @@ public class P2FlowTest {
         // --- two unrelated new students; A creates, B joins (retry is idempotent) ---
         User studentB = signUp("Bilal Test");
         User studentA = signUp("Ayesha Test");
-        Result<Group> created = new Result<>();
+        Await<Group> created = new Await<>();
         sl.groupRepository().createGroup(studentA, "Team Orbit Test", created);
         Group group = created.get();
         String gid = group.getId();
 
         signIn(studentB.getEmail(), STUDENT_PASSWORD);
-        Result<String> joined = new Result<>();
+        Await<String> joined = new Await<>();
         sl.groupRepository().joinGroup(studentB, group.getInviteCode(), joined);
         assertEquals(gid, joined.get());
-        Result<String> joinedAgain = new Result<>();
+        Await<String> joinedAgain = new Await<>();
         sl.groupRepository().joinGroup(studentB, group.getInviteCode(), joinedAgain);
         assertEquals("retry keeps one membership", gid, joinedAgain.get());
 
@@ -131,39 +95,39 @@ public class P2FlowTest {
         }
         signIn(studentA.getEmail(), STUDENT_PASSWORD);
         ProposalRepository proposals = sl.proposalRepository();
-        Result<Integer> v1 = new Result<>();
+        Await<Integer> v1 = new Await<>();
         proposals.submitRevision(studentA, gid, "Team Orbit Test", 1, draft("Smart Attendance"),
                 new ProposalRepository.Attachment(Uri.fromFile(pdf), "proposal.pdf", pdf.length()), "req-v1-" + gid, v1);
         assertEquals(Integer.valueOf(1), v1.get());
 
         // duplicate submission while waiting for review is refused
-        Result<Integer> dup = new Result<>();
+        Await<Integer> dup = new Await<>();
         proposals.submitRevision(studentA, gid, "Team Orbit Test", 2, draft("Again"), null, "req-dup-" + gid, dup);
         assertEquals(AppError.Kind.CONFLICT, dup.failure().getKind());
 
         // --- committee requests changes on v1 ---
         User committee = signIn("committee@example.edu", DEV_PASSWORD);
-        Result<Void> changes = new Result<>();
+        Await<Void> changes = new Await<>();
         proposals.review(committee, gid, 1, ReviewOutcome.CHANGES_REQUESTED, "Narrow the scope to one campus.", "rv1-" + gid, changes);
         changes.get();
 
         // --- v2 ---
         signIn(studentA.getEmail(), STUDENT_PASSWORD);
-        Result<Integer> v2 = new Result<>();
+        Await<Integer> v2 = new Await<>();
         proposals.submitRevision(studentA, gid, "Team Orbit Test", 2, draft("Smart Attendance (one campus)"), null, "req-v2-" + gid, v2);
         assertEquals(Integer.valueOf(2), v2.get());
 
         // --- stale review on v1 refused, then approve v2 ---
         User committee2 = signIn("committee2@example.edu", DEV_PASSWORD);
-        Result<Void> stale = new Result<>();
+        Await<Void> stale = new Await<>();
         proposals.review(committee2, gid, 1, ReviewOutcome.APPROVED, "", "stale-" + gid, stale);
         assertEquals(AppError.Kind.CONFLICT, stale.failure().getKind());
-        Result<Void> approve = new Result<>();
+        Await<Void> approve = new Await<>();
         proposals.review(committee2, gid, 2, ReviewOutcome.APPROVED, "", "rv2-" + gid, approve);
         approve.get();
 
         // both revisions persist
-        Result<List<ProposalRevision>> revs = new Result<>();
+        Await<List<ProposalRevision>> revs = new Await<>();
         Subscription s = proposals.observeRevisions(gid, revs);
         List<ProposalRevision> history = revs.get();
         s.cancel();
@@ -171,14 +135,14 @@ public class P2FlowTest {
         assertTrue(history.get(1).hasPdf());
 
         // --- allocate a supervisor that still has capacity ---
-        Result<List<SupervisorOption>> opts = new Result<>();
+        Await<List<SupervisorOption>> opts = new Await<>();
         Subscription os = sl.allocationRepository().observeSupervisorOptions(opts);
         List<SupervisorOption> options = opts.get();
         os.cancel();
         SupervisorOption chosen = null;
         for (SupervisorOption o : options) if (o.canTakeGroup()) chosen = o;
         assumeTrue("Every seeded supervisor is full; re-seed the emulator to repeat this step", chosen != null);
-        Result<Void> assigned = new Result<>();
+        Await<Void> assigned = new Await<>();
         sl.allocationRepository().assign(gid, chosen.getUid(), chosen.getName(), assigned);
         assigned.get();
 
@@ -186,7 +150,7 @@ public class P2FlowTest {
         User supervisor = signIn("supervisor1@example.edu", DEV_PASSWORD);
         if (!supervisor.getUid().equals(chosen.getUid())) supervisor = signIn("supervisor2@example.edu", DEV_PASSWORD);
         assertEquals(chosen.getUid(), supervisor.getUid());
-        Result<List<Group>> mine = new Result<>();
+        Await<List<Group>> mine = new Await<>();
         Subscription ms = sl.groupRepository().observeSupervisedGroups(supervisor.getUid(), mine);
         List<Group> groups = mine.get();
         ms.cancel();

@@ -1,0 +1,109 @@
+package com.fyporbit.app.ui.chart;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.util.AttributeSet;
+
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Animated donut: each status is an arc proportional to its count. A darker ring drawn slightly lower
+ * gives a 3D "thickness" effect. The centre shows the headline number, e.g. "40%" / "approved tasks".
+ */
+public class DonutChartView extends ChartView {
+
+    private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint depthPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint centerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint subPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF oval = new RectF();
+
+    private final List<ChartSegment> segments = new ArrayList<>();
+    private String centerText = "";
+    private String subText = "";
+
+    public DonutChartView(Context context, @Nullable AttributeSet attrs) {
+        super(context, attrs);
+        float stroke = dp(18);
+        for (Paint p : new Paint[]{arcPaint, depthPaint, trackPaint}) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(stroke);
+            p.setStrokeCap(Paint.Cap.BUTT);
+        }
+        trackPaint.setColor(0x22FFFFFF);
+        depthPaint.setColor(0x66000000);
+        centerPaint.setColor(Color.WHITE);
+        centerPaint.setTextAlign(Paint.Align.CENTER);
+        centerPaint.setFakeBoldText(true);
+        centerPaint.setTextSize(dp(30));
+        subPaint.setColor(0xFFB4BEDC);
+        subPaint.setTextAlign(Paint.Align.CENTER);
+        subPaint.setTextSize(dp(12));
+    }
+
+    public void setData(List<ChartSegment> data, String center, String sub) {
+        segments.clear();
+        segments.addAll(data);
+        centerText = center;
+        subText = sub;
+        onDataChanged();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        int w = MeasureSpec.getSize(widthMeasureSpec);
+        int size = Math.min(w, (int) dp(180));
+        setMeasuredDimension(resolveSize(size, widthMeasureSpec), resolveSize(size, heightMeasureSpec));
+    }
+
+    @Override
+    protected void drawChart(Canvas canvas, float progress) {
+        float size = Math.min(getWidth(), getHeight());
+        float inset = arcPaint.getStrokeWidth() / 2f + dp(4);
+        float cx = getWidth() / 2f;
+        float top = (getHeight() - size) / 2f;
+        oval.set(cx - size / 2f + inset, top + inset, cx + size / 2f - inset, top + size - inset - dp(4));
+
+        float total = 0;
+        for (ChartSegment s : segments) total += s.value;
+
+        // 3D depth: the same ring drawn a few dp lower in shadow colour.
+        canvas.save();
+        canvas.translate(0, dp(4));
+        canvas.drawArc(oval, 0, 360, false, depthPaint);
+        canvas.restore();
+        canvas.drawArc(oval, 0, 360, false, trackPaint);
+
+        if (total > 0) {
+            float start = -90f;
+            float gap = segments.size() > 1 ? 2f : 0f;
+            for (ChartSegment s : segments) {
+                if (s.value <= 0) continue;
+                float sweep = 360f * (s.value / total) * progress;
+                arcPaint.setColor(s.color);
+                canvas.drawArc(oval, start + gap / 2f, Math.max(0f, sweep - gap), false, arcPaint);
+                start += sweep;
+            }
+        }
+
+        float cy = oval.centerY();
+        canvas.drawText(centerText, cx, cy + dp(6), centerPaint);
+        canvas.drawText(subText, cx, cy + dp(26), subPaint);
+    }
+
+    @Override
+    protected String describe() {
+        StringBuilder sb = new StringBuilder(centerText).append(' ').append(subText).append('.');
+        for (ChartSegment s : segments) {
+            sb.append(' ').append(s.label).append(": ").append((int) s.value).append('.');
+        }
+        return sb.toString();
+    }
+}

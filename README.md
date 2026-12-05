@@ -4,8 +4,9 @@ Native Android app (Java + XML + Firebase) that follows one university Final Yea
 group formation to defense and archive. Roles: Student, Committee, Supervisor, Faculty, Coordinator.
 
 **Status:** P0 (3D animated login), P1 (auth, five roles, session security) and P2 (groups, invite codes,
-versioned proposals with PDFs, committee review, capacity-safe supervisor allocation) are built and verified
-on the Android emulator with the local Firebase Emulator Suite. Physical phone pending. See [PROGRESS.md](PROGRESS.md).
+versioned proposals with PDFs, committee review, capacity-safe supervisor allocation) and P3 (workspace, tasks with
+evidence, milestones, weekly remarks, live donut/bar charts) are built and verified on the Android emulator and a
+physical phone (Infinix X625C) with the local Firebase Emulator Suite. See [PROGRESS.md](PROGRESS.md).
 
 | Document | Purpose |
 |---|---|
@@ -42,6 +43,8 @@ app/src/main/java/com/fyporbit/app/
   ui/group, ui/proposal       GroupActivity, ProposalFormActivity, ProposalDetailActivity (+ ViewModels)
   ui/committee, ui/supervisor ReviewQueueActivity, AllocationActivity, SupervisedGroupsActivity
   ui/faculty, ui/common       ExpertiseActivity; RecordListActivity (template), RecordAdapter, ActionState
+  ui/workspace/               WorkspaceActivity, TaskDetailActivity (+ ViewModels), TaskAdapter
+  ui/chart/                   ChartView (abstract, Template Method) → DonutChartView, BarChartView
   ui/widget/                  OrbitView (3D canvas animation), TiltCardView, Motion
 ```
 
@@ -68,6 +71,7 @@ npx --prefix tools/rules-tests firebase emulators:start --only auth,firestore,st
 ```powershell
 node tools/seed/seed-emulator.mjs
 ```
+   (`--reset` first wipes the emulator data, e.g. after running the rules tests.)
 4. Run the app on the Android emulator (it reaches the PC at 10.0.2.2). For a USB phone:
 ```powershell
 adb reverse tcp:9099 tcp:9099; adb reverse tcp:8080 tcp:8080; adb reverse tcp:9199 tcp:9199

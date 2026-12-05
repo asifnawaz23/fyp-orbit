@@ -100,6 +100,22 @@ public class FirestoreProposalRepository implements ProposalRepository {
     }
 
     @Override
+    public Subscription observeAll(Callback<List<Proposal>> callback) {
+        ListenerRegistration reg = db.collection("proposals").addSnapshotListener((q, e) -> {
+            if (e != null) {
+                callback.onError(FirebaseErrorMapper.map(e));
+                return;
+            }
+            List<Proposal> out = new ArrayList<>();
+            if (q != null) for (DocumentSnapshot d : q.getDocuments()) {
+                if (d.getData() != null) out.add(Proposal.fromMap(d.getId(), d.getData()));
+            }
+            callback.onSuccess(out);
+        });
+        return reg::remove;
+    }
+
+    @Override
     public Subscription observeByStatus(ProposalStatus status, Callback<List<Proposal>> callback) {
         ListenerRegistration reg = db.collection("proposals")
                 .whereEqualTo("status", status.getStoredValue())

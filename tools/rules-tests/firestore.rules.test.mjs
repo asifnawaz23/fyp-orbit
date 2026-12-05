@@ -8,7 +8,7 @@ import {
   initializeTestEnvironment, assertSucceeds, assertFails,
 } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, setDoc, updateDoc, writeBatch, runTransaction, serverTimestamp, collection, query, where, getDocs, arrayUnion,
+  doc, getDoc, setDoc, updateDoc, writeBatch, runTransaction, serverTimestamp, collection, query, where, getDocs, arrayUnion, deleteDoc, Timestamp,
 } from 'firebase/firestore';
 import { ref, uploadBytes, getBytes } from 'firebase/storage';
 
@@ -347,4 +347,117 @@ test('P2 storage: file is frozen once its revision is submitted', async () => {
   await uploadBytes(ref(storageAs('alice'), path), PDF, { contentType: 'application/pdf' });
   await assertSucceeds(submitFirst(as('alice'), 'alice', 'g1', { storagePath: path, fileName: 'p.pdf', fileSize: 8 }));
   await assertFails(uploadBytes(ref(storageAs('alice'), path), PDF, { contentType: 'application/pdf' }));
+});
+
+// ================= P3: workspace (tasks, milestones, weekly remarks, evidence) =================
+
+async function workspaceGroup(gid = 'w1') {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, `groups/${gid}`), {
+      name: 'Team Orbit', leaderUid: 'alice', memberUids: ['alice', 'bob'],
+      memberNames: { alice: 'Ayesha Khan', bob: 'Bilal Ahmed' }, inviteCode: 'ZZZZZZ',
+      supervisorUid: 'sup1', supervisorName: 'Dr. Usman Tariq', stage: 'assigned', maxMembers: 4,
+    });
+  });
+}
+
+const newTask = (by, assignee, extra = {}) => ({
+  title: 'Design database', description: 'ER diagram and Firestore paths', assigneeUid: assignee,
+  assigneeName: PEOPLE[assignee].name, dueAt: Timestamp.fromMillis(Date.now() + 86400000), status: 'open',
+  evidencePath: null, evidenceName: null, evidenceNote: null, createdBy: by, createdByName: PEOPLE[by].name,
+  reviewedBy: null, reviewerName: null, reviewRemark: null, reviewedAt: null,
+  createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
+});
+
+const move = (db, gid, tid, status, extra = {}) =>
+  updateDoc(doc(db, `groups/${gid}/tasks/${tid}`), { status, updatedAt: serverTimestamp(), ...extra });
+
+const reviewTask = (db, gid, tid, status, remark, by = 'sup1') =>
+  updateDoc(doc(db, `groups/${gid}/tasks/${tid}`), {
+    status, reviewedBy: by, reviewerName: PEOPLE[by].name, reviewRemark: remark,
+    reviewedAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  });
+
+test('P3 member creates a task for a member; outsiders and foreign assignees refused', async () => {
+  await workspaceGroup();
+  await assertSucceeds(setDoc(doc(as('alice'), 'groups/w1/tasks/t1'), newTask('alice', 'bob')));
+  await assertSucceeds(setDoc(doc(as('sup1'), 'groups/w1/tasks/t2'), newTask('sup1', 'alice')));
+  await assertFails(setDoc(doc(as('carol'), 'groups/w1/tasks/t3'), newTask('carol', 'alice')));
+  await assertFails(setDoc(doc(as('alice'), 'groups/w1/tasks/t4'), newTask('alice', 'carol')));
+  await assertFails(setDoc(doc(as('alice'), 'groups/w1/tasks/t5'), newTask('alice', 'bob', { status: 'approved' })));
+});
+
+test('P3 full task cycle; student cannot approve; changes need a remark; submit needs evidence', async () => {
+  await workspaceGroup();
+  const a = as('alice');
+  await setDoc(doc(a, 'groups/w1/tasks/t1'), newTask('alice', 'alice'));
+  await assertFails(move(a, 'w1', 't1', 'approved'));
+  await assertSucceeds(move(a, 'w1', 't1', 'in_progress'));
+  await assertFails(move(a, 'w1', 't1', 'submitted')); // no note and no file
+  await assertSucceeds(move(a, 'w1', 't1', 'submitted', { evidenceNote: 'Diagram in the shared drive v1' }));
+  await assertFails(reviewTask(as('alice'), 'w1', 't1', 'approved', '', 'alice'));
+  await assertFails(reviewTask(as('sup1'), 'w1', 't1', 'needs_changes', ''));
+  await assertSucceeds(reviewTask(as('sup1'), 'w1', 't1', 'needs_changes', 'Add indexes'));
+  await assertSucceeds(move(a, 'w1', 't1', 'submitted', { evidenceNote: 'Indexes added' }));
+  await assertSucceeds(reviewTask(as('sup1'), 'w1', 't1', 'approved', ''));
+  await assertFails(move(a, 'w1', 't1', 'in_progress')); // approved is final
+  await assertFails(deleteDoc(doc(a, 'groups/w1/tasks/t1')));
+});
+
+test('P3 acceptance data: 2 approved of 5 tasks reads back as 40%', async () => {
+  await workspaceGroup();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    const statuses = ['approved', 'approved', 'submitted', 'in_progress', 'open'];
+    for (let i = 0; i < statuses.length; i++) {
+      await setDoc(doc(db, `groups/w1/tasks/k${i}`), { ...newTask('alice', 'alice'), status: statuses[i], createdAt: new Date(), updatedAt: new Date() });
+    }
+  });
+  const snap = await getDocs(collection(as('sup1'), 'groups/w1/tasks'));
+  const approved = snap.docs.filter((d) => d.data().status === 'approved').length;
+  assert.equal(Math.round((approved * 100) / snap.size), 40);
+});
+
+test('P3 unrelated student and old supervisor cannot read tasks', async () => {
+  await workspaceGroup();
+  await setDoc(doc(as('alice'), 'groups/w1/tasks/t1'), newTask('alice', 'bob'));
+  await assertFails(getDocs(collection(as('carol'), 'groups/w1/tasks')));
+  await assertFails(getDoc(doc(as('sup2'), 'groups/w1/tasks/t1')));
+  await assertSucceeds(getDocs(collection(as('sup1'), 'groups/w1/tasks')));
+  await assertSucceeds(getDocs(collection(as('comm'), 'groups/w1/tasks')));
+});
+
+test('P3 milestones: supervisor only; students read', async () => {
+  await workspaceGroup();
+  const m = { title: 'Requirements done', dueAt: Timestamp.fromMillis(Date.now() + 7 * 86400000), status: 'pending',
+    completedAt: null, createdAt: serverTimestamp() };
+  await assertFails(setDoc(doc(as('alice'), 'groups/w1/milestones/m1'), { ...m, createdBy: 'alice' }));
+  await assertSucceeds(setDoc(doc(as('sup1'), 'groups/w1/milestones/m1'), { ...m, createdBy: 'sup1' }));
+  await assertSucceeds(updateDoc(doc(as('sup1'), 'groups/w1/milestones/m1'), { status: 'done', completedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as('alice'), 'groups/w1/milestones/m1'), { status: 'pending', completedAt: null }));
+  await assertSucceeds(getDoc(doc(as('bob'), 'groups/w1/milestones/m1')));
+});
+
+test('P3 weekly remarks: supervisor writes once, students read, nobody edits', async () => {
+  await workspaceGroup();
+  const r = { week: '2026-W49', text: 'Good progress; finish the ER diagram.', authorName: 'Dr. Usman Tariq', createdAt: serverTimestamp() };
+  await assertFails(setDoc(doc(as('alice'), 'groups/w1/remarks/r1'), { ...r, authorUid: 'alice' }));
+  await assertSucceeds(setDoc(doc(as('sup1'), 'groups/w1/remarks/r1'), { ...r, authorUid: 'sup1' }));
+  await assertFails(updateDoc(doc(as('sup1'), 'groups/w1/remarks/r1'), { text: 'changed' }));
+  await assertSucceeds(getDoc(doc(as('alice'), 'groups/w1/remarks/r1')));
+});
+
+test('P3 storage evidence: member uploads image/PDF; other types, outsiders and approved tasks refused', async () => {
+  await workspaceGroup();
+  await setDoc(doc(as('alice'), 'groups/w1/tasks/t1'), newTask('alice', 'alice'));
+  const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  await assertSucceeds(uploadBytes(ref(storageAs('alice'), 'groups/w1/tasks/t1/e1.png'), PNG, { contentType: 'image/png' }));
+  await assertFails(uploadBytes(ref(storageAs('alice'), 'groups/w1/tasks/t1/e2.pdf'), PNG, { contentType: 'application/zip' }));
+  await assertFails(uploadBytes(ref(storageAs('carol'), 'groups/w1/tasks/t1/e3.png'), PNG, { contentType: 'image/png' }));
+  await assertSucceeds(getBytes(ref(storageAs('sup1'), 'groups/w1/tasks/t1/e1.png')));
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await updateDoc(doc(ctx.firestore(), 'groups/w1/tasks/t1'), { status: 'approved' });
+  });
+  await assertFails(uploadBytes(ref(storageAs('alice'), 'groups/w1/tasks/t1/e4.png'), PNG, { contentType: 'image/png' }));
 });

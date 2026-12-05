@@ -50,6 +50,13 @@ public abstract class RecordListActivity extends SecureActivity implements Recor
         if (currentUser() != null) startLoading();
     }
 
+    /** Puts a chart or summary above the list. */
+    protected void setHeader(View header) {
+        binding.headerSlot.removeAllViews();
+        binding.headerSlot.addView(header);
+        binding.headerSlot.setVisibility(View.VISIBLE);
+    }
+
     protected void showItems(List<RecordItem> items) {
         binding.progress.setVisibility(View.GONE);
         binding.errorText.setVisibility(View.GONE);

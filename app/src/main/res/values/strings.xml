@@ -127,7 +127,7 @@
 
     <!-- Supervisor / faculty -->
     <string name="supervised_title">Assigned groups</string>
-    <string name="supervised_intro">Groups the committee assigned to you. Open one to read its proposal and history.</string>
+    <string name="supervised_intro">Your groups compared live. Tap a group for its workspace; Proposal opens its proposal history.</string>
     <string name="supervised_empty">No groups assigned yet.</string>
     <string name="action_open_proposal">Proposal</string>
     <string name="expertise_title">Expertise &amp; availability</string>
@@ -136,4 +136,70 @@
     <string name="label_available">Available for new groups</string>
     <string name="expertise_saved">Profile saved</string>
     <string name="expertise_too_many">Use at most 20 areas</string>
+
+    <!-- P3 workspace -->
+    <string name="workspace_title">Workspace</string>
+    <string name="workspace_no_group">Create or join a group first (Group &amp; Proposal).</string>
+    <string name="workspace_progress_label">LIVE PROGRESS</string>
+    <string name="workspace_approved_sub">approved: %1$d of %2$d</string>
+    <string name="workspace_no_tasks">No tasks yet</string>
+    <string name="workspace_no_match">No tasks match this filter.</string>
+    <string name="workspace_remarks_label">WEEKLY REMARKS</string>
+    <string name="workspace_no_remarks">No weekly remark yet.</string>
+    <string name="workspace_milestones_label">MILESTONES</string>
+    <string name="workspace_no_milestones">No milestones yet.</string>
+    <string name="workspace_tasks_label">Tasks</string>
+    <string name="action_new_task">New task</string>
+    <string name="action_add_milestone">Add milestone</string>
+    <string name="action_add_remark">Add weekly remark</string>
+    <string name="filter_all">All</string>
+    <string name="filter_mine">Mine</string>
+    <string name="filter_late">Late</string>
+    <string name="filter_review">To review</string>
+    <string name="badge_late">LATE</string>
+    <string name="task_meta">%1$s  ·  due %2$s</string>
+    <string name="milestone_row">%1$s%2$s  ·  %3$s %4$s</string>
+    <string name="milestone_done">(done)</string>
+    <string name="milestone_late">(late)</string>
+    <string name="milestone_done_q">Mark this milestone as done?</string>
+    <string name="milestone_reopen_q">Reopen this milestone?</string>
+    <string name="remark_row">%1$s  —  %2$s  (%3$s)</string>
+    <string name="dialog_new_task">New task</string>
+    <string name="dialog_new_milestone">New milestone</string>
+    <string name="dialog_weekly_remark">Weekly remark</string>
+    <string name="label_title">Title</string>
+    <string name="label_task_details">Details (optional)</string>
+    <string name="label_assignee">Assign to</string>
+    <string name="label_deadline">Deadline</string>
+    <string name="action_pick_deadline">Pick deadline</string>
+    <string name="deadline_chosen">Due %1$s</string>
+    <string name="label_weekly_remark">Remark for %1$s</string>
+
+    <!-- P3 task detail -->
+    <string name="task_title">Task</string>
+    <string name="task_no_details">No details.</string>
+    <string name="evidence_label">EVIDENCE</string>
+    <string name="evidence_file_only">File attached.</string>
+    <string name="evidence_none">No file attached</string>
+    <string name="action_open_file">Open %1$s</string>
+    <string name="no_file_viewer">No app on this phone can open this file.</string>
+    <string name="task_review_from">%2$s by %1$s</string>
+    <string name="task_no_remark">No remark.</string>
+    <string name="task_work_label">YOUR WORK</string>
+    <string name="action_start_work">Start work</string>
+    <string name="label_evidence_note">What did you do? (note for the supervisor)</string>
+    <string name="action_attach_evidence">Attach evidence (PDF/PNG/JPG, max 10 MB)</string>
+    <string name="action_submit_review">Submit for review</string>
+    <string name="task_review_label">YOUR REVIEW</string>
+    <string name="helper_task_remark">Required when asking for changes</string>
+    <string name="action_delete_task">Delete task</string>
+    <string name="task_delete_q">Delete this task?</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- P3 charts -->
+    <string name="compare_title" formatted="false">% APPROVED TASKS PER GROUP</string>
+    <string name="pipeline_title">Proposal pipeline</string>
+    <string name="pipeline_intro">Live status of every proposal in the cohort.</string>
+    <string name="pipeline_empty">No proposals yet.</string>
+    <string name="pipeline_sub">proposals · approved: %1$d</string>
 </resources>

@@ -7,10 +7,12 @@ import androidx.annotation.Nullable;
 
 import com.fyporbit.app.data.model.Module;
 import com.fyporbit.app.ui.committee.AllocationActivity;
+import com.fyporbit.app.ui.committee.PipelineActivity;
 import com.fyporbit.app.ui.committee.ReviewQueueActivity;
 import com.fyporbit.app.ui.faculty.ExpertiseActivity;
 import com.fyporbit.app.ui.group.GroupActivity;
 import com.fyporbit.app.ui.supervisor.SupervisedGroupsActivity;
+import com.fyporbit.app.ui.workspace.WorkspaceActivity;
 
 /** Maps a dashboard module to its screen. Returns null for modules of later phases. */
 public final class ModuleRouter {
@@ -31,6 +33,14 @@ public final class ModuleRouter {
                 return new Intent(c, SupervisedGroupsActivity.class);
             case FACULTY_PROFILE:
                 return new Intent(c, ExpertiseActivity.class);
+            case WORKSPACE:
+                return WorkspaceActivity.forMyGroup(c);
+            case TASKS:
+            case LATE_WORK:
+            case CHARTS:
+                return new Intent(c, SupervisedGroupsActivity.class);
+            case PIPELINE:
+                return new Intent(c, PipelineActivity.class);
             default:
                 return null;
         }

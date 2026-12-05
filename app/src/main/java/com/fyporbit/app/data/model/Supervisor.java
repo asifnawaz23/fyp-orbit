@@ -57,9 +57,9 @@ public class Supervisor extends User {
         return Arrays.asList(
                 DashboardTile.ready(Module.ASSIGNED_GROUPS, "Assigned Groups", "Your groups and their proposals", R.drawable.ic_tile_group),
                 DashboardTile.ready(Module.FACULTY_PROFILE, "Expertise", "Domains and availability", R.drawable.ic_tile_profile),
-                new DashboardTile(Module.TASKS, "Task Reviews", "Approve work or request changes", R.drawable.ic_tile_tasks, "P3"),
-                new DashboardTile(Module.LATE_WORK, "Late Work", "Overdue tasks and milestones", R.drawable.ic_tile_calendar, "P3"),
+                DashboardTile.ready(Module.TASKS, "Task Reviews", "Approve work or request changes", R.drawable.ic_tile_tasks),
+                DashboardTile.ready(Module.LATE_WORK, "Late Work", "Overdue tasks and milestones", R.drawable.ic_tile_calendar),
                 new DashboardTile(Module.MEETINGS, "Meetings", "Host calls and take attendance", R.drawable.ic_tile_meeting, "P4"),
-                new DashboardTile(Module.CHARTS, "Analytics", "Live charts per group", R.drawable.ic_tile_chart, "P3"));
+                DashboardTile.ready(Module.CHARTS, "Analytics", "Live charts per group", R.drawable.ic_tile_chart));
     }
 }

@@ -2,7 +2,8 @@
 // No dependencies: uses the emulators' REST endpoints. Never point this at a real project.
 //
 // Usage (from the project root, with "firebase emulators:start" running):
-//   node tools/seed/seed-emulator.mjs
+//   node tools/seed/seed-emulator.mjs            (adds/updates the fictional accounts)
+//   node tools/seed/seed-emulator.mjs --reset    (first wipes ALL emulator Auth + Firestore data)
 //
 // Staff roles can only be created here (trusted admin path). The app itself can only create students.
 
@@ -94,7 +95,16 @@ async function ensureLoad(uid, cap) {
   return 'created';
 }
 
+async function resetEmulator() {
+  // Emulator-only admin endpoints; they do not exist on a real Firebase project.
+  const fs = await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
+  const au = await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${PROJECT}/accounts`, { method: 'DELETE' });
+  if (!fs.ok || !au.ok) throw new Error(`Reset failed (firestore ${fs.status}, auth ${au.status})`);
+  console.log('Emulator Auth + Firestore wiped.');
+}
+
 try {
+  if (process.argv.includes('--reset')) await resetEmulator();
   for (const account of ACCOUNTS) {
     const uid = await ensureAuthUser(account.email);
     await writeProfile(uid, account);

@@ -33,6 +33,25 @@ service firebase.storage {
       allow delete: if false;
     }
 
+    // Task evidence: groups/{gid}/tasks/{tid}/{requestId}.{pdf|png|jpg}
+    match /groups/{gid}/tasks/{tid}/{file} {
+      allow read: if request.auth != null
+        && (request.auth.uid in groupDoc(gid).memberUids
+            || groupDoc(gid).get('supervisorUid', null) == request.auth.uid
+            || role() in ['committee', 'coordinator']);
+
+      // Members upload while the task is not yet approved; PDF or image, max 10 MB.
+      allow create, update: if request.auth != null
+        && request.auth.uid in groupDoc(gid).memberUids
+        && file.matches('[A-Za-z0-9-]+[.](pdf|png|jpg)')
+        && request.resource.contentType in ['application/pdf', 'image/png', 'image/jpeg']
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && firestore.get(/databases/(default)/documents/groups/$(gid)/tasks/$(tid)).data.status != 'approved';
+
+      allow delete: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

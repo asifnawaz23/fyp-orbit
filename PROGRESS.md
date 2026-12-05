@@ -1,8 +1,8 @@
 # Development log
 
-Current state: **P0, P1 and P2 implemented and verified** on the PC, the Firebase Emulator Suite and the
+Current state: **P0–P3 implemented and verified** on the PC, the Firebase Emulator Suite and the
 Android emulator (Pixel_7 AVD, Android 16). On a physical phone (Infinix X625C, Android 9) login and dashboard are verified; the P2 flow by hand and hosted Firebase remain Pending.
-Next work: P3 (group workspace, tasks, milestones, weekly remarks, task review, live charts).
+Next work: P4 (group chat, announcements, meeting invitations, Jitsi calls, reminders, QR attendance, meeting history).
 
 | Date | Phase | Command or action | Observed result | Remaining work |
 |---|---|---|---|---|
@@ -25,7 +25,14 @@ Next work: P3 (group workspace, tasks, milestones, weekly remarks, task review, 
 | 2026-12-05 | P2 | Bug found in walk-through: "You are not allowed to do this." right after creating a group | Cause: listener reacted to the local unconfirmed write. Fixed in `FirestoreGroupRepository.observeMyGroup` (ignore pending writes, listen with `MetadataChanges.INCLUDE`); re-verified on AVD, error gone | — |
 | 2026-12-05 | P0+P1 | **Physical phone** Infinix X625C, Android 9 (API 28), USB: `adb reverse` 9099/8080/9199, `.\gradlew.bat installDebug -PfypOrbit.emulatorHost=127.0.0.1` | Installed; 3D login renders; with keyboard open email, password and Sign in stay visible; `student.a@example.edu` signs in through the laptop's emulators and reaches the Student dashboard; no crash in logcat | Full P2 flow by hand on the phone |
 | 2026-12-05 | P2 | PDF chosen through the phone's file picker | **Pending** manual check (upload path covered by `P2FlowTest` with a file URI) | Teammate on a phone |
+| 2026-12-05 | P3 | Rules tests (`node --test` against running emulators) | 26/26 pass incl. 7 P3: member task create, full task cycle, student cannot approve, changes need remark, submit needs evidence, 2-of-5 data, isolation + old supervisor, milestones supervisor-only, remarks immutable, evidence type/outsider/approved-freeze | — |
+| 2026-12-05 | P3 | `.\gradlew.bat testDebugUnitTest` | 60 tests, 0 failures (new `WorkspaceModelTest` 11: 40%, "No tasks yet", rounding, late, milestones separate, transitions, validation, ISO week) | — |
+| 2026-12-05 | P3 | `.\gradlew.bat lintDebug` | 0 issues after fixing 2 errors + 4 warnings | — |
+| 2026-12-05 | P3 | `P3FlowTest` on Infinix X625C (Android 9) via `connectedDebugAndroidTest` and `adb shell am instrument` | PASS: 5 tasks, 2 approved ⇒ "40% approved tasks", 1 late, self-approval PERMISSION_DENIED, needs-changes without remark refused, milestone + weekly remark visible to student | — |
+| 2026-12-05 | P2 | Phone, WiFi **off**: PDF upload | Storage SDK reports "network unavailable" although USB `adb reverse` works → upload hung ~10 min. **Fixed**: 20 s retry limit + message "No internet connection for the file transfer. Turn on WiFi or mobile data and retry." | — |
+| 2026-12-05 | P0+P2 | Phone, WiFi on, screen unlocked: `LoginActivityTest`, `P2FlowTest` run individually | PASS both (P2 incl. PDF upload to Storage emulator) | — |
+| 2026-12-05 | P0–P3 | Full device suite in one Gradle run on the phone | **Blocked**: phone /data 99% full (527 MB free) → `INSTALL_FAILED_INSUFFICIENT_STORAGE`; earlier "Process crashed" runs were the system force-stopping the app for storage, not an app crash | Owner frees ≥1 GB on phone, rerun |
 
-Last working screen: supervisor2 → Assigned groups → "Web Wizards 2" (AVD).
-First failing check: none open. Pending: P2 flow by hand on the physical phone, PDF picker by hand, hosted Firebase/Storage (Blaze decision by owner).
+Last working screen: phone tests by instrumentation (P3FlowTest, P2FlowTest, LoginActivityTest all PASS individually).
+First failing check: full device suite in one run on the phone (phone storage full). Pending: workspace screenshots on phone, files picked by hand, hosted Firebase/Storage (Blaze decision by owner).
 Environments: local PC builds, Firebase Emulator Suite (demo-fyp-orbit), Android emulator. Physical phone: Infinix X625C (Android 9) over USB. No hosted service used yet.

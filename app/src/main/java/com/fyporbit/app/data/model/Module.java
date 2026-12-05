@@ -10,6 +10,8 @@ public enum Module {
     ALLOCATION,
     ASSIGNED_GROUPS,
     FACULTY_PROFILE,
+    WORKSPACE,
+    PIPELINE,
     TASKS,
     LATE_WORK,
     MEETINGS,

@@ -32,6 +32,10 @@ final class FirebaseErrorMapper {
             if (code == StorageException.ERROR_NOT_AUTHORIZED) {
                 return new AppError(AppError.Kind.PERMISSION_DENIED, "You are not allowed to access this file.");
             }
+            if (code == StorageException.ERROR_RETRY_LIMIT_EXCEEDED) {
+                return new AppError(AppError.Kind.UPLOAD,
+                        "No internet connection for the file transfer. Turn on WiFi or mobile data and retry.");
+            }
             if (code == StorageException.ERROR_OBJECT_NOT_FOUND) {
                 return new AppError(AppError.Kind.NOT_FOUND, "The PDF could not be found.");
             }
