@@ -56,6 +56,6 @@ finger. Empty or invalid fields show an inline red error under the field and the
 | `.\gradlew.bat lintDebug` | PASS — 0 errors, 0 warnings |
 | `LoginActivityTest.emptyEmail_showsInlineError` (instrumented) | PASS on Pixel_7 AVD, Android 16 (2026-12-05) |
 | Manual AVD check | Empty email → "Email is required"; malformed email → "Enter a valid email address"; form readable with keyboard open |
-| Physical Pixel 7 phone | **Pending** |
+| Physical phone (Infinix X625C, Android 9, USB) | PASS 2026-12-05 — login screen renders, keyboard-safe layout confirmed |
 
 Next action: repeat section 5 on the physical Pixel 7.
