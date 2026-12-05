@@ -38,5 +38,41 @@
         <activity
             android:name=".ui.dashboard.DashboardActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.group.GroupActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.proposal.ProposalFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.proposal.ProposalDetailActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.committee.ReviewQueueActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.committee.AllocationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.supervisor.SupervisedGroupsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.faculty.ExpertiseActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Shares only cache/pdf/ files, read-only, with the PDF viewer the user picks. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

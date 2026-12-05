@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only downloaded proposal PDFs in app-private cache are shared, read-only, with a PDF viewer. -->
+<paths>
+    <cache-path name="pdf" path="pdf/" />
+</paths>

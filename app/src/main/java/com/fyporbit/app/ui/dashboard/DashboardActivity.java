@@ -1,5 +1,6 @@
 package com.fyporbit.app.ui.dashboard;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -66,8 +67,13 @@ public class DashboardActivity extends SecureActivity {
     }
 
     private void onTileClick(DashboardTile tile) {
+        Intent target = tile.isAvailable() ? ModuleRouter.intentFor(this, tile.getModule()) : null;
+        if (target != null) {
+            startActivity(target);
+            return;
+        }
         Snackbar.make(binding.getRoot(),
-                getString(R.string.tile_not_ready, tile.getTitle(), tile.getArrivesIn()),
+                getString(R.string.tile_not_ready, tile.getTitle(), String.valueOf(tile.getArrivesIn())),
                 Snackbar.LENGTH_SHORT).show();
     }
 

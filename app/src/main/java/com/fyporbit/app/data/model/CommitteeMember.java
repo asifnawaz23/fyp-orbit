@@ -27,9 +27,9 @@ public class CommitteeMember extends User {
     @Override
     public List<DashboardTile> getDashboardTiles() {
         return Arrays.asList(
-                new DashboardTile("Review Queue", "Pending proposals by date", R.drawable.ic_tile_proposal, "P2"),
-                new DashboardTile("Allocation", "Assign supervisors within capacity", R.drawable.ic_tile_group, "P2"),
-                new DashboardTile("Similarity Check", "AI near-match evidence", R.drawable.ic_tile_ai, "P5"),
-                new DashboardTile("Pipeline Charts", "Live proposal status counts", R.drawable.ic_tile_chart, "P3"));
+                DashboardTile.ready(Module.REVIEW_QUEUE, "Review Queue", "Submitted proposals, oldest first", R.drawable.ic_tile_proposal),
+                DashboardTile.ready(Module.ALLOCATION, "Allocation", "Assign supervisors within capacity", R.drawable.ic_tile_group),
+                new DashboardTile(Module.SIMILARITY, "Similarity Check", "AI near-match evidence", R.drawable.ic_tile_ai, "P5"),
+                new DashboardTile(Module.CHARTS, "Pipeline Charts", "Live proposal status counts", R.drawable.ic_tile_chart, "P3"));
     }
 }

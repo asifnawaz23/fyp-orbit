@@ -9,6 +9,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreSettings;
 import com.google.firebase.firestore.MemoryCacheSettings;
+import com.google.firebase.storage.FirebaseStorage;
 
 /**
  * Starts Firebase once per process.
@@ -20,6 +21,7 @@ public class FypOrbitApp extends Application {
     private static final String TAG = "FypOrbitApp";
     private static final int AUTH_PORT = 9099;
     private static final int FIRESTORE_PORT = 8080;
+    private static final int STORAGE_PORT = 9199;
 
     @Override
     public void onCreate() {
@@ -35,6 +37,7 @@ public class FypOrbitApp extends Application {
                     .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
                     .setApplicationId("1:000000000000:android:0000000000000000")
                     .setApiKey("demo-api-key-not-secret")
+                    .setStorageBucket(BuildConfig.FIREBASE_PROJECT_ID + ".appspot.com")
                     .build();
             FirebaseApp.initializeApp(this, options);
         }
@@ -51,6 +54,7 @@ public class FypOrbitApp extends Application {
             String host = BuildConfig.EMULATOR_HOST;
             FirebaseAuth.getInstance().useEmulator(host, AUTH_PORT);
             firestore.useEmulator(host, FIRESTORE_PORT);
+            FirebaseStorage.getInstance().useEmulator(host, STORAGE_PORT);
             Log.i(TAG, "Using Firebase emulators at " + host);
         }
     }

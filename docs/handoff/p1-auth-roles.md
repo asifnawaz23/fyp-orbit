@@ -87,11 +87,12 @@ Accounts (fictional, from `tools/seed/seed-emulator.mjs`): `student.a@example.ed
 ## 8. Evidence and limitations
 | Check | Result |
 |---|---|
-| `.\gradlew.bat testDebugUnitTest` | PASS 28/28 (UserFactoryTest 10, LoginAttemptLimiterTest 6, SessionGuardTest 1, InputValidatorTest 11) |
-| Firestore rules tests `cd tools/rules-tests; npm test` | PASS 5/5 on Firestore emulator v1.19.8 |
+| `.\gradlew.bat testDebugUnitTest` | PASS (28 P1 tests within the 49 total) |
+| Firestore rules tests `cd tools/rules-tests; npm test` | PASS (4 P1 profile tests within the 19 total) |
 | `.\gradlew.bat lintDebug` | PASS, 0 issues |
 | Seed script against emulator | see PROGRESS.md |
-| Sign-in on Android emulator / Pixel 7 | **Pending** — emulator could not start (C: drive full) |
+| Sign-in on Android emulator | PASS — student, committee and supervisor accounts reached their dashboards; sign-out returned to login (Pixel_7 AVD) |
+| Physical Pixel 7 | **Pending** |
 | Hosted Firebase project | **Pending** — owner must create it |
 
 Limitations: staff cannot yet read other users (added with P2 needs). Faculty profile editing UI

@@ -53,4 +53,14 @@ public class FirestoreUserRepository implements UserRepository {
                 .addOnSuccessListener(unused -> loadProfile(uid, callback))
                 .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
     }
+
+    @Override
+    public void updateExpertise(String uid, java.util.List<String> expertise, boolean available, Callback<User> callback) {
+        Map<String, Object> update = new HashMap<>();
+        update.put("expertise", expertise);
+        update.put("available", available);
+        db.collection(USERS).document(uid).update(update)
+                .addOnSuccessListener(unused -> loadProfile(uid, callback))
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
+    }
 }

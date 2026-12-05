@@ -3,6 +3,7 @@ package com.fyporbit.app.ui.base;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -10,7 +11,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.fyporbit.app.BuildConfig;
 import com.fyporbit.app.core.ServiceLocator;
 import com.fyporbit.app.core.security.SessionGuard;
+import com.fyporbit.app.data.model.Role;
+import com.fyporbit.app.data.model.User;
 import com.fyporbit.app.ui.auth.LoginActivity;
+
+import java.util.Set;
 
 /**
  * Parent of every screen (Template Method pattern): shared security behaviour lives here once.
@@ -24,6 +29,21 @@ public abstract class SecureActivity extends AppCompatActivity {
 
     /** Subclasses say whether a signed-in user is required to stay on the screen. */
     protected abstract boolean requiresSession();
+
+    /**
+     * Roles allowed to open this screen, or null for any signed-in role. This is a UX guard only;
+     * the real enforcement is firestore.rules / storage.rules on the server.
+     */
+    @Nullable
+    protected Set<Role> allowedRoles() {
+        return null;
+    }
+
+    /** The signed-in user (non-null on screens that require a session, after onResume checks). */
+    @Nullable
+    protected User currentUser() {
+        return ServiceLocator.get(this).sessionManager().peekUser();
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -47,6 +67,13 @@ public abstract class SecureActivity extends AppCompatActivity {
                 signOutAndGoToLogin("Signed out after 15 minutes of inactivity.");
                 return;
             }
+            Set<Role> allowed = allowedRoles();
+            User user = locator.sessionManager().peekUser();
+            if (allowed != null && user != null && !allowed.contains(user.getRole())) {
+                Toast.makeText(this, "This screen is not available for your role.", Toast.LENGTH_SHORT).show();
+                finish();
+                return;
+            }
         }
         guard.touch();
     }
@@ -61,7 +88,17 @@ public abstract class SecureActivity extends AppCompatActivity {
         ServiceLocator locator = ServiceLocator.get(this);
         locator.authRepository().signOut();
         locator.sessionManager().clear();
+        clearDownloadedFiles();
         goToLogin(notice);
+    }
+
+    /** Downloaded proposal PDFs belong to the signed-out account: delete them from the cache. */
+    private void clearDownloadedFiles() {
+        java.io.File[] files = new java.io.File(getCacheDir(), "pdf").listFiles();
+        if (files == null) return;
+        for (java.io.File f : files) {
+            if (!f.delete()) f.deleteOnExit();
+        }
     }
 
     private void goToLogin(@Nullable String notice) {
