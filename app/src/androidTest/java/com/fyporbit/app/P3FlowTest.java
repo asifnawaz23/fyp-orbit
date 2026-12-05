@@ -112,7 +112,7 @@ public class P3FlowTest {
         List<SupervisorOption> options = opts.get();
         os.cancel();
         SupervisorOption chosen = null;
-        for (SupervisorOption o : options) if (o.canTakeGroup()) chosen = o;
+        for (SupervisorOption o : options) if (o.canTakeGroup() && isSeededSupervisor(o)) chosen = o; // P4FlowTest adds approved teachers we cannot sign in as
         assumeTrue("Every seeded supervisor is full; re-seed the emulator", chosen != null);
         Await<Void> assigned = new Await<>();
         sl.allocationRepository().assign(gid, chosen.getUid(), chosen.getName(), assigned);
@@ -186,5 +186,10 @@ public class P3FlowTest {
         rs.cancel();
         assertTrue(!rList.isEmpty() && rList.get(0).getText().startsWith("Good start"));
         sl.authRepository().signOut();
+    }
+
+    /** Only the two seeded supervisors have a known password; staff approved by other tests are skipped. */
+    private static boolean isSeededSupervisor(SupervisorOption o) {
+        return "Dr. Usman Tariq".equals(o.getName()) || "Ms. Hina Raza".equals(o.getName());
     }
 }

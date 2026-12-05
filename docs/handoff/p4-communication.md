@@ -66,7 +66,7 @@ Starting point: a group assigned to `supervisor1@example.edu` (P2 exercise). Two
 | Rules | `node --test firestore.rules.test.mjs` | 36/36 PASS (P4 ×5: chat member-only + immutable, meeting supervisor-only, attendance token/expiry/once, announcements audience) |
 | Unit | `.\gradlew.bat testDebugUnitTest` | 79/79 PASS (`ConcurrencyLabTest` 12, `P4AndStaffModelTest` 6) |
 | Lint | `.\gradlew.bat lintDebug` | 0 issues |
-| Device | `connectedDebugAndroidTest` on Infinix X625C (Android 9) | `P4FlowTest` PASS: staff approval, chat through the outbox (duplicate retry gives 2 messages), meeting + QR, wrong token denied, repeat check-in gives 1 record, staff announcement hidden from the student |
+| Device | `connectedDebugAndroidTest` on Infinix X625C (Android 9) | Full suite 4/4 PASS (2026-12-06). `P4FlowTest`: staff approval, chat through the outbox (duplicate retry gives 2 messages), meeting + QR, wrong token denied, repeat check-in gives 1 record, staff announcement hidden from the student |
 | **Pending** | by hand | Two-device Jitsi call; scanning a QR with the real camera; FCM push (needs hosted Firebase + Cloud Functions); reminder alarm firing on Android 13+ |
 
 Limitations: there is no RTDB yet (Firestore listeners are fast enough for group chat); chat has no file attachments; FCM push is designed for a Cloud Function trigger on `messages`/`announcements` and is not implemented in the client.

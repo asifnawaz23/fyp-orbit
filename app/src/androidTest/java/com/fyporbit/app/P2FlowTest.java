@@ -163,7 +163,7 @@ public class P2FlowTest {
         List<SupervisorOption> options = opts.get();
         os.cancel();
         SupervisorOption chosen = null;
-        for (SupervisorOption o : options) if (o.canTakeGroup()) chosen = o;
+        for (SupervisorOption o : options) if (o.canTakeGroup() && isSeededSupervisor(o)) chosen = o; // P4FlowTest adds approved teachers we cannot sign in as
         assumeTrue("Every seeded supervisor is full; re-seed the emulator to repeat this step", chosen != null);
         Await<Void> assigned = new Await<>();
         sl.allocationRepository().assign(gid, chosen.getUid(), chosen.getName(), assigned);
@@ -181,5 +181,10 @@ public class P2FlowTest {
         for (Group g : groups) if (g.getId().equals(gid)) found = true;
         assertTrue("assigned supervisor sees the group", found);
         sl.authRepository().signOut();
+    }
+
+    /** Only the two seeded supervisors have a known password; staff approved by other tests are skipped. */
+    private static boolean isSeededSupervisor(SupervisorOption o) {
+        return "Dr. Usman Tariq".equals(o.getName()) || "Ms. Hina Raza".equals(o.getName());
     }
 }
