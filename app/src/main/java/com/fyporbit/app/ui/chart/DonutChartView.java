@@ -98,6 +98,11 @@ public class DonutChartView extends ChartView {
 
         float cy = oval.centerY();
         canvas.drawText(centerText, cx, cy + dp(6), centerPaint);
+        // shrink the caption so it always fits inside the ring (no allocation: only the size changes)
+        float maxWidth = (oval.width() - arcPaint.getStrokeWidth()) * 0.82f;
+        subPaint.setTextSize(dp(12));
+        float textWidth = subPaint.measureText(subText);
+        if (textWidth > maxWidth) subPaint.setTextSize(dp(12) * maxWidth / textWidth);
         canvas.drawText(subText, cx, cy + dp(26), subPaint);
     }
 

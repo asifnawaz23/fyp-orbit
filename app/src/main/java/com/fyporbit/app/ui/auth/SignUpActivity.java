@@ -1,6 +1,5 @@
 package com.fyporbit.app.ui.auth;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -69,9 +68,7 @@ public class SignUpActivity extends SecureActivity {
 
     private void render(AuthUiState state) {
         if (state.getStatus() == AuthUiState.Status.SUCCESS) {
-            Intent intent = new Intent(this, DashboardActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
+            startActivity(WelcomeActivity.route(this, DashboardActivity.class, null));
             finish();
             return;
         }

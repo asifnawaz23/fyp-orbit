@@ -106,7 +106,9 @@ public class P5FlowTest {
                 "Home cooks waste groceries because they plan meals badly and forget leftovers. " + marker);
 
         User coordinator = signIn("coordinator@example.edu", DEV_PASSWORD);
-        List<ArchiveProject> seeded = archiveNow();
+        // only the seeded fixtures (ids arc-*): earlier runs of this test archive their own near copies
+        List<ArchiveProject> seeded = new java.util.ArrayList<>();
+        for (ArchiveProject p : archiveNow()) if (p.getId().startsWith("arc-")) seeded.add(p);
         assumeTrue("Seed the archive first: node tools/seed/seed-emulator.mjs", seeded.size() >= 15);
         SimilarityChecker checker = new SimilarityChecker(seeded);
         SimilarityChecker.Result top = checker.check(description, 1, null).get(0);
