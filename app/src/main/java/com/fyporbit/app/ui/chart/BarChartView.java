@@ -9,6 +9,9 @@ import android.graphics.Shader;
 import android.util.AttributeSet;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.fyporbit.app.R;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,16 +31,19 @@ public class BarChartView extends ChartView {
     private final List<ChartSegment> rows = new ArrayList<>();
     private final List<Shader> shaders = new ArrayList<>();
     private String emptyText = "No data yet";
+    private final int endColor;
 
     public BarChartView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
-        labelPaint.setColor(0xFFF1F5FF);
+        labelPaint.setColor(ContextCompat.getColor(context, R.color.text_primary));
         labelPaint.setTextSize(dp(13));
         labelPaint.setFakeBoldText(true);
-        valuePaint.setColor(0xFFB4BEDC);
+        valuePaint.setColor(ContextCompat.getColor(context, R.color.text_secondary));
+        valuePaint.setTypeface(android.graphics.Typeface.MONOSPACE);
         valuePaint.setTextSize(dp(12));
-        trackPaint.setColor(0x1FFFFFFF);
-        depthPaint.setColor(0x66000000);
+        trackPaint.setColor(ContextCompat.getColor(context, R.color.track));
+        depthPaint.setColor(0x33000000);
+        endColor = ContextCompat.getColor(context, R.color.particle_accent);
     }
 
     /** Each segment value must be 0..100. */
@@ -60,7 +66,7 @@ public class BarChartView extends ChartView {
     private void buildShaders(int width) {
         shaders.clear();
         for (ChartSegment r : rows) {
-            shaders.add(new LinearGradient(0, 0, Math.max(1, width), 0, r.color, 0xFF8B5CF6, Shader.TileMode.CLAMP));
+            shaders.add(new LinearGradient(0, 0, Math.max(1, width), 0, r.color, endColor, Shader.TileMode.CLAMP));
         }
     }
 

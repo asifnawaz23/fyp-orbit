@@ -3,83 +3,75 @@ package com.fyporbit.app.ui.widget;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.RadialGradient;
-import android.graphics.RectF;
-import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.View;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
 import com.fyporbit.app.R;
 
 import java.util.Random;
 
 /**
- * Animated 3D "orbit" background drawn with Canvas: a twinkling starfield, a glowing core and
- * planets travelling on tilted elliptical orbits. Each planet's 3D position is projected with
- * perspective, so planets grow, brighten and pass in front of / behind the core.
+ * The FYP Orbit hero: a 3D ring of particles circling a student, with the eight FYP stages written
+ * around it like a dial (Group → Proposal → … → Archive). Meaning: the student is at the centre and
+ * the whole project journey orbits around them. Inspired by particle-ring edtech designs.
  *
- * No images or libraries are used; everything is plain Java maths. Animation stops while the view
- * is detached and is replaced by a still frame when the phone has animations turned off.
+ * 3D: every particle has an angle, radius and height; the ring slowly spins and is tilted toward the
+ * viewer, then projected with perspective (nearer = bigger and brighter).
+ *
+ * Code optimisation (Java lab topic): nothing is allocated inside onDraw. Particles are pre-computed
+ * once into primitive arrays, and drawn in a handful of size/alpha "buckets" with one drawPoints()
+ * call per bucket instead of ~1400 separate drawCircle() calls.
  */
 public class OrbitView extends View {
 
-    /** One orbit and its planet. Small inner class = data + behaviour kept together. */
-    private static final class Orbit {
-        final float radiusFraction;     // orbit radius as a fraction of the system size
-        final float inclinationDeg;     // tilt away from the viewer (3D depth)
-        final float screenAngleDeg;     // rotation of the ellipse on screen
-        final float speed;              // radians per second
-        final float phase;
-        final float planetSize;         // dp
-        final int color;
+    public static final String[] STAGES = {
+            "GROUP", "PROPOSAL", "REVIEW", "SUPERVISOR", "TASKS", "MEETINGS", "DEFENSE", "ARCHIVE"};
 
-        Orbit(float radiusFraction, float inclinationDeg, float screenAngleDeg, float speed,
-              float phase, float planetSize, int color) {
-            this.radiusFraction = radiusFraction;
-            this.inclinationDeg = inclinationDeg;
-            this.screenAngleDeg = screenAngleDeg;
-            this.speed = speed;
-            this.phase = phase;
-            this.planetSize = planetSize;
-            this.color = color;
-        }
+    /** Pre-built "1 GROUP"… strings: no string concatenation in onDraw (code optimisation). */
+    private static final String[] LABELS = new String[STAGES.length];
+
+    static {
+        for (int i = 0; i < STAGES.length; i++) LABELS[i] = (i + 1) + " " + STAGES[i];
     }
 
-    private static final int STAR_COUNT = 90;
-    private static final float FOCAL = 3.2f;
+    private static final int BUCKETS = 6;
+    private static final float FOCAL = 3.0f;
 
-    private final Paint starPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint corePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint haloPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint planetPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF ringRect = new RectF();
+    // particle model (pre-computed, never reallocated)
+    private final float[] angle;
+    private final float[] radius;
+    private final float[] height;
+    private final float[] speed;
+    private final boolean[] accent;
+    // per-frame projected points, split into buckets for batched drawPoints()
+    private final float[][] bucketPoints = new float[BUCKETS * 2][];
+    private final int[] bucketCount = new int[BUCKETS * 2];
 
-    private final float[] starX = new float[STAR_COUNT];
-    private final float[] starY = new float[STAR_COUNT];
-    private final float[] starR = new float[STAR_COUNT];
-    private final float[] starPhase = new float[STAR_COUNT];
-
-    // Per-frame planet scratch arrays (no allocation inside onDraw).
-    private final Orbit[] orbits;
-    private final float[] px;
-    private final float[] py;
-    private final float[] pz;
-
+    private final Paint pointPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint activePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final int particleColor;
+    private final int accentColor;
     private final float density;
-    private float centerYFraction;
-    private float systemScale;
-    private boolean animate;
+    private final float centerYFraction;
+    private final float centerXFraction;
+    private final float scale;
+    private final boolean showStages;
+    @Nullable private final Drawable student;
     private final long startTime = SystemClock.uptimeMillis();
+    private final boolean animate;
+    private int activeStage = -1;
 
     private float cx;
     private float cy;
-    private float systemRadius;
+    private float ringRadius;
 
     public OrbitView(Context context) {
         this(context, null);
@@ -88,67 +80,61 @@ public class OrbitView extends View {
     public OrbitView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         density = getResources().getDisplayMetrics().density;
-
         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.OrbitView);
-        centerYFraction = a.getFloat(R.styleable.OrbitView_orbitCenterY, 0.22f);
-        systemScale = a.getFloat(R.styleable.OrbitView_orbitScale, 1f);
+        centerYFraction = a.getFloat(R.styleable.OrbitView_orbitCenterY, 0.5f);
+        centerXFraction = a.getFloat(R.styleable.OrbitView_orbitCenterX, 0.5f);
+        scale = a.getFloat(R.styleable.OrbitView_orbitScale, 1f);
+        boolean showStudent = a.getBoolean(R.styleable.OrbitView_showStudent, true);
+        showStages = a.getBoolean(R.styleable.OrbitView_showStages, true);
+        int count = a.getInt(R.styleable.OrbitView_particleCount, 1400);
         a.recycle();
 
-        int cyan = context.getColor(R.color.orbit_cyan);
-        int violet = context.getColor(R.color.orbit_violet);
-        int amber = context.getColor(R.color.orbit_amber);
-        int pink = context.getColor(R.color.orbit_pink);
-        orbits = new Orbit[]{
-                new Orbit(0.42f, 68f, -18f, 0.90f, 0.0f, 5f, cyan),
-                new Orbit(0.66f, 72f, 12f, 0.55f, 2.1f, 7f, violet),
-                new Orbit(0.90f, 76f, -6f, 0.34f, 4.0f, 6f, amber),
-                new Orbit(1.12f, 80f, 24f, 0.22f, 1.2f, 4f, pink),
-        };
-        px = new float[orbits.length];
-        py = new float[orbits.length];
-        pz = new float[orbits.length];
+        particleColor = ContextCompat.getColor(context, R.color.particle);
+        accentColor = ContextCompat.getColor(context, R.color.particle_accent);
+        student = showStudent ? ContextCompat.getDrawable(context, R.drawable.ic_student) : null;
 
-        ringPaint.setStyle(Paint.Style.STROKE);
-        ringPaint.setStrokeWidth(1.2f * density);
-        starPaint.setColor(Color.WHITE);
-
-        Random random = new Random(42); // fixed seed: stars stay in place when the keyboard resizes the view
-        for (int i = 0; i < STAR_COUNT; i++) {
-            starX[i] = random.nextFloat();
-            starY[i] = random.nextFloat();
-            starR[i] = (0.4f + random.nextFloat() * 1.3f);
-            starPhase[i] = random.nextFloat() * 6.28f;
+        angle = new float[count];
+        radius = new float[count];
+        height = new float[count];
+        speed = new float[count];
+        accent = new boolean[count];
+        Random r = new Random(7); // fixed seed: same "galaxy" every time, no jumps on resize
+        for (int i = 0; i < count; i++) {
+            angle[i] = (float) (r.nextFloat() * Math.PI * 2);
+            // a soft-edged annulus: most particles near the middle of the ring band
+            float g = (float) (r.nextGaussian() * 0.13);
+            radius[i] = Math.max(0.55f, Math.min(1.15f, 0.84f + g));
+            height[i] = (float) (r.nextGaussian() * 0.05);
+            speed[i] = 0.08f + r.nextFloat() * 0.06f;
+            accent[i] = r.nextFloat() < 0.32f;
         }
+        for (int b = 0; b < BUCKETS * 2; b++) bucketPoints[b] = new float[count * 2];
+
+        pointPaint.setStrokeCap(Paint.Cap.ROUND);
+        labelPaint.setTypeface(Typeface.MONOSPACE);
+        labelPaint.setTextAlign(Paint.Align.CENTER);
+        labelPaint.setTextSize(9.5f * density);
+        labelPaint.setColor(ContextCompat.getColor(context, R.color.text_secondary));
+        activePaint.set(labelPaint);
+        activePaint.setColor(ContextCompat.getColor(context, R.color.orbit_cyan));
+        activePaint.setFakeBoldText(true);
+
         animate = MotionPrefs.animationsEnabled(context);
-        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); // decorative only
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); // decorative
     }
 
-    public void setCenterYFraction(float fraction) {
-        centerYFraction = fraction;
-        recomputeGeometry(getWidth(), getHeight());
+    /** Highlights the stage the student is in (0..7), or -1 for none. */
+    public void setActiveStage(int stage) {
+        activeStage = stage;
         invalidate();
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        recomputeGeometry(w, h);
-    }
-
-    private void recomputeGeometry(int w, int h) {
-        if (w == 0 || h == 0) return;
-        cx = w / 2f;
-        // Keep the system position fixed in dp from the top, so the keyboard does not squash it.
-        cy = Math.max(110 * density, h * centerYFraction);
-        systemRadius = Math.min(w * 0.40f, 150 * density) * systemScale;
-        float coreR = systemRadius * 0.20f;
-        corePaint.setShader(new RadialGradient(cx - coreR * 0.3f, cy - coreR * 0.3f, coreR * 1.3f,
-                new int[]{Color.WHITE, getContext().getColor(R.color.orbit_cyan),
-                        getContext().getColor(R.color.orbit_indigo)},
-                new float[]{0f, 0.35f, 1f}, Shader.TileMode.CLAMP));
-        haloPaint.setShader(new RadialGradient(cx, cy, coreR * 3.2f,
-                new int[]{0x556C63FF, 0x226C63FF, 0x00000000},
-                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+        cx = w * centerXFraction;
+        cy = h * centerYFraction;
+        ringRadius = Math.min(w * 0.36f, h * 0.40f) * scale;
     }
 
     @Override
@@ -160,79 +146,65 @@ public class OrbitView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float t = animate ? (SystemClock.uptimeMillis() - startTime) / 1000f : 2.5f;
-        int w = getWidth();
-        int h = getHeight();
+        if (ringRadius <= 0) return;
+        float t = animate ? (SystemClock.uptimeMillis() - startTime) / 1000f : 4f;
+        double tilt = Math.toRadians(42 + 6 * Math.sin(t * 0.25));
+        float cosT = (float) Math.cos(tilt);
+        float sinT = (float) Math.sin(tilt);
 
-        drawStars(canvas, t, w, h);
-
-        float coreR = systemRadius * 0.20f;
-        float pulse = 1f + 0.05f * (float) Math.sin(t * 1.6f);
-        // Gentle camera sway makes the whole system feel three-dimensional.
-        float sway = 6f * (float) Math.sin(t * 0.35f);
-
-        // Rings first (always behind), then planets that are behind the core.
-        for (int i = 0; i < orbits.length; i++) {
-            Orbit o = orbits[i];
-            float r = systemRadius * o.radiusFraction;
-            double inc = Math.toRadians(o.inclinationDeg + sway);
-            float minor = (float) (r * Math.cos(inc));
-            canvas.save();
-            canvas.rotate(o.screenAngleDeg, cx, cy);
-            ringRect.set(cx - r, cy - minor, cx + r, cy + minor);
-            ringPaint.setColor(o.color);
-            ringPaint.setAlpha(70);
-            canvas.drawOval(ringRect, ringPaint);
-            canvas.restore();
-
-            // 3D point on the orbit -> rotate by inclination -> rotate on screen -> perspective.
-            double theta = o.phase + o.speed * t;
-            double x3 = r * Math.cos(theta);
-            double y3 = r * Math.sin(theta) * Math.cos(inc);
-            double z3 = r * Math.sin(theta) * Math.sin(inc);
-            double a = Math.toRadians(o.screenAngleDeg);
-            px[i] = (float) (cx + x3 * Math.cos(a) - y3 * Math.sin(a));
-            py[i] = (float) (cy + x3 * Math.sin(a) + y3 * Math.cos(a));
-            pz[i] = (float) (z3 / systemRadius);
+        for (int b = 0; b < BUCKETS * 2; b++) bucketCount[b] = 0;
+        int n = angle.length;
+        for (int i = 0; i < n; i++) {
+            float th = angle[i] + speed[i] * t;
+            float x = (float) Math.cos(th) * radius[i];
+            float y = (float) Math.sin(th) * radius[i];
+            float z = height[i];
+            // tilt the ring around the X axis → (y', z')
+            float y2 = y * cosT - z * sinT;
+            float z2 = y * sinT + z * cosT;
+            float p = FOCAL / (FOCAL - z2);              // perspective factor
+            int bucket = Math.max(0, Math.min(BUCKETS - 1, (int) ((p - 0.78f) / 0.09f)));
+            int slot = (accent[i] ? BUCKETS : 0) + bucket;
+            int k = bucketCount[slot];
+            bucketPoints[slot][k] = cx + x * ringRadius * p;
+            bucketPoints[slot][k + 1] = cy + y2 * ringRadius * p;
+            bucketCount[slot] = k + 2;
         }
 
-        for (int i = 0; i < orbits.length; i++) {
-            if (pz[i] < 0) drawPlanet(canvas, i);
+        // student in the middle (drawn between far and near halves would need sorting; the student
+        // sits inside the ring's hole, so drawing it first keeps the near particles in front)
+        if (student != null) {
+            int s = (int) (ringRadius * 0.62f);
+            student.setBounds((int) (cx - s / 2f), (int) (cy - s * 0.62f), (int) (cx + s / 2f), (int) (cy + s * 0.38f));
+            student.draw(canvas);
         }
 
-        canvas.drawCircle(cx, cy, coreR * 3.2f * pulse, haloPaint);
-        canvas.drawCircle(cx, cy, coreR * pulse, corePaint);
-
-        for (int i = 0; i < orbits.length; i++) {
-            if (pz[i] >= 0) drawPlanet(canvas, i);
+        for (int slot = 0; slot < BUCKETS * 2; slot++) {
+            if (bucketCount[slot] == 0) continue;
+            int bucket = slot % BUCKETS;
+            boolean isAccent = slot >= BUCKETS;
+            pointPaint.setColor(isAccent ? accentColor : particleColor);
+            pointPaint.setAlpha(110 + bucket * 25);
+            pointPaint.setStrokeWidth((0.7f + bucket * 0.2f) * density);
+            canvas.drawPoints(bucketPoints[slot], 0, bucketCount[slot], pointPaint);
         }
 
+        if (showStages) drawStages(canvas, cosT);
         if (animate && isShown()) postInvalidateOnAnimation();
     }
 
-    private void drawStars(Canvas canvas, float t, int w, int h) {
-        for (int i = 0; i < STAR_COUNT; i++) {
-            float twinkle = 0.35f + 0.65f * (0.5f + 0.5f * (float) Math.sin(t * 1.3f + starPhase[i]));
-            starPaint.setAlpha((int) (200 * twinkle));
-            // Slow drift gives a parallax feel; wrap around the screen.
-            float y = (starY[i] * h + t * 4f * starR[i]) % h;
-            canvas.drawCircle(starX[i] * w, y, starR[i] * density * 0.8f, starPaint);
+    /** Stage names around the ring like the numbers on a dial. */
+    private void drawStages(Canvas canvas, float cosT) {
+        float r = ringRadius * 1.28f;
+        for (int i = 0; i < STAGES.length; i++) {
+            double a = -Math.PI / 2 + i * (Math.PI * 2 / STAGES.length);
+            float x = cx + (float) Math.cos(a) * r;
+            float y = cy + (float) Math.sin(a) * r * Math.max(0.55f, cosT + 0.25f) + 3 * density;
+            Paint p = i == activeStage ? activePaint : labelPaint;
+            String label = LABELS[i];
+            float half = p.measureText(label) / 2f + 4 * density;
+            x = Math.max(half, Math.min(getWidth() - half, x)); // never cut a label at the edge
+            canvas.drawText(label, x, y, p);
         }
-    }
-
-    private void drawPlanet(Canvas canvas, int i) {
-        Orbit o = orbits[i];
-        // Perspective: nearer planets (z > 0) look bigger and brighter.
-        float scale = FOCAL / (FOCAL - pz[i]);
-        float size = o.planetSize * density * scale;
-        int alpha = (int) Math.max(90, Math.min(255, 190 * scale));
-        planetPaint.setColor(o.color);
-        planetPaint.setAlpha(alpha / 4);
-        canvas.drawCircle(px[i], py[i], size * 2.4f, planetPaint);
-        planetPaint.setAlpha(alpha);
-        canvas.drawCircle(px[i], py[i], size, planetPaint);
-        planetPaint.setColor(Color.WHITE);
-        planetPaint.setAlpha(alpha / 2);
-        canvas.drawCircle(px[i] - size * 0.3f, py[i] - size * 0.3f, size * 0.35f, planetPaint);
     }
 }

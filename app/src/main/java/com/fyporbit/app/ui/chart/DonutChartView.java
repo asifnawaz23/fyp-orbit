@@ -2,12 +2,14 @@ package com.fyporbit.app.ui.chart;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
 
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+
+import com.fyporbit.app.R;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,13 +39,14 @@ public class DonutChartView extends ChartView {
             p.setStrokeWidth(stroke);
             p.setStrokeCap(Paint.Cap.BUTT);
         }
-        trackPaint.setColor(0x22FFFFFF);
-        depthPaint.setColor(0x66000000);
-        centerPaint.setColor(Color.WHITE);
+        trackPaint.setColor(ContextCompat.getColor(context, R.color.track));
+        depthPaint.setColor(0x33000000);
+        centerPaint.setColor(ContextCompat.getColor(context, R.color.text_primary));
         centerPaint.setTextAlign(Paint.Align.CENTER);
         centerPaint.setFakeBoldText(true);
         centerPaint.setTextSize(dp(30));
-        subPaint.setColor(0xFFB4BEDC);
+        subPaint.setColor(ContextCompat.getColor(context, R.color.text_secondary));
+        subPaint.setTypeface(android.graphics.Typeface.MONOSPACE);
         subPaint.setTextAlign(Paint.Align.CENTER);
         subPaint.setTextSize(dp(12));
     }

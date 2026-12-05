@@ -54,8 +54,9 @@ public class Student extends User {
         return Arrays.asList(
                 DashboardTile.ready(Module.GROUP_AND_PROPOSAL, "Group & Proposal", "Create or join, submit and revise", R.drawable.ic_tile_group),
                 DashboardTile.ready(Module.WORKSPACE, "Workspace", "Tasks, milestones and live progress", R.drawable.ic_tile_tasks),
-                new DashboardTile(Module.MEETINGS, "Meetings", "Join calls and check in by QR", R.drawable.ic_tile_meeting, "P4"),
-                new DashboardTile(Module.CHAT, "Group Chat", "Talk with members and supervisor", R.drawable.ic_tile_chat, "P4"),
+                DashboardTile.ready(Module.MEETINGS, "Meetings", "Join calls and check in by QR", R.drawable.ic_tile_meeting),
+                DashboardTile.ready(Module.CHAT, "Group Chat", "Talk with members and supervisor", R.drawable.ic_tile_chat),
+                DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Notices from the department", R.drawable.ic_tile_calendar),
                 new DashboardTile(Module.RESULTS, "Results", "Published grades and reports", R.drawable.ic_tile_grade, "P6"));
     }
 }

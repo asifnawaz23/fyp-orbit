@@ -30,6 +30,7 @@ public class CommitteeMember extends User {
                 DashboardTile.ready(Module.REVIEW_QUEUE, "Review Queue", "Submitted proposals, oldest first", R.drawable.ic_tile_proposal),
                 DashboardTile.ready(Module.ALLOCATION, "Allocation", "Assign supervisors within capacity", R.drawable.ic_tile_group),
                 new DashboardTile(Module.SIMILARITY, "Similarity Check", "AI near-match evidence", R.drawable.ic_tile_ai, "P5"),
-                DashboardTile.ready(Module.PIPELINE, "Pipeline Charts", "Live proposal status counts", R.drawable.ic_tile_chart));
+                DashboardTile.ready(Module.PIPELINE, "Pipeline Charts", "Live proposal status counts", R.drawable.ic_tile_chart),
+                DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Post notices to students or staff", R.drawable.ic_tile_chat));
     }
 }

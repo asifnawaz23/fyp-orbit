@@ -21,6 +21,10 @@ public final class UserFactory {
             throw new ProfileException(ProfileException.Reason.MISSING,
                     "No FYP Orbit profile exists for this account.");
         }
+        if ("pending".equals(asString(data.get("role"))) && "rejected".equals(asString(data.get("status")))) {
+            throw new ProfileException(ProfileException.Reason.INACTIVE,
+                    "Your staff access request was not approved. Contact the FYP coordinator.");
+        }
         Object active = data.get("active");
         if (Boolean.FALSE.equals(active)) {
             throw new ProfileException(ProfileException.Reason.INACTIVE,
@@ -51,6 +55,16 @@ public final class UserFactory {
                 return new CommitteeMember(uid, name, email);
             case COORDINATOR:
                 return new Coordinator(uid, name, email);
+            case PENDING:
+                Role requested = Role.fromStoredValue(asString(data.get("requestedRole")));
+                if (requested == null || !requested.isRequestableStaffRole()) {
+                    throw new ProfileException(ProfileException.Reason.INVALID_FIELDS,
+                            "This staff request is incomplete. Register again.");
+                }
+                String dept = asString(data.get("department"));
+                String staffId = asString(data.get("staffId"));
+                return new PendingStaff(uid, name, email, requested, dept == null ? "" : dept,
+                        staffId == null ? "" : staffId, asStringList(data.get("expertise")));
             default:
                 throw new ProfileException(ProfileException.Reason.UNKNOWN_ROLE, "Unsupported role.");
         }

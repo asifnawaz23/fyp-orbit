@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Student figure drawn at the centre of the particle orbit (theme-coloured). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <path android:fillColor="@color/text_primary"
+        android:pathData="M14,62 C14,46 22,38 32,38 C42,38 50,46 50,62 Z" />
+    <path android:fillColor="@color/text_primary"
+        android:pathData="M32,24m-10,0a10,10 0 1,1 20,0a10,10 0 1,1 -20,0" />
+    <path android:fillColor="@color/orbit_cyan" android:pathData="M12,13 L32,5 L52,13 L32,21 Z" />
+    <path android:fillColor="@color/orbit_cyan" android:pathData="M22,16 L22,21 C22,21 26,24 32,24 C38,24 42,21 42,21 L42,16 L32,20 Z" />
+    <path android:strokeWidth="1.6" android:strokeColor="@color/orbit_cyan" android:pathData="M49,14.2 L49,23" />
+</vector>

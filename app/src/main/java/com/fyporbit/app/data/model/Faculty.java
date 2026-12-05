@@ -45,6 +45,6 @@ public class Faculty extends User {
         return Arrays.asList(
                 DashboardTile.ready(Module.FACULTY_PROFILE, "Expertise & Availability", "Domains you can supervise", R.drawable.ic_tile_profile),
                 new DashboardTile(Module.WORKLOAD, "Workload", "Your current responsibilities", R.drawable.ic_tile_chart, "P6"),
-                new DashboardTile(Module.ANNOUNCEMENTS, "Announcements", "Department notices", R.drawable.ic_tile_chat, "P4"));
+                DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Department notices", R.drawable.ic_tile_chat));
     }
 }

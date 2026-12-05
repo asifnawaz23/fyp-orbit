@@ -6,8 +6,12 @@ import android.content.Intent;
 import androidx.annotation.Nullable;
 
 import com.fyporbit.app.data.model.Module;
+import com.fyporbit.app.ui.announcements.AnnouncementsActivity;
+import com.fyporbit.app.ui.chat.ChatActivity;
 import com.fyporbit.app.ui.committee.AllocationActivity;
+import com.fyporbit.app.ui.meetings.MeetingsActivity;
 import com.fyporbit.app.ui.committee.PipelineActivity;
+import com.fyporbit.app.ui.coordinator.StaffRequestsActivity;
 import com.fyporbit.app.ui.committee.ReviewQueueActivity;
 import com.fyporbit.app.ui.faculty.ExpertiseActivity;
 import com.fyporbit.app.ui.group.GroupActivity;
@@ -41,6 +45,16 @@ public final class ModuleRouter {
                 return new Intent(c, SupervisedGroupsActivity.class);
             case PIPELINE:
                 return new Intent(c, PipelineActivity.class);
+            case STAFF_REQUESTS:
+                return new Intent(c, StaffRequestsActivity.class);
+            case MEETINGS:
+                return MeetingsActivity.intent(c, null);      // student: own group
+            case CHAT:
+                return ChatActivity.intent(c, null);          // student: own group
+            case SUPERVISOR_MEETINGS:
+                return new Intent(c, SupervisedGroupsActivity.class);
+            case ANNOUNCEMENTS:
+                return new Intent(c, AnnouncementsActivity.class);
             default:
                 return null;
         }

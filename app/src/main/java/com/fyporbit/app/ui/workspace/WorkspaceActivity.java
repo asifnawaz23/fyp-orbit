@@ -26,6 +26,8 @@ import com.fyporbit.app.databinding.ActivityWorkspaceBinding;
 import com.fyporbit.app.databinding.DialogTaskBinding;
 import com.fyporbit.app.databinding.DialogTextBinding;
 import com.fyporbit.app.ui.base.SecureActivity;
+import com.fyporbit.app.ui.chat.ChatActivity;
+import com.fyporbit.app.ui.meetings.MeetingsActivity;
 import com.fyporbit.app.ui.chart.ChartSegment;
 import com.fyporbit.app.ui.chart.Legend;
 import com.fyporbit.app.ui.common.ActionState;
@@ -95,6 +97,14 @@ public class WorkspaceActivity extends SecureActivity {
         binding.newTaskButton.setOnClickListener(v -> showTaskDialog(false));
         binding.addMilestoneButton.setOnClickListener(v -> showTaskDialog(true));
         binding.addRemarkButton.setOnClickListener(v -> showRemarkDialog());
+        binding.chatButton.setOnClickListener(v -> {
+            Group g = viewModel.getGroup().getValue();
+            if (g != null) startActivity(ChatActivity.intent(this, g.getId()));
+        });
+        binding.meetingsButton.setOnClickListener(v -> {
+            Group g = viewModel.getGroup().getValue();
+            if (g != null) startActivity(MeetingsActivity.intent(this, g.getId()));
+        });
 
         viewModel.getGroup().observe(this, this::renderGroup);
         viewModel.getNoGroup().observe(this, none -> binding.noGroupText.setVisibility(

@@ -6,7 +6,11 @@ group formation to defense and archive. Roles: Student, Committee, Supervisor, F
 **Status:** P0 (3D animated login), P1 (auth, five roles, session security) and P2 (groups, invite codes,
 versioned proposals with PDFs, committee review, capacity-safe supervisor allocation) and P3 (workspace, tasks with
 evidence, milestones, weekly remarks, live donut/bar charts) are built and verified on the Android emulator and a
-physical phone (Infinix X625C) with the local Firebase Emulator Suite. See [PROGRESS.md](PROGRESS.md).
+physical phone (Infinix X625C) with the local Firebase Emulator Suite. **P4** (group chat, announcements, meetings
+with Jitsi calls, reminders, rotating-QR attendance, summaries), the **staff registration portal** and the
+**redesign** (welcome splash, student-orbit logo, light/dark mode) are built; `P4FlowTest` passes on the phone.
+Java lab topics (threads, synchronization, wait/notifyAll, executors, optimization) are mapped in
+[docs/JAVA_LAB_CONCEPTS.md](docs/JAVA_LAB_CONCEPTS.md). See [PROGRESS.md](PROGRESS.md).
 
 | Document | Purpose |
 |---|---|
@@ -18,7 +22,15 @@ physical phone (Infinix X625C) with the local Firebase Emulator Suite. See [PROG
 
 APK (after building): `app/build/outputs/apk/debug/app-debug.apk`
 
-## Screens (Android emulator, fictional data)
+## Redesign on a physical phone (Infinix X625C, Android 9)
+| Welcome splash | Login (light) | Dashboard (dark) | Dashboard (light) |
+|---|---|---|---|
+| <img src="docs/screenshots/redesign-welcome.png" width="160"> | <img src="docs/screenshots/redesign-login-light.png" width="160"> | <img src="docs/screenshots/redesign-dashboard-dark.png" width="160"> | <img src="docs/screenshots/redesign-dashboard-light.png" width="160"> |
+
+The logo is a student in a graduation cap with an orbit ring around them: the project circles the student from
+GROUP to ARCHIVE, and the dashboard orbit highlights the stage the student is on.
+
+## Earlier screens (Android emulator, before the redesign)
 | Login | Student dashboard | Changes requested | History | Allocation |
 |---|---|---|---|---|
 | <img src="docs/screenshots/login.png" width="160"> | <img src="docs/screenshots/student-dashboard.png" width="160"> | <img src="docs/screenshots/changes-requested.png" width="160"> | <img src="docs/screenshots/proposal-history.png" width="160"> | <img src="docs/screenshots/allocation.png" width="160"> |
@@ -50,7 +62,12 @@ app/src/main/java/com/fyporbit/app/
   ui/faculty, ui/common       ExpertiseActivity; RecordListActivity (template), RecordAdapter, ActionState
   ui/workspace/               WorkspaceActivity, TaskDetailActivity (+ ViewModels), TaskAdapter
   ui/chart/                   ChartView (abstract, Template Method) → DonutChartView, BarChartView
-  ui/widget/                  OrbitView (3D canvas animation), TiltCardView, Motion
+  ui/widget/                  OrbitView (particle orbit + journey stages), TiltCardView, Motion
+  core/concurrent/            PeriodicWorker (Thread), MeetingCountdown, QrTokenRotator, AttendanceRegister
+                              (synchronized), ChatOutbox (wait/notifyAll), AppExecutors (thread pool)
+  ui/auth/ (staff)            WelcomeActivity (launcher), StaffRegisterActivity; ui/coordinator/StaffRequestsActivity
+  ui/chat, ui/meetings        ChatActivity/ViewModel, MeetingsActivity, MeetingDetailActivity, QrBitmaps, MeetingReminders
+  ui/announcements            AnnouncementsActivity (audience-scoped)
 ```
 
 ## Setup on Windows

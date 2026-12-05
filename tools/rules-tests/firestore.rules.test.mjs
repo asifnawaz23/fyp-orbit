@@ -461,3 +461,158 @@ test('P3 storage evidence: member uploads image/PDF; other types, outsiders and 
   });
   await assertFails(uploadBytes(ref(storageAs('alice'), 'groups/w1/tasks/t1/e4.png'), PNG, { contentType: 'image/png' }));
 });
+
+// ================= Staff portal: teacher registration + coordinator approval =================
+const staffRequest = (email, extra = {}) => ({
+  role: 'pending', requestedRole: 'supervisor', status: 'pending', name: 'Dr. New Teacher', email,
+  department: 'Computer Science', staffId: 'EMP-204', expertise: ['AI'], active: true,
+  createdAt: serverTimestamp(), ...extra,
+});
+const teacherDb = () => env.authenticatedContext('teach', { email: 'teach@example.edu' }).firestore();
+
+async function pendingTeacher(extra = {}) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'users/teach'), { ...staffRequest('teach@example.edu'), createdAt: new Date(), ...extra });
+  });
+}
+
+function approve(db, uid, role, withLoad) {
+  const b = writeBatch(db);
+  b.update(doc(db, `users/${uid}`), { role, status: 'approved', active: true, reviewedBy: 'coord', reviewedAt: serverTimestamp() });
+  if (withLoad) {
+    b.set(doc(db, `supervisorLoads/${uid}`), { supervisorUid: uid, cap: 3, assignedCount: 0, groupIds: [], createdAt: serverTimestamp() });
+  }
+  return b.commit();
+}
+
+test('STAFF teacher can only request access, never self-assign a staff role', async () => {
+  await assertSucceeds(setDoc(doc(teacherDb(), 'users/teach'), staffRequest('teach@example.edu')));
+  await env.clearFirestore();
+  await seedPeople();
+  await assertFails(setDoc(doc(teacherDb(), 'users/teach'), { ...staffRequest('teach@example.edu'), role: 'supervisor' }));
+  await assertFails(setDoc(doc(teacherDb(), 'users/teach'), staffRequest('teach@example.edu', { requestedRole: 'coordinator' })));
+  await assertFails(setDoc(doc(teacherDb(), 'users/teach'), staffRequest('teach@example.edu', { status: 'approved' })));
+});
+
+test('STAFF pending teacher cannot promote themself and has no data access', async () => {
+  await pendingTeacher();
+  await assertFails(updateDoc(doc(teacherDb(), 'users/teach'), { role: 'supervisor' }));
+  await assertFails(getDocs(collection(teacherDb(), 'proposals')));
+  await assertFails(getDocs(collection(teacherDb(), 'users')));
+});
+
+test('STAFF coordinator approves exactly the requested role; supervisor needs a fresh load record', async () => {
+  await pendingTeacher();
+  const c = as('coord');
+  await assertFails(approve(c, 'teach', 'committee', false));   // not the requested role
+  await assertFails(approve(c, 'teach', 'supervisor', false));  // supervisor without capacity record
+  await assertFails(approve(as('comm'), 'teach', 'supervisor', true)); // committee cannot approve
+  await assertSucceeds(approve(c, 'teach', 'supervisor', true));
+  const u = (await getDoc(doc(c, 'users/teach'))).data();
+  assert.equal(u.role, 'supervisor');
+  const load = (await getDoc(doc(c, 'supervisorLoads/teach'))).data();
+  assert.deepEqual([load.cap, load.assignedCount], [3, 0]);
+});
+
+test('STAFF coordinator cannot create a load with a bigger cap or for a non-supervisor', async () => {
+  await pendingTeacher({ requestedRole: 'faculty' });
+  const c = as('coord');
+  const b = writeBatch(c);
+  b.update(doc(c, 'users/teach'), { role: 'faculty', status: 'approved', active: true, reviewedBy: 'coord', reviewedAt: serverTimestamp() });
+  b.set(doc(c, 'supervisorLoads/teach'), { supervisorUid: 'teach', cap: 9, assignedCount: 0, groupIds: [], createdAt: serverTimestamp() });
+  await assertFails(b.commit());
+  await assertSucceeds(approve(c, 'teach', 'faculty', false));
+});
+
+test('STAFF rejection deactivates the request', async () => {
+  await pendingTeacher();
+  await assertSucceeds(updateDoc(doc(as('coord'), 'users/teach'), {
+    status: 'rejected', active: false, reviewedBy: 'coord', reviewedAt: serverTimestamp(),
+  }));
+  await assertFails(updateDoc(doc(as('coord'), 'users/teach'), {
+    role: 'supervisor', status: 'approved', active: true, reviewedBy: 'coord', reviewedAt: serverTimestamp(),
+  }));
+});
+
+// ================= P4: chat, announcements, meetings, QR attendance =================
+const msg = (by, extra = {}) => ({ senderUid: by, senderName: PEOPLE[by].name, text: 'Salam, meeting at 3?', clientSeq: 1, createdAt: serverTimestamp(), ...extra });
+
+test('P4 chat: members and supervisor post; outsiders, impersonation and edits refused', async () => {
+  await workspaceGroup();
+  await assertSucceeds(setDoc(doc(as('alice'), 'groups/w1/messages/c1'), msg('alice')));
+  await assertSucceeds(setDoc(doc(as('sup1'), 'groups/w1/messages/c2'), msg('sup1')));
+  await assertFails(setDoc(doc(as('carol'), 'groups/w1/messages/c3'), msg('carol')));
+  await assertFails(setDoc(doc(as('bob'), 'groups/w1/messages/c4'), msg('bob', { senderUid: 'alice' })));
+  await assertFails(setDoc(doc(as('alice'), 'groups/w1/messages/c1'), msg('alice', { text: 'edited' }))); // retry/overwrite
+  await assertFails(getDocs(collection(as('carol'), 'groups/w1/messages')));
+});
+
+const meetingDoc = (extra = {}) => ({
+  title: 'Weekly sync', agenda: 'Review ER diagram', startsAt: Timestamp.fromMillis(Date.now() + 3600000), durationMin: 30,
+  hostUid: 'sup1', hostName: 'Dr. Usman Tariq', roomId: 'room-abcdef123456', status: 'scheduled', summary: '',
+  qrToken: null, qrExpiresAt: null, createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
+});
+
+test('P4 meetings: only the assigned supervisor schedules; group reads; outsiders cannot', async () => {
+  await workspaceGroup();
+  await assertFails(setDoc(doc(as('alice'), 'groups/w1/meetings/m1'), meetingDoc({ hostUid: 'alice' })));
+  await assertFails(setDoc(doc(as('sup2'), 'groups/w1/meetings/m1'), meetingDoc({ hostUid: 'sup2' })));
+  await assertSucceeds(setDoc(doc(as('sup1'), 'groups/w1/meetings/m1'), meetingDoc()));
+  await assertSucceeds(getDoc(doc(as('bob'), 'groups/w1/meetings/m1')));
+  await assertFails(getDoc(doc(as('carol'), 'groups/w1/meetings/m1')));
+});
+
+async function liveMeeting(token = 'TOKEN-abcdefghijklmn', expiresIn = 60000) {
+  await workspaceGroup();
+  await setDoc(doc(as('sup1'), 'groups/w1/meetings/m1'), meetingDoc());
+  await updateDoc(doc(as('sup1'), 'groups/w1/meetings/m1'), {
+    status: 'live', qrToken: token, qrExpiresAt: Timestamp.fromMillis(Date.now() + expiresIn), updatedAt: serverTimestamp(),
+  });
+}
+const checkIn = (who, token) => setDoc(doc(as(who), `groups/w1/meetings/m1/attendance/${who}`), {
+  token, method: 'qr', name: PEOPLE[who].name, checkedAt: serverTimestamp(),
+});
+
+test('P4 QR attendance: valid token once; repeat scan, wrong token, other student refused', async () => {
+  await liveMeeting();
+  await assertFails(checkIn('alice', 'WRONG-token-zzzzzzzz'));
+  await assertSucceeds(checkIn('alice', 'TOKEN-abcdefghijklmn'));
+  await assertFails(checkIn('alice', 'TOKEN-abcdefghijklmn'));               // duplicate scan → still one record
+  await assertFails(setDoc(doc(as('bob'), 'groups/w1/meetings/m1/attendance/alice'), {
+    token: 'TOKEN-abcdefghijklmn', method: 'qr', name: 'x', checkedAt: serverTimestamp(),
+  }));                                                                       // marking someone else
+  await assertFails(checkIn('carol', 'TOKEN-abcdefghijklmn'));               // not a member
+  const all = await getDocs(collection(as('sup1'), 'groups/w1/meetings/m1/attendance'));
+  assert.equal(all.size, 1);
+});
+
+test('P4 QR attendance: expired token and ended meeting refused; token lifetime capped', async () => {
+  await liveMeeting('TOKEN-abcdefghijklmn', -1000);                          // already expired
+  await assertFails(checkIn('bob', 'TOKEN-abcdefghijklmn'));
+  await assertFails(updateDoc(doc(as('sup1'), 'groups/w1/meetings/m1'), {     // a 1-hour QR is refused
+    status: 'live', qrToken: 'TOKEN-abcdefghijklmn', qrExpiresAt: Timestamp.fromMillis(Date.now() + 3600000), updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(updateDoc(doc(as('sup1'), 'groups/w1/meetings/m1'), {
+    status: 'ended', qrToken: null, summary: 'Agreed on the ER diagram.', updatedAt: serverTimestamp(),
+  }));
+  await assertFails(checkIn('bob', 'TOKEN-abcdefghijklmn'));
+});
+
+const notice = (by, audience, extra = {}) => ({
+  title: 'Proposal deadline', body: 'Submit by Friday.', audience, authorUid: by, authorName: PEOPLE[by].name,
+  authorRole: PEOPLE[by].role, createdAt: serverTimestamp(), ...extra,
+});
+
+test('P4 announcements: coordinator/committee post; audience-scoped reading', async () => {
+  await assertSucceeds(setDoc(doc(as('coord'), 'announcements/a1'), notice('coord', 'students')));
+  await assertSucceeds(setDoc(doc(as('comm'), 'announcements/a2'), notice('comm', 'staff')));
+  await assertSucceeds(setDoc(doc(as('coord'), 'announcements/a3'), notice('coord', 'all')));
+  await assertFails(setDoc(doc(as('alice'), 'announcements/x'), notice('alice', 'all')));
+  await assertFails(setDoc(doc(as('sup1'), 'announcements/y'), notice('sup1', 'all')));
+  await assertFails(setDoc(doc(as('coord'), 'announcements/z'), notice('coord', 'all', { authorRole: 'student' })));
+  await assertSucceeds(getDoc(doc(as('alice'), 'announcements/a1')));
+  await assertFails(getDoc(doc(as('alice'), 'announcements/a2')));          // staff-only notice
+  await assertSucceeds(getDoc(doc(as('sup1'), 'announcements/a2')));
+  await assertSucceeds(getDocs(query(collection(as('alice'), 'announcements'), where('audience', 'in', ['all', 'students']))));
+  await assertFails(getDocs(collection(as('alice'), 'announcements')));       // unfiltered query refused
+});

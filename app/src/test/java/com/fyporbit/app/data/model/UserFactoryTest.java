@@ -39,12 +39,28 @@ public class UserFactoryTest {
     public void polymorphism_everyRoleHasDifferentDashboard() throws Exception {
         Set<String> firstTiles = new HashSet<>();
         for (Role role : Role.values()) {
+            if (role == Role.PENDING) continue; // covered by pendingStaffNeedsARequestedRole
             User user = UserFactory.fromMap("u1", profile(role.getStoredValue()));
             assertEquals(role, user.getRole());
             assertFalse(user.getDashboardTiles().isEmpty());
             firstTiles.add(user.getDashboardTiles().get(0).getTitle());
         }
-        assertEquals(Role.values().length, firstTiles.size());
+        assertEquals(Role.values().length - 1, firstTiles.size());
+    }
+
+    @Test
+    public void pendingStaffNeedsARequestedRole() throws Exception {
+        Map<String, Object> m = profile("pending");
+        assertReason(m, ProfileException.Reason.INVALID_FIELDS);
+        m.put("requestedRole", "coordinator"); // cannot be requested
+        assertReason(m, ProfileException.Reason.INVALID_FIELDS);
+        m.put("requestedRole", "supervisor");
+        m.put("department", "Computer Science");
+        User u = UserFactory.fromMap("u9", m);
+        assertTrue(u instanceof PendingStaff);
+        assertEquals(Role.PENDING, u.getRole());
+        assertEquals(Role.SUPERVISOR, ((PendingStaff) u).getRequestedRole());
+        assertTrue(u.getFocusLine().contains("supervisor"));
     }
 
     @Test

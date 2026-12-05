@@ -1,20 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- FYP Orbit mark: glowing core with a tilted orbit and one planet (fits the 66dp safe zone). -->
+<!-- FYP Orbit mark: a graduate student at the centre, their project journey orbiting around them.
+     The back half of the orbit is drawn first, the front half after the student, so the ring
+     passes in front of the student's body (3D). Fits the 66dp adaptive-icon safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:pivotX="54" android:pivotY="54" android:rotation="-24">
-        <path android:strokeWidth="3.2" android:strokeColor="#8B5CF6" android:fillColor="#00000000"
-            android:pathData="M24,54a30,11 0,1 0,60 0a30,11 0,1 0,-60 0" />
+    <group android:pivotX="54" android:pivotY="60" android:rotation="-18">
+        <!-- orbit, back half -->
+        <path android:strokeWidth="2.4" android:strokeColor="#5B3BA8" android:fillColor="#00000000"
+            android:pathData="M21,60 A33,11 0 0,1 87,60" />
     </group>
-    <path android:pathData="M54,54m-13,0a13,13 0,1 1,26 0a13,13 0,1 1,-26 0">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="50" android:centerY="50"
-                android:gradientRadius="18" android:startColor="#FFFFFF"
-                android:centerColor="#22D3EE" android:endColor="#4F46E5" />
-        </aapt:attr>
-    </path>
-    <path android:fillColor="#22D3EE"
-        android:pathData="M79,41m-4.5,0a4.5,4.5 0,1 1,9 0a4.5,4.5 0,1 1,-9 0" />
+    <!-- student: shoulders -->
+    <path android:fillColor="#EDEDEF"
+        android:pathData="M39,76 C39,64 45.5,58 54,58 C62.5,58 69,64 69,76 Z" />
+    <!-- student: head -->
+    <path android:fillColor="#EDEDEF"
+        android:pathData="M54,47m-8,0a8,8 0 1,1 16,0a8,8 0 1,1 -16,0" />
+    <!-- graduation cap -->
+    <path android:fillColor="#B48CFF" android:pathData="M40,38 L54,32 L68,38 L54,44 Z" />
+    <path android:fillColor="#B48CFF" android:pathData="M47,40.5 L47,44 C47,44 50,46 54,46 C58,46 61,44 61,44 L61,40.5 L54,43.5 Z" />
+    <path android:strokeWidth="1.2" android:strokeColor="#B48CFF" android:pathData="M66,38.8 L66,45" />
+    <group android:pivotX="54" android:pivotY="60" android:rotation="-18">
+        <!-- orbit, front half (over the student) -->
+        <path android:strokeWidth="2.6" android:strokeColor="#8B5CF6" android:fillColor="#00000000"
+            android:pathData="M21,60 A33,11 0 0,0 87,60" />
+        <!-- the project "planet" -->
+        <path android:fillColor="#D3B8FF"
+            android:pathData="M80,66.5m-3.6,0a3.6,3.6 0 1,1 7.2,0a3.6,3.6 0 1,1 -7.2,0" />
+    </group>
 </vector>

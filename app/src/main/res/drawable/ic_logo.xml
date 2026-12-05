@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-app logo: same mark as the launcher icon, coloured from the current theme. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="60" android:rotation="-18">
+        <path android:strokeWidth="3" android:strokeColor="@color/text_muted" android:fillColor="#00000000"
+            android:pathData="M21,60 A33,11 0 0,1 87,60" />
+    </group>
+    <path android:fillColor="@color/text_primary"
+        android:pathData="M39,76 C39,64 45.5,58 54,58 C62.5,58 69,64 69,76 Z" />
+    <path android:fillColor="@color/text_primary"
+        android:pathData="M54,47m-8,0a8,8 0 1,1 16,0a8,8 0 1,1 -16,0" />
+    <path android:fillColor="@color/orbit_cyan" android:pathData="M40,38 L54,32 L68,38 L54,44 Z" />
+    <path android:fillColor="@color/orbit_cyan" android:pathData="M47,40.5 L47,44 C47,44 50,46 54,46 C58,46 61,44 61,44 L61,40.5 L54,43.5 Z" />
+    <path android:strokeWidth="1.4" android:strokeColor="@color/orbit_cyan" android:pathData="M66,38.8 L66,45" />
+    <group android:pivotX="54" android:pivotY="60" android:rotation="-18">
+        <path android:strokeWidth="3.2" android:strokeColor="@color/particle_accent" android:fillColor="#00000000"
+            android:pathData="M21,60 A33,11 0 0,0 87,60" />
+        <path android:fillColor="@color/orbit_cyan"
+            android:pathData="M80,66.5m-4,0a4,4 0 1,1 8,0a4,4 0 1,1 -8,0" />
+    </group>
+</vector>
