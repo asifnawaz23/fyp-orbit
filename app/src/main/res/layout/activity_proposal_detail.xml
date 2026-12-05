@@ -154,6 +154,16 @@
                                 android:textColor="@color/text_muted"
                                 android:textSize="12sp"
                                 android:visibility="gone" />
+
+                            <!-- P5: committee / coordinator open the explained similarity + recommendations -->
+                            <androidx.appcompat.widget.AppCompatButton
+                                android:id="@+id/insightsButton"
+                                style="@style/Widget.FypOrbit.PillButton"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="@string/action_open_insights"
+                                android:visibility="gone" />
                         </LinearLayout>
                     </com.fyporbit.app.ui.widget.TiltCardView>
 

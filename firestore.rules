@@ -445,6 +445,34 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---------- archive/{id} (P5): coordinator archives approved projects; every active role reads ----------
+    match /archive/{aid} {
+      // Pending staff and deactivated accounts cannot browse past projects.
+      allow read: if signedIn() && me().role != 'pending' && me().get('active', false) == true;
+      // Only the coordinator, only for an APPROVED proposal, and the id must be that group's id,
+      // so one project can be archived once. Archived records are immutable.
+      allow create: if isCoordinator()
+        && request.resource.data.keys().hasOnly(['title', 'year', 'domain', 'summary', 'description',
+             'technologies', 'languages', 'supervisorUid', 'supervisorName', 'groupName', 'sourceGroupId',
+             'archivedBy', 'archivedAt'])
+        && request.resource.data.sourceGroupId == aid
+        && get(docPath('proposals/' + aid)).data.status == 'approved'
+        && strLen(request.resource.data.title, 5, 120)
+        && request.resource.data.year is int
+        && request.resource.data.year >= 2000 && request.resource.data.year <= 2100
+        && strLen(request.resource.data.domain, 2, 60)
+        && strLen(request.resource.data.summary, 0, 600)
+        && strLen(request.resource.data.description, 30, 4000)
+        && request.resource.data.technologies is list && request.resource.data.technologies.size() <= 15
+        && request.resource.data.languages is list && request.resource.data.languages.size() <= 10
+        && request.resource.data.supervisorUid is string
+        && strLen(request.resource.data.supervisorName, 0, 60)
+        && strLen(request.resource.data.groupName, 0, 60)
+        && request.resource.data.archivedBy == uid()
+        && request.resource.data.archivedAt == request.time;
+      allow update, delete: if false;
+    }
+
     // Everything else is closed until its phase adds a narrow rule.
     match /{document=**} {
       allow read, write: if false;

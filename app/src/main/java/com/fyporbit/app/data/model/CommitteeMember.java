@@ -29,7 +29,10 @@ public class CommitteeMember extends User {
         return Arrays.asList(
                 DashboardTile.ready(Module.REVIEW_QUEUE, "Review Queue", "Submitted proposals, oldest first", R.drawable.ic_tile_proposal),
                 DashboardTile.ready(Module.ALLOCATION, "Allocation", "Assign supervisors within capacity", R.drawable.ic_tile_group),
-                new DashboardTile(Module.SIMILARITY, "Similarity Check", "AI near-match evidence", R.drawable.ic_tile_ai, "P5"),
+                DashboardTile.ready(Module.SIMILARITY, "Similarity Check", "Near matches with reasons", R.drawable.ic_tile_ai),
+                DashboardTile.ready(Module.MATCHING, "Advisory Matching", "Gale-Shapley supervisor suggestions", R.drawable.ic_tile_group),
+                DashboardTile.ready(Module.TRENDS, "Topic Trends", "Domains across the years", R.drawable.ic_tile_chart),
+                DashboardTile.ready(Module.ARCHIVE, "Project Archive", "Past projects with filters", R.drawable.ic_tile_archive),
                 DashboardTile.ready(Module.PIPELINE, "Pipeline Charts", "Live proposal status counts", R.drawable.ic_tile_chart),
                 DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Post notices to students or staff", R.drawable.ic_tile_chat));
     }

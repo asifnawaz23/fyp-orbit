@@ -26,5 +26,7 @@ public enum Module {
     DEFENSE,
     GRADES,
     WORKLOAD,
-    ANNOUNCEMENTS
+    ANNOUNCEMENTS,
+    IDEAS,
+    MATCHING
 }

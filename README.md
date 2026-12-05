@@ -9,6 +9,8 @@ evidence, milestones, weekly remarks, live donut/bar charts) are built and verif
 physical phone (Infinix X625C) with the local Firebase Emulator Suite. **P4** (group chat, announcements, meetings
 with Jitsi calls, reminders, rotating-QR attendance, summaries), the **staff registration portal** and the
 **redesign** (welcome splash, student-orbit logo, light/dark mode) are built; `P4FlowTest` passes on the phone.
+**P5** (archive with filters, topic trends, explained similarity and supervisor recommendations, Idea Lab, advisory
+Gale–Shapley matching; on-device, no AI provider) is built; the device suite passes 5/5 on the phone.
 Java lab topics (threads, synchronization, wait/notifyAll, executors, optimization) are mapped in
 [docs/JAVA_LAB_CONCEPTS.md](docs/JAVA_LAB_CONCEPTS.md). See [PROGRESS.md](PROGRESS.md).
 
@@ -29,6 +31,11 @@ APK (after building): `app/build/outputs/apk/debug/app-debug.apk`
 
 The logo is a student in a graduation cap with an orbit ring around them: the project circles the student from
 GROUP to ARCHIVE, and the dashboard orbit highlights the stage the student is on.
+
+### P5 on the phone
+| Idea Lab near match | Archive filter | Topic Trends | Proposal insights | Supervisor fit |
+|---|---|---|---|---|
+| <img src="docs/screenshots/p5-idea-lab-near-match.png" width="150"> | <img src="docs/screenshots/p5-archive-filter.png" width="150"> | <img src="docs/screenshots/p5-topic-trends.png" width="150"> | <img src="docs/screenshots/p5-insights-similarity.png" width="150"> | <img src="docs/screenshots/p5-insights-supervisors.png" width="150"> |
 
 ## Earlier screens (Android emulator, before the redesign)
 | Login | Student dashboard | Changes requested | History | Allocation |
@@ -68,6 +75,9 @@ app/src/main/java/com/fyporbit/app/
   ui/auth/ (staff)            WelcomeActivity (launcher), StaffRegisterActivity; ui/coordinator/StaffRequestsActivity
   ui/chat, ui/meetings        ChatActivity/ViewModel, MeetingsActivity, MeetingDetailActivity, QrBitmaps, MeetingReminders
   ui/announcements            AnnouncementsActivity (audience-scoped)
+  core/insight/               TfIdfIndex, SimilarityChecker, DomainClassifier, ExtractiveSummarizer, TopicTrends,
+                              SupervisorRecommender, ProjectRecommender, IdeaGenerator, StableMatcher, ArchiveFilter
+  ui/insight/                 InsightScreenActivity (template) → Archive, ArchiveDetail, ProposalInsights, Trends, Ideas, Matching
 ```
 
 ## Setup on Windows

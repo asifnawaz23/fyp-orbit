@@ -103,6 +103,30 @@
         <activity
             android:name=".ui.announcements.AnnouncementsActivity"
             android:exported="false" />
+        <!-- P5 -->
+        <activity
+            android:name=".ui.insight.ArchiveActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.insight.ArchiveDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.insight.ProposalInsightsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.insight.SimilarityQueueActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.insight.TrendsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.insight.IdeasActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.insight.MatchingActivity"
+            android:exported="false" />
         <receiver
             android:name=".ui.meetings.MeetingReminders$Receiver"
             android:exported="false" />

@@ -15,6 +15,11 @@ import com.fyporbit.app.ui.coordinator.StaffRequestsActivity;
 import com.fyporbit.app.ui.committee.ReviewQueueActivity;
 import com.fyporbit.app.ui.faculty.ExpertiseActivity;
 import com.fyporbit.app.ui.group.GroupActivity;
+import com.fyporbit.app.ui.insight.ArchiveActivity;
+import com.fyporbit.app.ui.insight.IdeasActivity;
+import com.fyporbit.app.ui.insight.MatchingActivity;
+import com.fyporbit.app.ui.insight.SimilarityQueueActivity;
+import com.fyporbit.app.ui.insight.TrendsActivity;
 import com.fyporbit.app.ui.supervisor.SupervisedGroupsActivity;
 import com.fyporbit.app.ui.workspace.WorkspaceActivity;
 
@@ -55,6 +60,16 @@ public final class ModuleRouter {
                 return new Intent(c, SupervisedGroupsActivity.class);
             case ANNOUNCEMENTS:
                 return new Intent(c, AnnouncementsActivity.class);
+            case ARCHIVE:
+                return new Intent(c, ArchiveActivity.class);
+            case TRENDS:
+                return new Intent(c, TrendsActivity.class);
+            case SIMILARITY:
+                return new Intent(c, SimilarityQueueActivity.class);
+            case IDEAS:
+                return new Intent(c, IdeasActivity.class);
+            case MATCHING:
+                return new Intent(c, MatchingActivity.class);
             default:
                 return null;
         }

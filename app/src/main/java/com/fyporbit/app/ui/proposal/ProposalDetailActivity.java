@@ -86,6 +86,10 @@ public class ProposalDetailActivity extends SecureActivity {
         binding.approveButton.setOnClickListener(v -> confirm(ReviewOutcome.APPROVED));
         binding.changesButton.setOnClickListener(v -> confirm(ReviewOutcome.CHANGES_REQUESTED));
         binding.rejectButton.setOnClickListener(v -> confirm(ReviewOutcome.REJECTED));
+        boolean staffReviewer = user.getRole() == Role.COMMITTEE || user.getRole() == Role.COORDINATOR;
+        binding.insightsButton.setVisibility(staffReviewer ? View.VISIBLE : View.GONE);
+        binding.insightsButton.setOnClickListener(v -> startActivity(
+                com.fyporbit.app.ui.insight.ProposalInsightsActivity.intent(this, groupId)));
         viewModel.start(groupId);
     }
 

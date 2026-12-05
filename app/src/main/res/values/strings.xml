@@ -291,4 +291,38 @@ Check this person is real university staff before approving.</string>
     <string name="label_notice">Notice</string>
     <string name="label_audience">Who should see it</string>
     <string name="announcement_posted">Announcement posted.</string>
+
+    <!-- P5: archive, insights, trends, idea lab, advisory matching -->
+    <string name="archive_title">Project Archive</string>
+    <string name="archive_intro">Finished projects from past years. Search, or filter by year, domain, supervisor, language and technology.</string>
+    <string name="archive_search_hint">Search title, topic or supervisor</string>
+    <string name="archive_empty">No archived projects yet.</string>
+    <string name="archive_no_match">Nothing matches these filters. Tap a filter to change it.</string>
+    <string name="archive_count">SHOWING %1$d OF %2$d</string>
+    <string name="action_archive_project">Archive an approved project</string>
+    <string name="archive_nothing_to_add">Every approved project is already archived.</string>
+    <string name="archive_added">Archived: %1$s</string>
+    <string name="archive_already">Already in the archive: %1$s</string>
+    <string name="archive_detail_title">Archived project</string>
+    <string name="archive_not_found">This project is not in the archive.</string>
+    <string name="action_open_insights">Similarity and supervisor insights</string>
+    <string name="insights_title">Proposal insights</string>
+    <string name="insights_intro">Explained suggestions for the committee. Each card shows its evidence and source. Decisions stay manual.</string>
+    <string name="similarity_title">Similarity Check</string>
+    <string name="similarity_intro">Every proposal, waiting ones first. Open one to compare it with the archive and see supervisor fit.</string>
+    <string name="trends_title">Topic Trends</string>
+    <string name="trends_intro">Domains across archived projects and this year\'s live proposals.</string>
+    <string name="trends_chart_title">DOMAINS · TOTAL %1$d · %2$s</string>
+    <string name="trends_rising">Rising: %1$s (+%2$d, %4$d to %3$d).</string>
+    <string name="ideas_title">Idea Lab</string>
+    <string name="ideas_intro">Check your idea against past projects, learn from projects that used your skills and browse starter ideas.</string>
+    <string name="label_your_skills">Your skills</string>
+    <string name="label_interest_domain">Domain of interest</string>
+    <string name="label_idea_text">Your idea (optional)</string>
+    <string name="helper_idea_text">Problem and solution in a few sentences</string>
+    <string name="action_suggest">Check and suggest</string>
+    <string name="matching_title">Advisory Matching</string>
+    <string name="matching_intro">Suggested supervisor for each approved group that has none yet.</string>
+    <string name="matching_explain">Groups propose to supervisors in order of fit; each supervisor keeps the best-fitting groups up to their free slots (Gale-Shapley). Nothing is assigned here: open Allocation to assign. The server still enforces the cap.</string>
+    <string name="action_open_allocation">Open Allocation</string>
 </resources>

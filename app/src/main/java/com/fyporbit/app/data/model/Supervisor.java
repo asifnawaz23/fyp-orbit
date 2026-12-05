@@ -61,6 +61,7 @@ public class Supervisor extends User {
                 DashboardTile.ready(Module.LATE_WORK, "Late Work", "Overdue tasks and milestones", R.drawable.ic_tile_calendar),
                 DashboardTile.ready(Module.SUPERVISOR_MEETINGS, "Meetings & Chat", "Open a group to host calls, QR attendance and chat", R.drawable.ic_tile_meeting),
                 DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Notices from the department", R.drawable.ic_tile_chat),
-                DashboardTile.ready(Module.CHARTS, "Analytics", "Live charts per group", R.drawable.ic_tile_chart));
+                DashboardTile.ready(Module.CHARTS, "Analytics", "Live charts per group", R.drawable.ic_tile_chart),
+                DashboardTile.ready(Module.ARCHIVE, "Project Archive", "Past projects you and others guided", R.drawable.ic_tile_archive));
     }
 }
