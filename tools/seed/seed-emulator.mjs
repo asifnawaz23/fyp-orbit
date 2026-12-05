@@ -95,6 +95,36 @@ async function ensureLoad(uid, cap) {
   return 'created';
 }
 
+// ---- P5 archive: FICTIONAL past projects from archive-fixtures.json (shared with the unit tests) ----
+const LANGUAGES = new Set(['java', 'kotlin', 'python', 'javascript', 'typescript', 'dart', 'c#', 'c++', 'c', 'php',
+  'swift', 'go', 'solidity', 'r', 'sql', 'ruby', 'rust', 'matlab']); // same list as TechCatalog.java
+
+async function seedArchive(uidByEmail) {
+  const { readFile } = await import('node:fs/promises');
+  const fixtures = JSON.parse(await readFile(new URL('./archive-fixtures.json', import.meta.url), 'utf8'));
+  const str = (v) => ({ stringValue: v });
+  const arr = (a) => ({ arrayValue: { values: a.map(str) } });
+  for (const p of fixtures.projects) {
+    const langs = p.technologies.filter((t) => LANGUAGES.has(t.toLowerCase()));
+    const tools = p.technologies.filter((t) => !LANGUAGES.has(t.toLowerCase()));
+    const fields = {
+      title: str(p.title), year: { integerValue: String(p.year) }, domain: str(p.domain),
+      summary: str(p.description.split(/(?<=[.!?])\s+/)[0]), description: str(p.description),
+      technologies: arr(tools), languages: arr(langs),
+      supervisorUid: str(uidByEmail[p.supervisorEmail] ?? ''), supervisorName: str(p.supervisorName),
+      groupName: str(p.groupName), archivedBy: str(uidByEmail['coordinator@example.edu'] ?? ''),
+      archivedAt: { timestampValue: new Date(Date.UTC(p.year, 6, 1)).toISOString() },
+    };
+    const res = await fetch(`${FIRESTORE}/archive/${p.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
+      body: JSON.stringify({ fields }),
+    });
+    if (!res.ok) throw new Error(`Archive write failed for ${p.id}: ${await res.text()}`);
+  }
+  return fixtures.projects.length;
+}
+
 async function resetEmulator() {
   // Emulator-only admin endpoints; they do not exist on a real Firebase project.
   const fs = await fetch(`http://127.0.0.1:8080/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
@@ -105,13 +135,16 @@ async function resetEmulator() {
 
 try {
   if (process.argv.includes('--reset')) await resetEmulator();
+  const uidByEmail = {};
   for (const account of ACCOUNTS) {
     const uid = await ensureAuthUser(account.email);
+    uidByEmail[account.email] = uid;
     await writeProfile(uid, account);
     let extra = '';
     if (account.role === 'supervisor') extra = `  (capacity record ${await ensureLoad(uid, account.maxGroups ?? 3)})`;
     console.log(`OK  ${account.role.padEnd(11)} ${account.email}${extra}`);
   }
+  console.log(`OK  archive     ${await seedArchive(uidByEmail)} fictional past projects (2022-2025)`);
   console.log(`\nSeeded ${ACCOUNTS.length} fictional accounts. Password for all: see DEV_PASSWORD in this file.`);
 } catch (e) {
   console.error('Seeding failed:', e.message);

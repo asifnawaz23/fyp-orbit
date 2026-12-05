@@ -1,10 +1,10 @@
 # Development log
 
-Current state: **P0–P4 implemented**, plus the staff registration portal, the redesign (welcome splash, student-orbit logo,
+Current state: **P0–P5 implemented**, plus the staff registration portal, the redesign (welcome splash, student-orbit logo,
 light/dark mode) and the Java lab concurrency classes. Verified on the PC, the Firebase Emulator Suite, the Android emulator
 and a physical phone (Infinix X625C, Android 9). Pending: two-device Jitsi call, QR scan with the real camera, FCM push
 (hosted).
-Next work: P5 (archive, filters, AI assistance).
+Next work: P6 (defense scheduling, rubric and milestone grades, workload, badges, analytics, PDF export).
 
 | Date | Phase | Command or action | Observed result | Remaining work |
 |---|---|---|---|---|
@@ -46,7 +46,12 @@ Next work: P5 (archive, filters, AI assistance).
 | 2026-12-05 | P4 | Manual: two-device Jitsi call, camera QR scan, reminder notification, FCM push | **Pending** | Teammate with two phones; hosted Firebase for FCM |
 | 2026-12-06 | P0–P4 | Phone WiFi on; same full run | First run: P2FlowTest + P3FlowTest FAILED at the supervisor check (`expected <uid> but was <uid>`): approved teachers created by P4FlowTest had free capacity and were picked, but the test cannot sign in as them. Fixed the tests to choose only seeded supervisors (`isSeededSupervisor`), then `seed-emulator.mjs --reset` | — |
 | 2026-12-06 | P0–P4 | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` on Infinix X625C | **4/4 PASS, 0 skipped** in one run: LoginActivityTest, P2FlowTest (incl. PDF upload), P3FlowTest, P4FlowTest | — |
+| 2026-12-06 | P5 | `.\gradlew.bat testDebugUnitTest` (new `InsightEngineTest` on `tools/seed/archive-fixtures.json`) | 96 tests, 0 failures. Near copy 81% (Near match) vs unrelated 7%; first run found 2 issues (plural "buses" stem, wrong expected count), fixed | — |
+| 2026-12-06 | P5 | Rules tests | 38/38 PASS (archive read by active roles only; coordinator-only create for approved projects, id = group, once, immutable) | — |
+| 2026-12-06 | P5 | `lintDebug`, `assembleDebug` | No issues (1 PluralsCandidate fixed); BUILD SUCCESSFUL | — |
+| 2026-12-06 | P0–P5 | `seed-emulator.mjs --reset`, then `connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` on Infinix X625C | **5/5 PASS, 0 skipped**: LoginActivityTest, P2, P3, P4, P5FlowTest | — |
+| 2026-12-06 | P5 | Manual on the phone (screenshots `docs/screenshots/p5-*.png`) | Idea Lab: profile skills prefilled, near-copy idea flagged 73% vs 2022 bus tracker, unrelated 7%, starter ideas with closest-archive %. Archive domain filter "SHOWING 2 OF 16". Topic Trends bar chart + rising domain. Proposal insights: near match 61%, best fit Dr. Usman Tariq 92% with reasons | Advisory Matching by hand: Pending |
 
-Last working screen: login (light mode) on the physical phone after signing out.
+Last working screen: coordinator → Similarity Check → Proposal insights on the physical phone.
 First failing check: none open. Pending: evidence/PDF picked by hand through the phone's file picker, hosted Firebase/Storage (Blaze decision by owner).
 Environments: local PC builds, Firebase Emulator Suite (demo-fyp-orbit), Android emulator. Physical phone: Infinix X625C (Android 9) over USB. No hosted service used yet.

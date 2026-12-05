@@ -10,6 +10,6 @@
 | UI | Redesign: welcome splash, student-orbit logo, light/dark mode, journey orbit | [handoff/design-system.md](handoff/design-system.md) | Built; lint 0; screenshots on physical phone (both themes) |
 | Lab | Java lab: threads start/sleep/stop, synchronization, wait/notifyAll, executors, optimization | [JAVA_LAB_CONCEPTS.md](JAVA_LAB_CONCEPTS.md) | 12 real-thread unit tests PASS |
 | P4 | Group chat, announcements, meetings, Jitsi calls, reminders, rotating QR attendance, summaries | [handoff/p4-communication.md](handoff/p4-communication.md) | Built; 36 rules tests, 79 unit tests, `P4FlowTest` PASS on physical phone; two-device call, camera scan and FCM push Pending |
-| P5 | Archive, filters, AI assistance | — | Not started |
+| P5 | Archive + filters, topic trends, similarity, domain check, summaries, supervisor/project recommendations, idea lab, advisory Gale–Shapley | [handoff/p5-archive-insights.md](handoff/p5-archive-insights.md) | Built; 38 rules tests, 96 unit tests, device suite 5/5 PASS on physical phone; no AI provider (on-device, labelled) |
 | P6 | Defense, rubrics, grades, downloadable PDF reports | — | Not started |
 | P7 | Release, test guide, viva bank, demo | — | Not started |

@@ -29,8 +29,9 @@ public class Coordinator extends User {
         return Arrays.asList(
                 DashboardTile.ready(Module.STAFF_REQUESTS, "Staff Requests", "Approve teacher & faculty access", R.drawable.ic_tile_profile),
                 DashboardTile.ready(Module.PIPELINE, "Proposal Pipeline", "Live status of every proposal", R.drawable.ic_tile_chart),
-                new DashboardTile(Module.ARCHIVE, "Archive", "Filter by year, domain and tech", R.drawable.ic_tile_archive, "P5"),
-                new DashboardTile(Module.TRENDS, "Topic Trends", "Live charts across cohorts", R.drawable.ic_tile_chart, "P5"),
+                DashboardTile.ready(Module.ARCHIVE, "Archive", "Filter by year, domain and tech", R.drawable.ic_tile_archive),
+                DashboardTile.ready(Module.TRENDS, "Topic Trends", "Live charts across cohorts", R.drawable.ic_tile_chart),
+                DashboardTile.ready(Module.SIMILARITY, "Similarity Check", "Near matches with reasons", R.drawable.ic_tile_ai),
                 new DashboardTile(Module.DEFENSE, "Defense Schedule", "Panels with conflict checks", R.drawable.ic_tile_calendar, "P6"),
                 new DashboardTile(Module.GRADES, "Grades & Reports", "Publish and export PDF", R.drawable.ic_tile_grade, "P6"),
                 DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Notify students and staff", R.drawable.ic_tile_chat));

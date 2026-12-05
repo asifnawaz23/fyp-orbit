@@ -616,3 +616,46 @@ test('P4 announcements: coordinator/committee post; audience-scoped reading', as
   await assertSucceeds(getDocs(query(collection(as('alice'), 'announcements'), where('audience', 'in', ['all', 'students']))));
   await assertFails(getDocs(collection(as('alice'), 'announcements')));       // unfiltered query refused
 });
+
+// ---------- P5 archive ----------
+const archiveDoc = (by, gid, extra = {}) => ({
+  title: 'Smart Bus Tracker', year: 2026, domain: 'Mobile Applications',
+  summary: 'Students miss buses.', description: 'Students miss university buses because timings change without notice.',
+  technologies: ['Android', 'Firebase'], languages: ['Java'], supervisorUid: 'sup1', supervisorName: 'Dr. Usman Tariq',
+  groupName: 'Team Orbit', sourceGroupId: gid, archivedBy: by, archivedAt: serverTimestamp(), ...extra,
+});
+
+async function proposalsForArchive() {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'proposals/g1'), { groupId: 'g1', status: 'approved', currentRevision: 2 });
+    await setDoc(doc(db, 'proposals/g2'), { groupId: 'g2', status: 'submitted', currentRevision: 1 });
+    await setDoc(doc(db, 'archive/old1'), { ...archiveDoc('coord', 'old1'), year: 2023, archivedAt: new Date() });
+    await setDoc(doc(db, 'users/pend'), { role: 'pending', status: 'pending', requestedRole: 'supervisor',
+      name: 'Dr. Waiting', email: 'pend@example.edu', active: true, createdAt: new Date() });
+  });
+}
+
+test('P5 archive: every active role reads; pending staff cannot', async () => {
+  await proposalsForArchive();
+  for (const who of ['alice', 'sup1', 'comm', 'coord']) {
+    await assertSucceeds(getDocs(collection(as(who), 'archive')));
+  }
+  await assertFails(getDocs(collection(as('pend'), 'archive')));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'archive/old1')));
+});
+
+test('P5 archive: only the coordinator archives, only approved projects, once, immutable', async () => {
+  await proposalsForArchive();
+  await assertFails(setDoc(doc(as('alice'), 'archive/g1'), archiveDoc('alice', 'g1')));      // student
+  await assertFails(setDoc(doc(as('comm'), 'archive/g1'), archiveDoc('comm', 'g1')));        // committee
+  await assertFails(setDoc(doc(as('coord'), 'archive/g2'), archiveDoc('coord', 'g2')));      // not approved yet
+  await assertFails(setDoc(doc(as('coord'), 'archive/x9'), archiveDoc('coord', 'g1')));      // id ≠ group
+  await assertFails(setDoc(doc(as('coord'), 'archive/g1'), archiveDoc('coord', 'g1', { archivedBy: 'comm' })));
+  await assertFails(setDoc(doc(as('coord'), 'archive/g1'), archiveDoc('coord', 'g1', { year: '2026' })));
+  await assertFails(setDoc(doc(as('coord'), 'archive/g1'), archiveDoc('coord', 'g1', { grade: 'A' })));
+  await assertSucceeds(setDoc(doc(as('coord'), 'archive/g1'), archiveDoc('coord', 'g1')));
+  await assertFails(setDoc(doc(as('coord'), 'archive/g1'), archiveDoc('coord', 'g1')));      // second time = update
+  await assertFails(updateDoc(doc(as('coord'), 'archive/old1'), { title: 'Rewritten history' }));
+  await assertFails(deleteDoc(doc(as('coord'), 'archive/old1')));
+});
