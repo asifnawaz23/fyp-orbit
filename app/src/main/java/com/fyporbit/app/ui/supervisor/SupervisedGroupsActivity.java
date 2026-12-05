@@ -128,8 +128,10 @@ public class SupervisedGroupsActivity extends RecordListActivity {
                     ? s.getApprovedTasks() + " of " + s.getTotalTasks() + " tasks approved  ·  "
                       + getResources().getQuantityString(R.plurals.late_tasks, s.getLateTasks(), s.getLateTasks())
                     : "No tasks yet";
-            String status = toReview > 0 ? toReview + " to review" : s.getLateTasks() > 0 ? "Late work" : "On track";
-            int color = toReview > 0 ? R.color.orbit_cyan : s.getLateTasks() > 0 ? R.color.status_error : R.color.status_success;
+            String status = !s.hasTasks() ? "Not started" : toReview > 0 ? toReview + " to review"
+                    : s.getLateTasks() > 0 ? "Late work" : "On track";
+            int color = !s.hasTasks() ? R.color.text_muted : toReview > 0 ? R.color.orbit_cyan
+                    : s.getLateTasks() > 0 ? R.color.status_error : R.color.status_success;
             items.add(new RecordItem(g.getId(), g.getName(), String.join(", ", g.describeMembers()), meta, status,
                     color, getString(R.string.action_open_proposal), true));
         }

@@ -37,7 +37,7 @@ groups/g7/remarks/r1 { week: "2026-W49", text: "Good start. Finish the seat map 
 ## 4. Setup
 Same local emulators as P2 (`auth,firestore,storage`). New rules are in `firestore.rules` (tasks, milestones, remarks) and `storage.rules` (`groups/{gid}/tasks/{tid}/…`).
 `node tools/seed/seed-emulator.mjs --reset` wipes emulator data first (useful after running rules tests, which leave fixtures behind).
-Phone notes found during testing: the Storage SDK needs the phone's WiFi/data **on** even when the backend is reached over USB; a phone with < ~1 GB free storage refuses installs and force-stops apps.
+Phone notes found during testing: Infinix/XOS "PM/Clean" kills third-party apps with no visible screen after ~12 s (device tests keep a screen open); the Storage SDK needs the phone's WiFi/data **on** even when the backend is reached over USB; a phone with < ~1 GB free storage refuses installs and force-stops apps.
 
 ## 5. Repeatable exercise
 Accounts from `tools/seed/seed-emulator.mjs`. Start from an approved group assigned to `supervisor1@example.edu` (P2 exercise).
@@ -65,8 +65,8 @@ Accounts from `tools/seed/seed-emulator.mjs`. Start from an approved group assig
 | `.\gradlew.bat lintDebug` | PASS, 0 issues (fixed DiffUtilEquals, StringFormatInvalid, 2 PluralsCandidate, DisableBaselineAlignment, Overdraw) |
 | `P3FlowTest` on **Infinix X625C (Android 9)** | PASS (with and without WiFi) — 5 tasks, 2 approved ⇒ 40%, 1 late, self-approval refused, changes need remark, milestone + weekly remark |
 | `P2FlowTest`, `LoginActivityTest` on the same phone | PASS when run individually (`adb shell am instrument …`) after WiFi on and screen unlocked |
-| Full `connectedDebugAndroidTest` in one run on the phone | **Pending** — phone storage 99% full (527 MB free): install refused and the system force-stops apps |
-| Workspace / chart screenshots on the phone | **Pending** (same storage issue) |
+| Full `connectedDebugAndroidTest` in one run on the phone | PASS 3/3 after freeing phone storage and keeping a screen in front (Infinix XOS cleaner kills apps without a visible screen) |
+| Workspace / chart screenshots on the phone | Done — `docs/screenshots/phone-*.png` |
 | Evidence picked by hand through the file picker | **Pending** |
 
 Limitations: tasks cannot be edited or reassigned after creation yet (delete while open, then recreate). No push notification on review (P4). Abandoned evidence uploads are not cleaned automatically (needs a hosted scheduled function).
