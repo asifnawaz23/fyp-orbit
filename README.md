@@ -23,6 +23,11 @@ APK (after building): `app/build/outputs/apk/debug/app-debug.apk`
 |---|---|---|---|---|
 | <img src="docs/screenshots/login.png" width="160"> | <img src="docs/screenshots/student-dashboard.png" width="160"> | <img src="docs/screenshots/changes-requested.png" width="160"> | <img src="docs/screenshots/proposal-history.png" width="160"> | <img src="docs/screenshots/allocation.png" width="160"> |
 
+### P3 live charts on a physical phone (Infinix X625C, Android 9)
+| Workspace donut | Task list | Supervisor comparison | Committee pipeline |
+|---|---|---|---|
+| <img src="docs/screenshots/phone-workspace-donut.png" width="160"> | <img src="docs/screenshots/phone-task-list.png" width="160"> | <img src="docs/screenshots/phone-supervisor-bars.png" width="160"> | <img src="docs/screenshots/phone-pipeline.png" width="160"> |
+
 ## Tech stack
 Java 17 · XML Views · Material 3 · ViewBinding · ViewModel + LiveData · Firebase Auth + Firestore ·
 Firebase Emulator Suite for local development · JUnit · Espresso · Node rules tests.

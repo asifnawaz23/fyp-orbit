@@ -48,15 +48,23 @@ public abstract class User {
         String[] parts = name.trim().split("\\s+");
         StringBuilder sb = new StringBuilder();
         for (String part : parts) {
+            if (HONORIFICS.contains(part.toLowerCase(Locale.ROOT).replace(".", ""))) continue;
             if (!part.isEmpty()) sb.append(part.charAt(0));
             if (sb.length() == 2) break;
         }
         return sb.length() == 0 ? "?" : sb.toString().toUpperCase(Locale.ROOT);
     }
 
+    /** First real name, skipping titles: "Ms. Hina Raza" → "Hina", "Dr. Usman Tariq" → "Usman". */
     public String getFirstName() {
-        String trimmed = name.trim();
-        int space = trimmed.indexOf(' ');
-        return space > 0 ? trimmed.substring(0, space) : trimmed;
+        String[] parts = name.trim().split("\\s+");
+        for (String part : parts) {
+            String p = part.toLowerCase(Locale.ROOT).replace(".", "");
+            if (!HONORIFICS.contains(p)) return part;
+        }
+        return parts.length > 0 ? parts[0] : "";
     }
+
+    private static final java.util.Set<String> HONORIFICS = new java.util.HashSet<>(
+            java.util.Arrays.asList("dr", "mr", "ms", "mrs", "miss", "prof", "engr", "sir"));
 }

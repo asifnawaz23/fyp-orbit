@@ -14,6 +14,7 @@ import com.fyporbit.app.data.model.ProposalStatus;
 import com.fyporbit.app.data.model.Role;
 import com.fyporbit.app.databinding.HeaderDonutBinding;
 import com.fyporbit.app.ui.chart.ChartSegment;
+import com.fyporbit.app.ui.chart.Legend;
 import com.fyporbit.app.ui.common.Formats;
 import com.fyporbit.app.ui.common.RecordItem;
 import com.fyporbit.app.ui.common.RecordListActivity;
@@ -76,18 +77,15 @@ public class PipelineActivity extends RecordListActivity {
         Map<ProposalStatus, Integer> counts = new EnumMap<>(ProposalStatus.class);
         for (Proposal p : list) counts.merge(p.getStatus(), 1, Integer::sum);
         List<ChartSegment> segs = new ArrayList<>();
-        StringBuilder legend = new StringBuilder();
         for (ProposalStatus s : new ProposalStatus[]{ProposalStatus.APPROVED, ProposalStatus.SUBMITTED,
                 ProposalStatus.CHANGES_REQUESTED, ProposalStatus.REJECTED}) {
             int n = counts.containsKey(s) ? counts.get(s) : 0;
             segs.add(new ChartSegment(s.getLabel(), n, getColor(StatusStyle.color(s)), String.valueOf(n)));
-            if (legend.length() > 0) legend.append("   ");
-            legend.append("● ").append(s.getLabel()).append(' ').append(n);
         }
         int approved = counts.containsKey(ProposalStatus.APPROVED) ? counts.get(ProposalStatus.APPROVED) : 0;
         header.donut.setData(segs, String.valueOf(list.size()),
                 getString(R.string.pipeline_sub, approved));
-        header.legend.setText(legend);
+        header.legend.setText(Legend.of(segs));
 
         List<Proposal> sorted = new ArrayList<>(list);
         sorted.sort((a, b) -> Long.compare(b.getSubmittedAtMillis(), a.getSubmittedAtMillis()));

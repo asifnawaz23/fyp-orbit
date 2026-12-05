@@ -27,6 +27,7 @@ import com.fyporbit.app.databinding.DialogTaskBinding;
 import com.fyporbit.app.databinding.DialogTextBinding;
 import com.fyporbit.app.ui.base.SecureActivity;
 import com.fyporbit.app.ui.chart.ChartSegment;
+import com.fyporbit.app.ui.chart.Legend;
 import com.fyporbit.app.ui.common.ActionState;
 import com.fyporbit.app.ui.common.DueDates;
 import com.fyporbit.app.ui.common.StatusStyle;
@@ -134,19 +135,16 @@ public class WorkspaceActivity extends SecureActivity {
 
     private void renderStats(ProgressStats s) {
         List<ChartSegment> segs = new ArrayList<>();
-        StringBuilder legend = new StringBuilder();
         for (TaskStatus st : new TaskStatus[]{TaskStatus.APPROVED, TaskStatus.SUBMITTED, TaskStatus.IN_PROGRESS,
                 TaskStatus.NEEDS_CHANGES, TaskStatus.OPEN}) {
             int n = s.count(st);
             segs.add(new ChartSegment(st.getLabel(), n, getColor(StatusStyle.color(st)), String.valueOf(n)));
-            if (legend.length() > 0) legend.append("   ");
-            legend.append("● ").append(st.getLabel()).append(' ').append(n);
         }
         binding.donut.setData(segs, s.hasTasks() ? s.approvedPercent() + "%" : "—",
                 s.hasTasks() ? getString(R.string.workspace_approved_sub, s.getApprovedTasks(), s.getTotalTasks())
                         : getString(R.string.workspace_no_tasks));
         binding.progressHeadline.setText(s.approvedLabel());
-        binding.legend.setText(legend);
+        binding.legend.setText(Legend.of(segs));
         binding.lateLine.setText(getResources().getQuantityString(R.plurals.late_tasks, s.getLateTasks(), s.getLateTasks()));
         binding.lateLine.setTextColor(getColor(s.getLateTasks() > 0 ? R.color.status_error : R.color.text_muted));
         binding.milestoneLabel.setText(s.milestoneLabel());

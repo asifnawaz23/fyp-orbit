@@ -6,11 +6,13 @@ import static org.junit.Assume.assumeTrue;
 
 import android.content.Context;
 
+import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.fyporbit.app.core.AppError;
 import com.fyporbit.app.core.ServiceLocator;
+import com.fyporbit.app.ui.auth.LoginActivity;
 import com.fyporbit.app.core.Subscription;
 import com.fyporbit.app.data.model.Group;
 import com.fyporbit.app.data.model.Milestone;
@@ -24,6 +26,8 @@ import com.fyporbit.app.data.model.User;
 import com.fyporbit.app.data.model.WeeklyRemark;
 import com.fyporbit.app.data.repository.WorkspaceRepository;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -40,6 +44,25 @@ import java.util.UUID;
  */
 @RunWith(AndroidJUnit4.class)
 public class P3FlowTest {
+
+    /**
+     * Keep a real screen in front while the test runs. Some phones (e.g. Infinix XOS "PM/Clean")
+     * kill third-party apps that have no visible activity after ~12 s, which looks like a crash.
+     */
+    private ActivityScenario<LoginActivity> foreground;
+
+    @Before
+    public void keepAppInForeground() {
+        Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        ServiceLocator.get(c).authRepository().signOut();
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> ServiceLocator.get(c).sessionManager().clear());
+        foreground = ActivityScenario.launch(LoginActivity.class);
+    }
+
+    @After
+    public void releaseForeground() {
+        if (foreground != null) foreground.close();
+    }
 
     private static final String DEV_PASSWORD = "Orbit#Dev2026"; // emulator-only fictional password
     private static final String STUDENT_PASSWORD = "Orbit#Test2026";

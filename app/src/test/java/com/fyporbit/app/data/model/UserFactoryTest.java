@@ -102,6 +102,18 @@ public class UserFactoryTest {
         User u = UserFactory.fromMap("u1", profile("student"));
         assertEquals("AK", u.getInitials());
         assertEquals("Ayesha", u.getFirstName());
+        Map<String, Object> sup = profile("supervisor");
+        sup.put("name", "Ms. Hina Raza");
+        assertEquals("Hina", UserFactory.fromMap("u2", sup).getFirstName());
+        sup.put("name", "Dr Usman Tariq");
+        assertEquals("Usman", UserFactory.fromMap("u3", sup).getFirstName());
+        assertEquals("HR", UserFactory.fromMap("u2", profileNamed("Ms. Hina Raza")).getInitials());
+    }
+
+    private static Map<String, Object> profileNamed(String name) {
+        Map<String, Object> m = profile("student");
+        m.put("name", name);
+        return m;
     }
 
     @Test
