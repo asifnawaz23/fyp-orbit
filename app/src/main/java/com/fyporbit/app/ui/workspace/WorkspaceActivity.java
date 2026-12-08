@@ -17,6 +17,7 @@ import com.fyporbit.app.R;
 import com.fyporbit.app.core.validation.TaskValidator;
 import com.fyporbit.app.core.validation.ValidationResult;
 import com.fyporbit.app.data.model.Group;
+import com.fyporbit.app.data.model.Task;
 import com.fyporbit.app.data.model.Milestone;
 import com.fyporbit.app.data.model.ProgressStats;
 import com.fyporbit.app.data.model.TaskStatus;
@@ -110,6 +111,8 @@ public class WorkspaceActivity extends SecureActivity {
         viewModel.getNoGroup().observe(this, none -> binding.noGroupText.setVisibility(
                 Boolean.TRUE.equals(none) ? View.VISIBLE : View.GONE));
         viewModel.getStats().observe(this, this::renderStats);
+        viewModel.getAllTasks().observe(this, t -> renderContribution());
+        viewModel.getGroup().observe(this, g -> renderContribution());
         viewModel.getVisibleTasks().observe(this, list -> {
             adapter.submitList(list);
             ProgressStats s = viewModel.getStats().getValue();
@@ -160,6 +163,28 @@ public class WorkspaceActivity extends SecureActivity {
         binding.milestoneLabel.setText(s.milestoneLabel());
         int pct = s.getTotalMilestones() == 0 ? 0 : s.getDoneMilestones() * 100 / s.getTotalMilestones();
         binding.milestoneBar.setProgressCompat(pct, true);
+    }
+
+    /** Fair share of approved work per member; members below half of a fair share are flagged. */
+    private void renderContribution() {
+        Group g = viewModel.getGroup().getValue();
+        List<Task> all = viewModel.getAllTasks().getValue();
+        if (g == null || all == null) return;
+        com.fyporbit.app.core.analytics.ContributionMeter.Report r =
+                com.fyporbit.app.core.analytics.ContributionMeter.evaluate(g.getMemberNames(), all);
+        int[] palette = {R.color.tile_a1, R.color.tile_b1, R.color.tile_d1, R.color.tile_c1};
+        List<ChartSegment> bars = new ArrayList<>();
+        int i = 0;
+        for (com.fyporbit.app.core.analytics.ContributionMeter.Share s : r.shares) {
+            int color = s.low ? R.color.status_error : palette[i++ % palette.length];
+            bars.add(new ChartSegment(s.name, s.percent, getColor(color),
+                    getString(R.string.contribution_value, s.approved, s.percent)));
+        }
+        binding.contributionChart.setData(bars, getString(R.string.contribution_empty));
+        boolean flagged = false;
+        for (com.fyporbit.app.core.analytics.ContributionMeter.Share s : r.shares) flagged |= s.low;
+        binding.contributionVerdict.setText(getString(R.string.contribution_verdict, r.verdict(), r.fairPercent));
+        binding.contributionVerdict.setTextColor(getColor(flagged ? R.color.status_error : R.color.text_secondary));
     }
 
     private void renderMilestones(@Nullable List<Milestone> list) {

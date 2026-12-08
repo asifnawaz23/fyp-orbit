@@ -118,6 +118,7 @@ public class SupervisedGroupsActivity extends RecordListActivity {
         long now = System.currentTimeMillis();
         List<RecordItem> items = new ArrayList<>();
         List<ChartSegment> bars = new ArrayList<>();
+        List<Integer> scores = new ArrayList<>();
         for (Group g : groups) {
             List<Task> t = tasksByGroup.containsKey(g.getId()) ? tasksByGroup.get(g.getId()) : new ArrayList<>();
             ProgressStats s = ProgressStats.of(t, Collections.emptyList(), now);
@@ -128,12 +129,21 @@ public class SupervisedGroupsActivity extends RecordListActivity {
                     ? s.getApprovedTasks() + " of " + s.getTotalTasks() + " tasks approved  ·  "
                       + getResources().getQuantityString(R.plurals.late_tasks, s.getLateTasks(), s.getLateTasks())
                     : "No tasks yet";
-            String status = !s.hasTasks() ? "Not started" : toReview > 0 ? toReview + " to review"
-                    : s.getLateTasks() > 0 ? "Late work" : "On track";
-            int color = !s.hasTasks() ? R.color.text_muted : toReview > 0 ? R.color.orbit_cyan
-                    : s.getLateTasks() > 0 ? R.color.status_error : R.color.status_success;
-            items.add(new RecordItem(g.getId(), g.getName(), String.join(", ", g.describeMembers()), meta, status,
-                    color, getString(R.string.action_open_proposal), true));
+            // "Needs attention" triage: late work, waiting reviews, quiet weeks and low approval raise the score
+            com.fyporbit.app.core.analytics.RiskTriage.Assessment risk =
+                    com.fyporbit.app.core.analytics.RiskTriage.assess(t, Collections.emptyList(), now);
+            String status = !s.hasTasks() ? "Not started" : risk.level.label;
+            int color = !s.hasTasks() ? R.color.text_muted
+                    : risk.level == com.fyporbit.app.core.analytics.RiskTriage.Level.HIGH ? R.color.status_error
+                    : risk.level == com.fyporbit.app.core.analytics.RiskTriage.Level.MEDIUM ? R.color.orbit_amber
+                    : R.color.status_success;
+            String why = (toReview > 0 ? toReview + " to review · " : "") + risk.reason();
+            RecordItem item = new RecordItem(g.getId(), g.getName(), String.join(", ", g.describeMembers()),
+                    meta + "\n" + why, status, color, getString(R.string.action_open_proposal), true);
+            int at = 0;                                   // highest risk first
+            while (at < scores.size() && scores.get(at) >= risk.score) at++;
+            scores.add(at, risk.score);
+            items.add(at, item);
         }
         if (header != null) header.barChart.setData(bars, getString(R.string.supervised_empty));
         showItems(items);

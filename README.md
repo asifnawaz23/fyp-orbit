@@ -3,16 +3,12 @@
 Native Android app (Java + XML + Firebase) that follows one university Final Year Project from
 group formation to defense and archive. Roles: Student, Committee, Supervisor, Faculty, Coordinator.
 
-**Status:** P0 (3D animated login), P1 (auth, five roles, session security) and P2 (groups, invite codes,
-versioned proposals with PDFs, committee review, capacity-safe supervisor allocation) and P3 (workspace, tasks with
-evidence, milestones, weekly remarks, live donut/bar charts) are built and verified on the Android emulator and a
-physical phone (Infinix X625C) with the local Firebase Emulator Suite. **P4** (group chat, announcements, meetings
-with Jitsi calls, reminders, rotating-QR attendance, summaries), the **staff registration portal** and the
-**redesign** (welcome splash, student-orbit logo, light/dark mode) are built; `P4FlowTest` passes on the phone.
-**P5** (archive with filters, topic trends, explained similarity and supervisor recommendations, Idea Lab, advisory
-Gale–Shapley matching; on-device, no AI provider) is built; the device suite passes 5/5 on the phone.
-Java lab topics (threads, synchronization, wait/notifyAll, executors, optimization) are mapped in
-[docs/JAVA_LAB_CONCEPTS.md](docs/JAVA_LAB_CONCEPTS.md). See [PROGRESS.md](PROGRESS.md).
+**Status:** all phases **P0–P7 are built** on the local Firebase Emulator Suite: auth and five roles, groups and
+versioned proposals, workspace and live charts, chat/meetings/QR attendance, staff portal, archive with explained
+similarity and recommendations, **defense scheduling, rubric grading, publishing and PDF reports (P6)**, plus the
+**Orbit Assistant** chatbot, a this-week deadline radar, fair-share meter, supervisor risk triage, readiness checklist
+and badges, all in the animated "Aurora" UI. Evidence: [TEST_RESULTS.md](TEST_RESULTS.md) (110 unit, 42 rules, device
+tests per phase). Java lab topics: [docs/JAVA_LAB_CONCEPTS.md](docs/JAVA_LAB_CONCEPTS.md). Progress log: [PROGRESS.md](PROGRESS.md).
 
 | Document | Purpose |
 |---|---|
@@ -21,7 +17,10 @@ Java lab topics (threads, synchronization, wait/notifyAll, executors, optimizati
 | [docs/HANDOFF_INDEX.md](docs/HANDOFF_INDEX.md) | One handoff per feature: code trace, exercise, viva questions |
 | [CLAUDE.md](CLAUDE.md) | Phase plan and rules for the coding agent |
 | [FYP_Orbit_Handbook.md](FYP_Orbit_Handbook.md) | Full requirements, data model, security and AI plan |
-| TEST_RESULTS.md, VIVA.md, DEMO.md | Added at P7 |
+| [TEST_RESULTS.md](TEST_RESULTS.md) | Every automated and manual check with dates and what is Pending |
+| [VIVA.md](VIVA.md) | Viva question bank with Roman Urdu answers and files to open |
+| [DEMO.md](DEMO.md) | 5-minute role-switching demo + one exercise per module |
+| [docs/samples/transcript-orbit-coders.pdf](docs/samples/transcript-orbit-coders.pdf) | Sample PDF transcript generated on the phone (fictional) |
 
 APK (after building): `app/build/outputs/apk/debug/app-debug.apk`
 
@@ -34,6 +33,11 @@ own "remove animations" setting.
 | Login (light) | Dashboard (light) | Dashboard (dark) | Modules (dark) | Archive (dark) | Confetti on success |
 |---|---|---|---|---|---|
 | <img src="docs/screenshots/aurora-login-light.png" width="130"> | <img src="docs/screenshots/aurora-dashboard-light.png" width="130"> | <img src="docs/screenshots/aurora-dashboard-dark.png" width="130"> | <img src="docs/screenshots/aurora-modules-dark.png" width="130"> | <img src="docs/screenshots/aurora-archive-dark.png" width="130"> | <img src="docs/screenshots/aurora-confetti.png" width="130"> |
+
+### P6 and the new tools
+| This week radar | Ask Orbit (Roman Urdu) | Ask Orbit (deadlines) | Chat | Defense schedule | Grade sheet | Results | Readiness & badges | Grades & Reports | Risk triage | Fair share |
+|---|---|---|---|---|---|---|---|---|---|---|
+| <img src="docs/screenshots/p6-radar-light.png" width="110"> | <img src="docs/screenshots/assistant-roman-urdu.png" width="110"> | <img src="docs/screenshots/assistant-deadlines.png" width="110"> | <img src="docs/screenshots/chat-redesign.png" width="110"> | <img src="docs/screenshots/p6-defense-schedule.png" width="110"> | <img src="docs/screenshots/p6-grade-sheet.png" width="110"> | <img src="docs/screenshots/p6-results.png" width="110"> | <img src="docs/screenshots/p6-readiness-badges.png" width="110"> | <img src="docs/screenshots/p6-grades.png" width="110"> | <img src="docs/screenshots/p6-supervisor-triage.png" width="110"> | <img src="docs/screenshots/p6-fair-share.png" width="110"> |
 
 ## More screens (physical phone Infinix X625C, Android 9 · fictional data)
 Layouts are current; these were captured just before the Aurora colour update (flat background, black buttons).
@@ -118,7 +122,10 @@ npx --prefix tools/rules-tests firebase emulators:start --only auth,firestore,st
 ```powershell
 node tools/seed/seed-emulator.mjs
 ```
-   (`--reset` first wipes the emulator data, e.g. after running the rules tests.)
+   (`--reset` first wipes the emulator data.) Optional realistic demo data: `node tools/seed/seed-showcase.mjs`
+   (group "Orbit Coders" with chat, tasks, a held defense and a published result).
+   The rules tests start their **own** emulator on ports 8180/9299 (`firebase.rules-tests.json`), so they never wipe
+   this development data.
 4. Run the app on the Android emulator (it reaches the PC at 10.0.2.2). For a USB phone:
 ```powershell
 adb reverse tcp:9099 tcp:9099; adb reverse tcp:8080 tcp:8080; adb reverse tcp:9199 tcp:9199

@@ -13,12 +13,20 @@ import {
 import { ref, uploadBytes, getBytes } from 'firebase/storage';
 
 let env;
+// The tests use their OWN emulator instance (firebase.rules-tests.json at the project root: ports 8180/9299, project
+// demo-fyp-orbit-rules) because clearFirestore() runs before every test.
+const hostPort = (value, fallback) => {
+  const [host, port] = (value || fallback).split(':');
+  return { host, port: Number(port) };
+};
 
 before(async () => {
   env = await initializeTestEnvironment({
-    projectId: 'demo-fyp-orbit',
-    firestore: { rules: readFileSync('../../firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
-    storage: { rules: readFileSync('../../storage.rules', 'utf8'), host: '127.0.0.1', port: 9199 },
+    // Separate emulator project: clearFirestore() before each test must never wipe the app's own
+    // development data (seeded accounts, archive, users signed up live) in project demo-fyp-orbit.
+    projectId: 'demo-fyp-orbit-rules',
+    firestore: { rules: readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), ...hostPort(process.env.FIRESTORE_EMULATOR_HOST, '127.0.0.1:8180') },
+    storage: { rules: readFileSync(new URL('../../storage.rules', import.meta.url), 'utf8'), ...hostPort(process.env.FIREBASE_STORAGE_EMULATOR_HOST, '127.0.0.1:9299') },
   });
 });
 after(async () => env.cleanup());
@@ -658,4 +666,100 @@ test('P5 archive: only the coordinator archives, only approved projects, once, i
   await assertFails(setDoc(doc(as('coord'), 'archive/g1'), archiveDoc('coord', 'g1')));      // second time = update
   await assertFails(updateDoc(doc(as('coord'), 'archive/old1'), { title: 'Rewritten history' }));
   await assertFails(deleteDoc(doc(as('coord'), 'archive/old1')));
+});
+
+// ---------- P6 defense, grading, publishing ----------
+const SLOT = 30 * 60 * 1000;
+const futureSlot = (hoursAhead = 48) => Math.ceil((Date.now() + hoursAhead * 3600000) / SLOT) * SLOT;
+function slotKeys(startMs, minutes, room, panel) {
+  const keys = [];
+  const first = Math.floor(startMs / SLOT);
+  for (let s = 0; s < minutes / 30; s++) {
+    keys.push(`room_${room}_${first + s}`);
+    for (const u of panel) keys.push(`staff_${u}_${first + s}`);
+  }
+  return keys;
+}
+function defenseDoc(startMs, minutes, room, panel, extra = {}) {
+  return {
+    groupName: 'Team Orbit', projectTitle: 'Smart Library Seats', supervisorUid: 'sup1',
+    startsAt: Timestamp.fromMillis(startMs), durationMinutes: minutes, room, panelUids: panel,
+    panelNames: panel.map((p) => PEOPLE[p].name), slotKeys: slotKeys(startMs, minutes, room, panel),
+    createdBy: 'coord', createdAt: serverTimestamp(), ...extra,
+  };
+}
+// Mirrors FirestoreDefenseRepository.schedule(): defense + one booking per slot key, in one batch.
+function scheduleBatch(db, gid, data) {
+  const b = writeBatch(db);
+  b.set(doc(db, `defenses/${gid}`), data);
+  for (const k of data.slotKeys) b.set(doc(db, `bookings/${k}`), { defenseId: gid, createdAt: serverTimestamp() });
+  return b.commit();
+}
+
+test('P6 defense: coordinator books; a clashing panel member or room is refused; no booking-less defense', async () => {
+  await workspaceGroup('w1');
+  await workspaceGroup('w2');
+  const t = futureSlot();
+  await assertFails(scheduleBatch(as('alice'), 'w1', defenseDoc(t, 60, 'lab2', ['comm', 'sup2'])));          // student
+  await assertFails(scheduleBatch(as('coord'), 'w1', defenseDoc(t, 60, 'lab2', ['comm', 'sup1'])));          // own supervisor
+  await assertFails(scheduleBatch(as('coord'), 'w1', defenseDoc(t, 60, 'lab2', ['comm'])));                  // panel of 1
+  await assertFails(setDoc(doc(as('coord'), 'defenses/w1'), defenseDoc(t, 60, 'lab2', ['comm', 'sup2']))); // no bookings
+  const short = defenseDoc(t, 60, 'lab2', ['comm', 'sup2']);
+  short.slotKeys = short.slotKeys.slice(0, 2);                                                            // hides slots
+  await assertFails(scheduleBatch(as('coord'), 'w1', short));
+  await assertSucceeds(scheduleBatch(as('coord'), 'w1', defenseDoc(t, 60, 'lab2', ['comm', 'sup2'])));
+  // w2 overlaps 30 minutes later with the same committee member -> booking key already taken -> refused
+  await assertFails(scheduleBatch(as('coord'), 'w2', defenseDoc(t + SLOT, 60, 'room5', ['comm', 'comm2'], { supervisorUid: 'sup1' })));
+  // same time, different room and panel -> fine
+  await assertSucceeds(scheduleBatch(as('coord'), 'w2', defenseDoc(t, 60, 'room5', ['comm2', 'coord'])));
+  await assertSucceeds(getDoc(doc(as('alice'), 'defenses/w1')));       // the group sees its defense
+  await assertSucceeds(getDoc(doc(as('sup2'), 'defenses/w1')));        // a panel member sees it
+  await assertFails(getDoc(doc(as('carol'), 'defenses/w1')));          // an outsider does not
+});
+
+test('P6 grades: panel members write only their own marks; students never read the draft', async () => {
+  await workspaceGroup('w1');
+  await scheduleBatch(as('coord'), 'w1', defenseDoc(futureSlot(), 60, 'lab2', ['comm', 'sup2']));
+  const marks = { problem: 8, design: 9, implementation: 8, testing: 7, presentation: 9, viva: 8 };
+  await assertSucceeds(setDoc(doc(as('comm'), 'gradeSheets/w1'), { panel: { comm: marks }, updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(as('sup2'), 'gradeSheets/w1'), { 'panel.sup2': marks, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as('sup2'), 'gradeSheets/w1'), { 'panel.comm': { ...marks, viva: 10 }, updatedAt: serverTimestamp() })); // someone else's
+  await assertFails(updateDoc(doc(as('sup2'), 'gradeSheets/w1'), { 'panel.sup2': { ...marks, viva: 11 }, updatedAt: serverTimestamp() })); // > 10
+  await assertFails(updateDoc(doc(as('sup2'), 'gradeSheets/w1'), { 'panel.sup2': { ...marks, bonus: 5 }, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as('comm2'), 'gradeSheets/w1'), { 'panel.comm2': marks, updatedAt: serverTimestamp() }));  // not on panel
+  await assertFails(getDoc(doc(as('alice'), 'gradeSheets/w1')));       // unpublished: hidden from students
+  await assertSucceeds(getDoc(doc(as('sup1'), 'gradeSheets/w1')));     // the group's supervisor may see it
+});
+
+const resultDoc = (extra = {}) => ({
+  groupName: 'Team Orbit', projectTitle: 'Smart Library Seats', points: 68, max: 80, percent: 85, letter: 'A',
+  rubric: { 'Viva answers': '8.5/10' }, milestones: { SRS: '9/10' }, publishedBy: 'coord',
+  publishedByName: 'Dr. Nadia Hussain', publishedAt: serverTimestamp(), ...extra,
+});
+
+test('P6 publish: only the coordinator publishes; members then read; outsiders never', async () => {
+  await workspaceGroup('w1');
+  await assertFails(setDoc(doc(as('coord'), 'results/w1'), resultDoc()));            // no grade sheet yet
+  await scheduleBatch(as('coord'), 'w1', defenseDoc(futureSlot(), 60, 'lab2', ['comm', 'sup2']));
+  await setDoc(doc(as('comm'), 'gradeSheets/w1'), { panel: { comm: { viva: 8 } }, updatedAt: serverTimestamp() });
+  await assertFails(setDoc(doc(as('comm'), 'results/w1'), resultDoc({ publishedBy: 'comm' })));   // committee
+  await assertFails(setDoc(doc(as('coord'), 'results/w1'), resultDoc({ points: 90 })));          // above max
+  await assertSucceeds(setDoc(doc(as('coord'), 'results/w1'), resultDoc()));
+  await assertSucceeds(getDoc(doc(as('alice'), 'results/w1')));
+  await assertFails(getDoc(doc(as('carol'), 'results/w1')));
+  await assertFails(setDoc(doc(as('alice'), 'results/w1'), resultDoc({ publishedBy: 'alice', letter: 'A' })));
+  await assertSucceeds(deleteDoc(doc(as('coord'), 'results/w1')));                               // unpublish
+});
+
+test('P6 milestone marks: supervisor grades a done milestone 0-10; nobody else', async () => {
+  await workspaceGroup('w1');
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'groups/w1/milestones/m1'), { title: 'SRS signed off', status: 'done', dueAt: new Date(), completedAt: new Date() });
+    await setDoc(doc(ctx.firestore(), 'groups/w1/milestones/m2'), { title: 'Design', status: 'pending', dueAt: new Date(), completedAt: null });
+  });
+  await assertSucceeds(updateDoc(doc(as('sup1'), 'groups/w1/milestones/m1'), { score: 9, scoredAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as('sup1'), 'groups/w1/milestones/m1'), { score: 11, scoredAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as('sup1'), 'groups/w1/milestones/m2'), { score: 7, scoredAt: serverTimestamp() })); // not done
+  await assertFails(updateDoc(doc(as('alice'), 'groups/w1/milestones/m1'), { score: 10, scoredAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as('sup2'), 'groups/w1/milestones/m1'), { score: 10, scoredAt: serverTimestamp() }));
 });

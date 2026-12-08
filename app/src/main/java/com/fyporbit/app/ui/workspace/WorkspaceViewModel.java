@@ -75,6 +75,11 @@ public class WorkspaceViewModel extends AndroidViewModel {
         return group;
     }
 
+    /** Every task of the group (unfiltered): feeds the fair-share contribution meter. */
+    public LiveData<List<Task>> getAllTasks() {
+        return tasks;
+    }
+
     public LiveData<ProgressStats> getStats() {
         return stats;
     }

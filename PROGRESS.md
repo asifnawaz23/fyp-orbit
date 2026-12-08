@@ -1,10 +1,10 @@
 # Development log
 
-Current state: **P0–P5 implemented**, plus the staff registration portal, the redesign (welcome splash, student-orbit logo,
+Current state: **P0–P7 implemented** (P7 = docs, demo, test results; teammate repeat-run Pending), plus the staff registration portal, the redesign (welcome splash, student-orbit logo,
 light/dark mode) and the Java lab concurrency classes. Verified on the PC, the Firebase Emulator Suite, the Android emulator
 and a physical phone (Infinix X625C, Android 9). Pending: two-device Jitsi call, QR scan with the real camera, FCM push
 (hosted).
-Next work: P6 (defense scheduling, rubric and milestone grades, workload, badges, analytics, PDF export).
+Next work: restart the Firebase emulators and re-run the full device suite on the phone; teammate repeat-run; hosted Firebase decision.
 
 | Date | Phase | Command or action | Observed result | Remaining work |
 |---|---|---|---|---|
@@ -58,7 +58,14 @@ Next work: P6 (defense scheduling, rubric and milestone grades, workload, badges
 | 2026-12-08 | UI | "Aurora" motion + colour update | Animated aurora background on every screen, vivid palette (both themes), gradient buttons/avatar/tile icons, flowing gradient headlines, springy press + haptics, screen transitions, rise-in lists/cards, donut count-up, 3-colour orbit, confetti on success moments. Lint no issues, unit PASS | Phone check (Infinix unplugged) |
 | 2026-12-08 | UI | Checked on Pixel 7 emulator (Android 16) | Light + dark screenshots; aurora moving (frames differ 4 s apart); confetti after creating a group as student.d (fictional group "SSignal Seekers", doubled letter = emulator keyboard) | — |
 | 2026-12-08 | Tests | P2/P3 made self-sufficient (`TestSupervisors.fresh`: staff request → coordinator approves) because both seeded supervisors were full; no emulator reset (keeps live demo users) | `connectedDebugAndroidTest` on Pixel_7 AVD: **5/5 PASS, 0 skipped** | — |
+| 2026-12-08 | P6 | Defense scheduling, rubric/milestone grades, publish, results, workload, badges, PDF reports | Built. Unit 110/110 (P6AndFeaturesTest 14), rules 42/42 (P6 ×4), lint no issues | — |
+| 2026-12-08 | Tests | Rules tests moved to their own emulator (`firebase.rules-tests.json`, project demo-fyp-orbit-rules, ports 8180/9299) | Found while adding P6: `clearFirestore()` before each test had wiped the dev data on 8080 once; demo profiles restored from Auth | — |
+| 2026-12-08 | P6 | `P6FlowTest` on Pixel 7 emulator | PASS: server CONFLICT for a clashing panel member, draft hidden from student (PERMISSION_DENIED), marks 8s + 9s → 51/60 A, publish, student reads result, transcript PDF > 1 KB | — |
+| 2026-12-08 | + | Orbit Assistant, chat upgrade, radar, fair share, triage, readiness, badges | Built; checked by hand on emulator (assistant EN + Roman Urdu, chat, radar, results) and Infinix (triage, fair share, grade sheet 76/90 A-, PDF 23 KB opened) | — |
+| 2026-12-08 | Fixes | Found during checks | Android `Locale.ROOT` printed months as "M12" → English month names; rubric order lost in Firestore maps → rubric order restored; radar readiness not refreshed when the proposal loaded → fixed | — |
+| 2026-12-08 | All | Full device suite on Infinix | **Not valid (environment)**: the Firebase CLI hosting Auth (9099) and Storage (9199) had stopped; only the Firestore process on 8080 kept running → 5 tests failed at sign-in with UNKNOWN. Restart the emulators, re-seed, re-run | Pending |
+| 2026-12-08 | P7 | TEST_RESULTS.md, VIVA.md, DEMO.md, showcase seed, handoffs, README links | Done | Teammate repeat-run Pending |
 
-Last working screen: coordinator → Similarity Check → Proposal insights on the physical phone.
-First failing check: none open. Pending: evidence/PDF picked by hand through the phone's file picker, hosted Firebase/Storage (Blaze decision by owner).
+Last working screen: student Results & Badges on the Infinix (76/90 A-).
+First failing check: full device suite on the phone while the Auth/Storage emulators were down (environment, not code).
 Environments: local PC builds, Firebase Emulator Suite (demo-fyp-orbit), Android emulator. Physical phone: Infinix X625C (Android 9) over USB. No hosted service used yet.

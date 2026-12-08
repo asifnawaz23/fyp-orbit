@@ -59,6 +59,6 @@ public class Student extends User {
                 DashboardTile.ready(Module.IDEAS, "Idea Lab", "Check your idea, get starter ideas", R.drawable.ic_tile_ai),
                 DashboardTile.ready(Module.ARCHIVE, "Project Archive", "Past projects by year and tech", R.drawable.ic_tile_archive),
                 DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Notices from the department", R.drawable.ic_tile_calendar),
-                new DashboardTile(Module.RESULTS, "Results", "Published grades and reports", R.drawable.ic_tile_grade, "P6"));
+                DashboardTile.ready(Module.RESULTS, "Results & Badges", "Result, readiness and badges", R.drawable.ic_tile_grade));
     }
 }

@@ -9,6 +9,8 @@ import com.fyporbit.app.core.security.PrefsAttemptStore;
 import com.fyporbit.app.core.security.SessionGuard;
 import com.fyporbit.app.data.repository.AllocationRepository;
 import com.fyporbit.app.data.repository.ArchiveRepository;
+import com.fyporbit.app.data.repository.DefenseRepository;
+import com.fyporbit.app.data.repository.FirestoreDefenseRepository;
 import com.fyporbit.app.data.repository.FirestoreArchiveRepository;
 import com.fyporbit.app.data.repository.AuthRepository;
 import com.fyporbit.app.data.repository.FirestoreAllocationRepository;
@@ -49,6 +51,7 @@ public final class ServiceLocator {
     private WorkspaceRepository workspaceRepository;
     private CommunicationRepository communicationRepository;
     private ArchiveRepository archiveRepository;
+    private DefenseRepository defenseRepository;
 
     private ServiceLocator(Context appContext) {
         sessionGuard = new SessionGuard(Clock.SYSTEM, BuildConfig.INACTIVITY_TIMEOUT_MS);
@@ -115,6 +118,13 @@ public final class ServiceLocator {
             archiveRepository = new FirestoreArchiveRepository(FirebaseFirestore.getInstance());
         }
         return archiveRepository;
+    }
+
+    public synchronized DefenseRepository defenseRepository() {
+        if (defenseRepository == null) {
+            defenseRepository = new FirestoreDefenseRepository(FirebaseFirestore.getInstance());
+        }
+        return defenseRepository;
     }
 
     public com.fyporbit.app.core.concurrent.AttendanceRegister attendanceRegister() {

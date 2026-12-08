@@ -14,6 +14,11 @@ import com.fyporbit.app.ui.committee.PipelineActivity;
 import com.fyporbit.app.ui.coordinator.StaffRequestsActivity;
 import com.fyporbit.app.ui.committee.ReviewQueueActivity;
 import com.fyporbit.app.ui.faculty.ExpertiseActivity;
+import com.fyporbit.app.ui.grading.DefenseScheduleActivity;
+import com.fyporbit.app.ui.grading.GradesActivity;
+import com.fyporbit.app.ui.grading.PanelsActivity;
+import com.fyporbit.app.ui.grading.ResultsActivity;
+import com.fyporbit.app.ui.grading.WorkloadActivity;
 import com.fyporbit.app.ui.group.GroupActivity;
 import com.fyporbit.app.ui.insight.ArchiveActivity;
 import com.fyporbit.app.ui.insight.IdeasActivity;
@@ -70,6 +75,16 @@ public final class ModuleRouter {
                 return new Intent(c, IdeasActivity.class);
             case MATCHING:
                 return new Intent(c, MatchingActivity.class);
+            case DEFENSE:
+                return new Intent(c, DefenseScheduleActivity.class);
+            case GRADES:
+                return new Intent(c, GradesActivity.class);
+            case RESULTS:
+                return new Intent(c, ResultsActivity.class);
+            case WORKLOAD:
+                return new Intent(c, WorkloadActivity.class);
+            case PANELS:
+                return new Intent(c, PanelsActivity.class);
             default:
                 return null;
         }

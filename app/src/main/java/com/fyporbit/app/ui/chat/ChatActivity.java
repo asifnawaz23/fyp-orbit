@@ -3,42 +3,53 @@ package com.fyporbit.app.ui.chat;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.fyporbit.app.R;
 import com.fyporbit.app.core.Subscription;
+import com.fyporbit.app.core.chat.ChatTimeline;
 import com.fyporbit.app.data.model.ChatMessage;
 import com.fyporbit.app.data.model.Group;
+import com.fyporbit.app.data.model.Role;
 import com.fyporbit.app.data.model.User;
 import com.fyporbit.app.databinding.ActivityChatBinding;
-import com.fyporbit.app.databinding.ItemChatMessageBinding;
 import com.fyporbit.app.ui.base.SecureActivity;
-import com.fyporbit.app.ui.common.Formats;
 import com.fyporbit.app.ui.common.GroupScope;
 import com.fyporbit.app.ui.common.Texts;
+import com.fyporbit.app.ui.widget.Motion;
+import com.google.android.material.chip.Chip;
 
-/** Group chat between members and the assigned supervisor. */
+import java.util.Arrays;
+import java.util.List;
+import java.util.TimeZone;
+
+/**
+ * Group chat between members and the assigned supervisor: day separators, grouped bubbles, delivery
+ * ticks, quick replies, a "new messages" pill when you are reading older messages, and offline-safe
+ * sending through the ChatOutbox thread (see ChatViewModel).
+ */
 public class ChatActivity extends SecureActivity {
 
     private static final String EXTRA_GROUP = "groupId";
+    private static final List<String> STUDENT_QUICK = Arrays.asList("Salam 👋", "Task done ✅", "Uploaded the file 📎",
+            "Can we meet this week?", "Need help with this 🙏");
+    private static final List<String> STAFF_QUICK = Arrays.asList("Good work 👍", "Please update your tasks",
+            "Meeting at 3 pm?", "Upload the evidence please", "Well done team 🎉");
 
     private ActivityChatBinding binding;
     private ChatViewModel viewModel;
     private Subscription scope = Subscription.NONE;
-    private MessageAdapter adapter;
+    private ChatRowsAdapter adapter;
+    private LinearLayoutManager layout;
+    private String myUid = "";
+    private int lastCount;
 
     public static Intent intent(Context c, @Nullable String groupId) {
         Intent i = new Intent(c, ChatActivity.class);
@@ -59,20 +70,26 @@ public class ChatActivity extends SecureActivity {
         binding.toolbar.setNavigationOnClickListener(v -> finish());
         User me = currentUser();
         if (me == null) return;
+        myUid = me.getUid();
 
-        adapter = new MessageAdapter(me.getUid());
-        LinearLayoutManager lm = new LinearLayoutManager(this);
-        lm.setStackFromEnd(true);
-        binding.messages.setLayoutManager(lm);
+        adapter = new ChatRowsAdapter();
+        layout = new LinearLayoutManager(this);
+        layout.setStackFromEnd(true);
+        binding.messages.setLayoutManager(layout);
         binding.messages.setAdapter(adapter);
+        binding.messages.setItemAnimator(null);              // rows animate themselves (rise-in)
+        binding.messages.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                if (atBottom()) binding.newPill.setVisibility(View.GONE);
+            }
+        });
+        binding.newPill.setOnClickListener(v -> scrollToEnd(true));
+        Motion.pressable(binding.sendButton);
+        quickReplies(me.getRole() == Role.STUDENT ? STUDENT_QUICK : STAFF_QUICK);
 
         viewModel = new ViewModelProvider(this).get(ChatViewModel.class);
-        viewModel.getMessages().observe(this, list -> {
-            adapter.submitList(list, () -> {
-                if (!list.isEmpty()) binding.messages.scrollToPosition(list.size() - 1);
-            });
-            binding.empty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
-        });
+        viewModel.getMessages().observe(this, this::showMessages);
         viewModel.getPending().observe(this, n -> {
             binding.pending.setVisibility(n == null || n == 0 ? View.GONE : View.VISIBLE);
             if (n != null && n > 0) binding.pending.setText(getString(R.string.chat_sending, n));
@@ -110,68 +127,61 @@ public class ChatActivity extends SecureActivity {
                 binding.error.setText(message);
                 binding.error.setVisibility(View.VISIBLE);
                 binding.inputBar.setVisibility(View.GONE);
+                binding.quickScroll.setVisibility(View.GONE);
             }
         });
     }
 
+    private void showMessages(List<ChatMessage> list) {
+        boolean wasAtBottom = atBottom();
+        boolean grew = list.size() > lastCount;
+        boolean lastIsMine = !list.isEmpty() && list.get(list.size() - 1).isFrom(myUid);
+        lastCount = list.size();
+        adapter.submitList(ChatTimeline.build(list, myUid, System.currentTimeMillis(), TimeZone.getDefault()), () -> {
+            if (wasAtBottom || lastIsMine) scrollToEnd(lastCount > 0);
+            else if (grew) {                                   // someone wrote while I read older messages
+                binding.newPill.setVisibility(View.VISIBLE);
+                Motion.pop(binding.newPill);
+            }
+        });
+        binding.empty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean atBottom() {
+        return adapter.getItemCount() == 0
+                || layout.findLastVisibleItemPosition() >= adapter.getItemCount() - 2;
+    }
+
+    private void scrollToEnd(boolean smooth) {
+        int last = adapter.getItemCount() - 1;
+        if (last < 0) return;
+        if (smooth) binding.messages.smoothScrollToPosition(last);
+        else binding.messages.scrollToPosition(last);
+        binding.newPill.setVisibility(View.GONE);
+    }
+
+    /** Tapping a chip fills the box (the person still decides to send). */
+    private void quickReplies(List<String> replies) {
+        for (String r : replies) {
+            Chip chip = new Chip(this);
+            chip.setText(r);
+            chip.setOnClickListener(v -> {
+                binding.input.setText(r);
+                binding.input.setSelection(r.length());
+                binding.input.requestFocus();
+            });
+            binding.quickReplies.addView(chip);
+        }
+    }
+
     private void send() {
         if (viewModel.send(Texts.of(binding.input.getText()))) binding.input.setText("");
+        else Motion.shake(binding.inputBar);
     }
 
     @Override
     protected void onDestroy() {
         scope.cancel();
         super.onDestroy();
-    }
-
-    /** Bubbles: mine on the right in the accent colour, others on the left with the sender's name. */
-    static final class MessageAdapter extends ListAdapter<ChatMessage, MessageAdapter.Holder> {
-        private final String myUid;
-
-        MessageAdapter(String myUid) {
-            super(new DiffUtil.ItemCallback<ChatMessage>() {
-                @Override
-                public boolean areItemsTheSame(@NonNull ChatMessage a, @NonNull ChatMessage b) {
-                    return a.getId().equals(b.getId());
-                }
-
-                @Override
-                public boolean areContentsTheSame(@NonNull ChatMessage a, @NonNull ChatMessage b) {
-                    return a.getText().equals(b.getText()) && a.getCreatedAtMillis() == b.getCreatedAtMillis();
-                }
-            });
-            this.myUid = myUid;
-        }
-
-        @NonNull
-        @Override
-        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(ItemChatMessageBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull Holder h, int position) {
-            ChatMessage m = getItem(position);
-            boolean mine = m.isFrom(myUid);
-            h.b.sender.setVisibility(mine ? View.GONE : View.VISIBLE);
-            h.b.sender.setText(m.getSenderName());
-            h.b.text.setText(m.getText());
-            h.b.time.setText(m.getCreatedAtMillis() == 0 ? "sending…" : Formats.dateTime(m.getCreatedAtMillis()));
-            h.b.bubble.setBackgroundResource(mine ? R.drawable.bg_bubble_mine : R.drawable.bg_bubble_other);
-            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) h.b.bubble.getLayoutParams();
-            lp.gravity = mine ? Gravity.END : Gravity.START;
-            h.b.bubble.setLayoutParams(lp);
-            int textColor = h.b.getRoot().getContext().getColor(mine ? R.color.button_text : R.color.text_primary);
-            h.b.text.setTextColor(textColor);
-        }
-
-        static final class Holder extends RecyclerView.ViewHolder {
-            final ItemChatMessageBinding b;
-
-            Holder(ItemChatMessageBinding b) {
-                super(b.getRoot());
-                this.b = b;
-            }
-        }
     }
 }

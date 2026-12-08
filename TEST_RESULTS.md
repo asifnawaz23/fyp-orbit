@@ -1,0 +1,49 @@
+# FYP Orbit: test results
+
+All tests use **fictional data** on the **local Firebase Emulator Suite** (project `demo-fyp-orbit`); nothing ran
+against a hosted Firebase project. Dates are when the check was last run. The detailed log is in [PROGRESS.md](PROGRESS.md).
+
+## Automated
+| Suite | Command (project root unless noted) | Last result | Date |
+|---|---|---|---|
+| Unit tests (JVM) | `.\gradlew.bat testDebugUnitTest` | **110 / 110 pass** | 2026-12-08 |
+| Firestore + Storage security rules | `cd tools\rules-tests; npm test` (starts its own emulator on ports 8180/9299) | **42 / 42 pass** | 2026-12-08 |
+| Lint | `.\gradlew.bat lintDebug` | **No issues** | 2026-12-08 |
+| Debug build | `.\gradlew.bat assembleDebug` | BUILD SUCCESSFUL → `app/build/outputs/apk/debug/app-debug.apk` | 2026-12-08 |
+| Device tests | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` (needs `adb reverse` 9099/8080/9199 for a USB phone) | see below | |
+
+### Device test history
+| Device | Tests | Result | Date |
+|---|---|---|---|
+| Infinix X625C (Android 9) | Login, P2, P3, P4, P5 | **5/5 pass** (0 skipped) | 2026-12-06 |
+| Pixel 7 emulator (Android 16) | Login, P2, P3, P4, P5 (P2/P3 with their own supervisors) | **5/5 pass** (0 skipped) | 2026-12-08 |
+| Pixel 7 emulator (Android 16) | P6FlowTest | **1/1 pass** | 2026-12-08 |
+| Infinix X625C (Android 9) | all 6 | **Not valid: environment.** The Firebase CLI hosting the Auth and Storage emulators had stopped (Firestore kept running), so 5 tests failed with "UNKNOWN" at sign-in. **Re-run Pending** after restarting the emulators (see README → Setup) | 2026-12-08 |
+
+### What the automated tests prove (selection)
+| Requirement (CLAUDE.md) | Proof |
+|---|---|
+| Empty email shows an inline error | `LoginActivityTest` |
+| Student cannot self-assign committee rights | rules tests P1, `UserFactoryTest` |
+| v1 → remark → v2 → approval, both revisions kept; last slot race respects cap 3 | `P2FlowTest`, rules "last-slot race (exactly one wins)" |
+| 2 approved of 5 = 40 % approved tasks | `WorkspaceModelTest`, `P3FlowTest` |
+| Repeat QR scan gives one attendance record | `ConcurrencyLabTest` (64 threads → 1), rules P4, `P4FlowTest` |
+| Near match vs unrelated project with source and reason | `InsightEngineTest` (81 % vs 7 %), `P5FlowTest` |
+| Overlapping panel bookings surface a conflict | `P6AndFeaturesTest`, rules P6 defense, `P6FlowTest` (server CONFLICT) |
+| 8/10 + 9/10 export as 17/20 | `P6AndFeaturesTest.equalPointScoresExportAsSeventeenOutOfTwenty` |
+| Unpublished grades stay restricted | rules P6 grades (student cannot read `gradeSheets/`), `P6FlowTest` (PERMISSION_DENIED) |
+
+## Manual checks
+| Check | Device | Result |
+|---|---|---|
+| Login, sign-up, staff request → approval live | Infinix | Done (see `docs/DEMO_ACCOUNTS.md`) |
+| Splash on every app start (cold + warm) | Infinix | Done |
+| P5 Idea Lab / archive / insights | Infinix | Done |
+| P6 defense list, grade sheet 76/90 A-, PDF transcript opened | Infinix | Done (`docs/samples/transcript-orbit-coders.pdf`) |
+| Assistant, chat, radar, results (Aurora UI) | Pixel 7 emulator | Done |
+| Proposal PDF picked through the phone's file picker | — | **Pending** |
+| Two-device Jitsi call | — | **Pending** (needs two phones) |
+| QR attendance scanned with the real camera | — | **Pending** |
+| Push notifications (FCM) | — | **Pending** (needs hosted Firebase + Cloud Functions) |
+| Second team member repeats setup + student → committee → supervisor flow from README | — | **Pending** (owner: a teammate) |
+| Hosted Firebase project (`google-services.json`) | — | **Pending** (owner decision: Blaze plan) |

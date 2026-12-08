@@ -162,6 +162,41 @@
                     </LinearLayout>
                 </com.fyporbit.app.ui.widget.TiltCardView>
 
+                <!-- Fair-share meter: each member's share of APPROVED work (ContributionMeter) -->
+                <com.fyporbit.app.ui.widget.TiltCardView
+                    android:id="@+id/contributionCard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:maxTilt="3">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/contribution_label"
+                            android:textAppearance="@style/TextAppearance.FypOrbit.Overline" />
+
+                        <com.fyporbit.app.ui.chart.BarChartView
+                            android:id="@+id/contributionChart"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp" />
+
+                        <TextView
+                            android:id="@+id/contributionVerdict"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+                </com.fyporbit.app.ui.widget.TiltCardView>
+
                 <!-- Weekly remarks -->
                 <com.fyporbit.app.ui.widget.TiltCardView
                     android:layout_width="match_parent"

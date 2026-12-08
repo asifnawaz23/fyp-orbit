@@ -34,6 +34,8 @@ public class CommitteeMember extends User {
                 DashboardTile.ready(Module.TRENDS, "Topic Trends", "Domains across the years", R.drawable.ic_tile_chart),
                 DashboardTile.ready(Module.ARCHIVE, "Project Archive", "Past projects with filters", R.drawable.ic_tile_archive),
                 DashboardTile.ready(Module.PIPELINE, "Pipeline Charts", "Live proposal status counts", R.drawable.ic_tile_chart),
+                DashboardTile.ready(Module.PANELS, "Defense Panels", "Enter rubric marks", R.drawable.ic_tile_grade),
+                DashboardTile.ready(Module.GRADES, "Grades & Reports", "Results and grade charts", R.drawable.ic_tile_chart),
                 DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Post notices to students or staff", R.drawable.ic_tile_chat));
     }
 }

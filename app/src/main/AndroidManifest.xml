@@ -128,6 +128,17 @@
         <activity
             android:name=".ui.insight.MatchingActivity"
             android:exported="false" />
+        <!-- P6 -->
+        <activity android:name=".ui.grading.DefenseScheduleActivity" android:exported="false" />
+        <activity android:name=".ui.grading.GradeSheetActivity" android:exported="false" />
+        <activity android:name=".ui.grading.PanelsActivity" android:exported="false" />
+        <activity android:name=".ui.grading.GradesActivity" android:exported="false" />
+        <activity android:name=".ui.grading.ResultsActivity" android:exported="false" />
+        <activity android:name=".ui.grading.WorkloadActivity" android:exported="false" />
+        <activity
+            android:name=".ui.assistant.AssistantActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <receiver
             android:name=".ui.meetings.MeetingReminders$Receiver"
             android:exported="false" />

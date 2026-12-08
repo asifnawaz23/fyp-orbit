@@ -32,8 +32,9 @@ public class Coordinator extends User {
                 DashboardTile.ready(Module.ARCHIVE, "Archive", "Filter by year, domain and tech", R.drawable.ic_tile_archive),
                 DashboardTile.ready(Module.TRENDS, "Topic Trends", "Live charts across cohorts", R.drawable.ic_tile_chart),
                 DashboardTile.ready(Module.SIMILARITY, "Similarity Check", "Near matches with reasons", R.drawable.ic_tile_ai),
-                new DashboardTile(Module.DEFENSE, "Defense Schedule", "Panels with conflict checks", R.drawable.ic_tile_calendar, "P6"),
-                new DashboardTile(Module.GRADES, "Grades & Reports", "Publish and export PDF", R.drawable.ic_tile_grade, "P6"),
+                DashboardTile.ready(Module.DEFENSE, "Defense Schedule", "Panels with conflict checks", R.drawable.ic_tile_calendar),
+                DashboardTile.ready(Module.GRADES, "Grades & Reports", "Publish and export PDF", R.drawable.ic_tile_grade),
+                DashboardTile.ready(Module.WORKLOAD, "Staff Workload", "Groups and panels per teacher", R.drawable.ic_tile_chart),
                 DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Notify students and staff", R.drawable.ic_tile_chat));
     }
 }

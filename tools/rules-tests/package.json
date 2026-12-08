@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "npx firebase emulators:exec --only firestore,storage --project demo-fyp-orbit \"node --test firestore.rules.test.mjs\""
+    "test": "cd ../.. && npx --prefix tools/rules-tests firebase emulators:exec --config firebase.rules-tests.json --only firestore,storage --project demo-fyp-orbit-rules \"node --test tools/rules-tests/firestore.rules.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

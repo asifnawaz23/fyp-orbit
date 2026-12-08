@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Role dashboard: editorial header, the student's FYP orbit (current stage highlighted), focus card
      and the role's module grid. -->
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_space"
     android:fitsSystemWindows="true">
+
+<androidx.core.widget.NestedScrollView
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingBottom="88dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -132,6 +139,58 @@
             </LinearLayout>
         </com.fyporbit.app.ui.widget.TiltCardView>
 
+        <!-- Student "This week" radar: late work first, then the next 7 days (DeadlineRadar) -->
+        <com.fyporbit.app.ui.widget.TiltCardView
+            android:id="@+id/radarCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:maxTilt="3">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/radar_label"
+                    android:textAppearance="@style/TextAppearance.FypOrbit.Overline" />
+
+                <TextView
+                    android:id="@+id/radarTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/radarList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="4dp"
+                    android:textColor="@color/text_secondary" />
+
+                <TextView
+                    android:id="@+id/radarReady"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_status_pill"
+                    android:fontFamily="monospace"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:textColor="@color/orbit_cyan"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.fyporbit.app.ui.widget.TiltCardView>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -150,3 +209,18 @@
             android:overScrollMode="never" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
+
+    <!-- "How may I help you?" Orbit Assistant, on every role's dashboard -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/assistantFab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="20dp"
+        android:contentDescription="@string/assistant_open"
+        android:text="@string/assistant_fab"
+        android:textColor="@color/button_text"
+        app:backgroundTint="@color/grad_start"
+        app:icon="@drawable/ic_sparkle"
+        app:iconTint="@color/button_text" />
+</FrameLayout>

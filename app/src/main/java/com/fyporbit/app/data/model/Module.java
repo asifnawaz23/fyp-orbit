@@ -28,5 +28,6 @@ public enum Module {
     WORKLOAD,
     ANNOUNCEMENTS,
     IDEAS,
-    MATCHING
+    MATCHING,
+    PANELS
 }

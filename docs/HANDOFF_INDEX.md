@@ -11,5 +11,6 @@
 | Lab | Java lab: threads start/sleep/stop, synchronization, wait/notifyAll, executors, optimization | [JAVA_LAB_CONCEPTS.md](JAVA_LAB_CONCEPTS.md) | 12 real-thread unit tests PASS |
 | P4 | Group chat, announcements, meetings, Jitsi calls, reminders, rotating QR attendance, summaries | [handoff/p4-communication.md](handoff/p4-communication.md) | Built; 36 rules tests, 79 unit tests, `P4FlowTest` PASS on physical phone; two-device call, camera scan and FCM push Pending |
 | P5 | Archive + filters, topic trends, similarity, domain check, summaries, supervisor/project recommendations, idea lab, advisory Gale–Shapley | [handoff/p5-archive-insights.md](handoff/p5-archive-insights.md) | Built; 38 rules tests, 96 unit tests, device suite 5/5 PASS on physical phone; no AI provider (on-device, labelled) |
-| P6 | Defense, rubrics, grades, downloadable PDF reports | — | Not started |
-| P7 | Release, test guide, viva bank, demo | — | Not started |
+| P6 | Defense scheduling (atomic clash-proof booking), rubric + milestone grades, publishing, results, workload, badges, PDF reports | [handoff/p6-defense-grading.md](handoff/p6-defense-grading.md) | Built; rules 42/42, unit 110/110, `P6FlowTest` PASS on Pixel 7 emulator, manual on Infinix; full phone re-run Pending |
+| + | Orbit Assistant chatbot, chat upgrade, this-week radar, fair-share meter, risk triage, readiness, badges | [handoff/assistant-and-student-tools.md](handoff/assistant-and-student-tools.md) | Built; unit tests PASS; checked on emulator + phone |
+| P7 | Reproducible build, test results, viva bank, 5-minute demo, showcase seed | [../TEST_RESULTS.md](../TEST_RESULTS.md), [../VIVA.md](../VIVA.md), [../DEMO.md](../DEMO.md) | Docs done; teammate repeat-run and hosted Firebase Pending |

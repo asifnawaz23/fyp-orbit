@@ -234,6 +234,13 @@ service cloud.firestore {
           && onlyChanged(['status', 'completedAt'])
           && ((request.resource.data.status == 'done' && request.resource.data.completedAt == request.time)
               || (request.resource.data.status == 'pending' && request.resource.data.completedAt == null));
+        // P6: the assigned supervisor grades a COMPLETED milestone out of 10 (continuous assessment).
+        allow update: if supervises(gid)
+          && onlyChanged(['score', 'scoredAt'])
+          && resource.data.status == 'done'
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0 && request.resource.data.score <= 10
+          && request.resource.data.scoredAt == request.time;
         allow delete: if false;
       }
 
@@ -471,6 +478,93 @@ service cloud.firestore {
         && request.resource.data.archivedBy == uid()
         && request.resource.data.archivedAt == request.time;
       allow update, delete: if false;
+    }
+
+    // ================= P6: defense scheduling, grading, publishing =================
+
+    // ---------- defenses/{groupId}: one per group, scheduled by the coordinator ----------
+    // Clashes are prevented by bookings/{slotKey}: one immutable doc per 30-minute slot per room and per
+    // panel member, written in the same transaction. The defense must list exactly
+    // (duration / 30) × (1 room + panel size) keys, and its first key must be booked in this write.
+    match /defenses/{gid} {
+      allow read: if canSeeGroup(gid) || (signedIn() && uid() in resource.data.panelUids);
+      allow create: if isCoordinator()
+        && request.resource.data.keys().hasOnly(['groupName', 'projectTitle', 'supervisorUid', 'startsAt',
+             'durationMinutes', 'room', 'panelUids', 'panelNames', 'slotKeys', 'createdBy', 'createdAt'])
+        && strLen(request.resource.data.groupName, 2, 60)
+        && strLen(request.resource.data.projectTitle, 0, 120)
+        && request.resource.data.supervisorUid == groupOf(gid).supervisorUid
+        && request.resource.data.startsAt is timestamp
+        && request.resource.data.startsAt > request.time
+        && request.resource.data.durationMinutes in [30, 60, 90]
+        && strLen(request.resource.data.room, 2, 30)
+        && request.resource.data.panelUids is list
+        && request.resource.data.panelUids.size() >= 2 && request.resource.data.panelUids.size() <= 4
+        && request.resource.data.panelNames is list
+        && request.resource.data.panelNames.size() == request.resource.data.panelUids.size()
+        && !(request.resource.data.supervisorUid in request.resource.data.panelUids)
+        && request.resource.data.slotKeys is list
+        && request.resource.data.slotKeys.size() * 30
+             == request.resource.data.durationMinutes * (1 + request.resource.data.panelUids.size())
+        && existsAfter(docPath('bookings/' + request.resource.data.slotKeys[0]))
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;                 // reschedule = cancel + schedule again (frees the bookings)
+      allow delete: if isCoordinator();
+    }
+
+    match /bookings/{key} {
+      allow read: if isCoordinator();
+      allow create: if isCoordinator()
+        && request.resource.data.keys().hasOnly(['defenseId', 'createdAt'])
+        && key in getAfter(docPath('defenses/' + request.resource.data.defenseId)).data.slotKeys
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;                 // a taken slot can never be overwritten: no double booking
+      allow delete: if isCoordinator();
+    }
+
+    // ---------- gradeSheets/{groupId}: panel rubric marks (DRAFT: never readable by students) ----------
+    match /gradeSheets/{gid} {
+      function onPanel() {
+        return signedIn() && exists(docPath('defenses/' + gid))
+          && uid() in get(docPath('defenses/' + gid)).data.panelUids;
+      }
+      function okMark(m, k) { return !(k in m) || (m[k] is int && m[k] >= 0 && m[k] <= 10); }
+      function validMarks(m) {
+        return m is map
+          && m.keys().hasOnly(['problem', 'design', 'implementation', 'testing', 'presentation', 'viva'])
+          && okMark(m, 'problem') && okMark(m, 'design') && okMark(m, 'implementation')
+          && okMark(m, 'testing') && okMark(m, 'presentation') && okMark(m, 'viva');
+      }
+      allow read: if onPanel() || supervises(gid) || isCommittee() || isCoordinator();
+      // A panel member writes ONLY their own entry: panel.<their uid>.
+      allow create: if onPanel()
+        && request.resource.data.keys().hasOnly(['panel', 'updatedAt'])
+        && request.resource.data.panel.keys().hasOnly([uid()])
+        && validMarks(request.resource.data.panel[uid()])
+        && request.resource.data.updatedAt == request.time;
+      allow update: if onPanel()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['panel', 'updatedAt'])
+        && request.resource.data.panel.diff(resource.data.panel).affectedKeys().hasOnly([uid()])
+        && validMarks(request.resource.data.panel[uid()])
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // ---------- results/{groupId}: the PUBLISHED copy; exists only after the coordinator publishes ----------
+    match /results/{gid} {
+      allow read: if isMemberOf(gid) || supervises(gid) || isCommittee() || isCoordinator();
+      allow create, update: if isCoordinator()
+        && exists(docPath('gradeSheets/' + gid))
+        && request.resource.data.keys().hasOnly(['groupName', 'projectTitle', 'points', 'max', 'percent', 'letter',
+             'rubric', 'milestones', 'publishedBy', 'publishedByName', 'publishedAt'])
+        && request.resource.data.points is number && request.resource.data.max is int
+        && request.resource.data.points >= 0 && request.resource.data.points <= request.resource.data.max
+        && strLen(request.resource.data.letter, 1, 2)
+        && request.resource.data.rubric is map && request.resource.data.milestones is map
+        && request.resource.data.publishedBy == uid()
+        && request.resource.data.publishedAt == request.time;
+      allow delete: if isCoordinator();       // unpublish
     }
 
     // Everything else is closed until its phase adds a narrow rule.
