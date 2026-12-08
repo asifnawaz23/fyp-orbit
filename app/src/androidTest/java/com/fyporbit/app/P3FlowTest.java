@@ -90,6 +90,8 @@ public class P3FlowTest {
         assumeTrue("Runs only against the local emulator", BuildConfig.USE_FIREBASE_EMULATOR);
         Context ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
         sl = ServiceLocator.get(ctx);
+        // own supervisor with 3 free slots: the test never depends on the seeded supervisors' load
+        TestSupervisors.Made made = TestSupervisors.fresh(sl, "Mobile Applications");
 
         // ---- an approved, assigned group (same path as P2) ----
         User student = signUp("Ayesha Workspace");
@@ -112,8 +114,8 @@ public class P3FlowTest {
         List<SupervisorOption> options = opts.get();
         os.cancel();
         SupervisorOption chosen = null;
-        for (SupervisorOption o : options) if (o.canTakeGroup() && isSeededSupervisor(o)) chosen = o; // P4FlowTest adds approved teachers we cannot sign in as
-        assumeTrue("Every seeded supervisor is full; re-seed the emulator", chosen != null);
+        for (SupervisorOption o : options) if (o.getUid().equals(made.uid)) chosen = o;
+        assertTrue("the new supervisor is listed with free capacity", chosen != null && chosen.canTakeGroup());
         Await<Void> assigned = new Await<>();
         sl.allocationRepository().assign(gid, chosen.getUid(), chosen.getName(), assigned);
         assigned.get();
@@ -140,8 +142,7 @@ public class P3FlowTest {
         assertEquals(AppError.Kind.PERMISSION_DENIED, selfApprove.failure().getKind());
 
         // ---- supervisor: approve 2, needs-changes requires remark, milestone + weekly remark ----
-        String supEmail = chosen.getName().contains("Usman") ? "supervisor1@example.edu" : "supervisor2@example.edu";
-        User sup = signIn(supEmail, DEV_PASSWORD);
+        User sup = signIn(made.email, TestSupervisors.PASSWORD);
         assertEquals(chosen.getUid(), sup.getUid());
         for (int i = 0; i < 2; i++) {
             Await<Void> r = new Await<>();
@@ -188,8 +189,4 @@ public class P3FlowTest {
         sl.authRepository().signOut();
     }
 
-    /** Only the two seeded supervisors have a known password; staff approved by other tests are skipped. */
-    private static boolean isSeededSupervisor(SupervisorOption o) {
-        return "Dr. Usman Tariq".equals(o.getName()) || "Ms. Hina Raza".equals(o.getName());
-    }
 }

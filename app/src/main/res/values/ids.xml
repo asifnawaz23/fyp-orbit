@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- View tag key: marks a view that Motion.pressable() already animates. -->
+    <item name="tag_pressable" type="id" />
+    <!-- View tag key: the running flowing-gradient animator of a TextView (replaced, never stacked). -->
+    <item name="tag_flow" type="id" />
+</resources>

@@ -42,6 +42,13 @@ import java.io.File;
  */
 public class TaskDetailActivity extends SecureActivity {
 
+    private boolean celebrate;   // confetti after a submit or an approval, not after "request changes"
+
+    private void celebrateThen(Runnable action) {
+        celebrate = true;
+        action.run();
+    }
+
     private static final String EXTRA_GROUP = "groupId";
     private static final String EXTRA_TASK = "taskId";
 
@@ -79,9 +86,12 @@ public class TaskDetailActivity extends SecureActivity {
         binding.attachButton.setOnClickListener(v ->
                 pickEvidence.launch(TaskValidator.EVIDENCE_TYPES.toArray(new String[0])));
         binding.removeEvidenceButton.setOnClickListener(v -> viewModel.setEvidence(null));
-        binding.submitButton.setOnClickListener(v -> viewModel.submit(Texts.of(binding.noteInput.getText())));
-        binding.approveButton.setOnClickListener(v -> viewModel.review(TaskStatus.APPROVED,
-                Texts.of(binding.reviewRemarkInput.getText())));
+        binding.submitButton.setOnClickListener(v -> {
+            celebrate = true;
+            viewModel.submit(Texts.of(binding.noteInput.getText()));
+        });
+        binding.approveButton.setOnClickListener(v -> celebrateThen(() -> viewModel.review(TaskStatus.APPROVED,
+                Texts.of(binding.reviewRemarkInput.getText()))));
         binding.changesButton.setOnClickListener(v -> viewModel.review(TaskStatus.NEEDS_CHANGES,
                 Texts.of(binding.reviewRemarkInput.getText())));
         binding.deleteButton.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
@@ -153,10 +163,13 @@ public class TaskDetailActivity extends SecureActivity {
         binding.reviewRemarkLayout.setError(a.fieldError(TaskValidator.TEXT));
         switch (a.getStatus()) {
             case INVALID:
+                celebrate = false;
                 Motion.shake(binding.card);
                 if (a.getMessage() != null) Snackbar.make(binding.getRoot(), a.getMessage(), Snackbar.LENGTH_LONG).show();
                 break;
             case SUCCESS:
+                if (celebrate) com.fyporbit.app.ui.widget.ConfettiView.celebrate(this);
+                celebrate = false;
                 binding.noteInput.setText("");
                 binding.reviewRemarkInput.setText("");
                 Snackbar.make(binding.getRoot(), String.valueOf(a.getMessage()), Snackbar.LENGTH_SHORT).show();
@@ -164,6 +177,7 @@ public class TaskDetailActivity extends SecureActivity {
                 if ("Task deleted.".equals(a.getMessage())) binding.getRoot().postDelayed(this::finish, 700);
                 break;
             case ERROR:
+                celebrate = false;
                 Snackbar bar = Snackbar.make(binding.getRoot(), String.valueOf(a.getMessage()), Snackbar.LENGTH_INDEFINITE);
                 if (a.isRetryable()) bar.setAction(R.string.action_retry, v -> binding.submitButton.performClick());
                 else bar.setAction(R.string.action_ok, v -> { });

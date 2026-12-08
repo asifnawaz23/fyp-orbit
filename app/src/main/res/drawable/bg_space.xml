@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Flat canvas, as in the reference design: no gradients, the particle orbit provides depth. -->
+<!-- Screens are transparent: SecureActivity puts the animated AuroraBackgroundView behind every layout. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/space_900" />
+    <solid android:color="@android:color/transparent" />
 </shape>

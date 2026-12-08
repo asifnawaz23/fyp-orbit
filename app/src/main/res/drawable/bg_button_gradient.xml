@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Primary pill button (black in light mode, deep violet in dark mode). -->
+<!-- Primary pill button: brand gradient violet -> pink -> amber, white ripple. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false">
         <shape>
@@ -8,11 +8,12 @@
         </shape>
     </item>
     <item>
-        <ripple android:color="#40B48CFF">
+        <ripple android:color="#55FFFFFF">
             <item>
                 <shape>
                     <corners android:radius="999dp" />
-                    <solid android:color="@color/button_bg" />
+                    <gradient android:angle="0" android:startColor="@color/grad_start"
+                        android:centerColor="@color/grad_mid" android:endColor="@color/grad_end" />
                 </shape>
             </item>
         </ripple>

@@ -54,6 +54,7 @@ public abstract class InsightScreenActivity extends SecureActivity {
         binding.topSlot.removeAllViews();
         binding.topSlot.addView(view);
         binding.topSlot.setVisibility(View.VISIBLE);
+        com.fyporbit.app.ui.widget.Motion.makePressable(view);
     }
 
     protected void clearCards() {
@@ -72,6 +73,7 @@ public abstract class InsightScreenActivity extends SecureActivity {
         c.source.setText(src);
         c.source.setVisibility(src.isEmpty() ? View.GONE : View.VISIBLE);
         binding.cards.addView(c.getRoot());
+        com.fyporbit.app.ui.widget.Motion.riseIn(c.getRoot(), binding.cards.getChildCount() - 1);
     }
 
     protected void showBusy(boolean busy) {

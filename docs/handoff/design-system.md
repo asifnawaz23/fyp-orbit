@@ -28,6 +28,30 @@ Fix: `WelcomeActivity` is now `launchMode="singleTask"` and stays at the **botto
 Verified on the Infinix: cold start → Welcome 3 s → Dashboard; Archive open → Home → icon → Welcome → Dashboard;
 Back on the Dashboard → app closed (0 activities left).
 
+### "Aurora" motion and colour update (2026-12-08)
+Goal: the app should feel alive, not like a static document. Every effect is opt-out through Android's own
+"Remove animations" setting (`MotionPrefs`).
+
+| Effect | Where | Code |
+|---|---|---|
+| Animated aurora background (4 soft colour lights drifting) | every screen | `ui/widget/AuroraBackgroundView.java`, placed by `SecureActivity.setContentView()` |
+| Vivid palette, frosted glass cards | both themes | `res/values/colors.xml`, `res/values-night/colors.xml` (`aurora_*`, `grad_*`, `tile_*`) |
+| Gradient pill buttons (violet → pink → amber) | all primary buttons | `res/drawable/bg_button_gradient.xml` |
+| Flowing gradient headline | welcome, login, dashboard greeting | `Motion.flowingGradientText()` |
+| Springy press + haptic tick | every Button (auto) and card | `Motion.makePressable()`, `TiltCardView` |
+| Screen transitions (rise in / sink back) | every screen change | `FypOrbit.ScreenTransitions` in `themes.xml`, `res/anim/screen_*.xml` |
+| Rows rise in one after another | every list | `res/anim/layout_rise_in.xml`, `RecordListActivity.showItems()` |
+| Insight cards rise in | P5 screens | `Motion.riseIn()` in `InsightScreenActivity.addCard()` |
+| Donut number counts up (0 → 40%) | workspace, pipeline | `DonutChartView` |
+| Colourful gradient icon per module | dashboard | `TileAdapter.ICON_GRADIENTS` |
+| Three-colour orbit particles | welcome, dashboard | `OrbitView` (`tone[]`) |
+| Confetti burst | group created/joined, proposal submitted/approved, task submitted/approved, QR check-in, archived, staff approved, supervisor assigned | `ConfettiView.celebrate()` |
+
+Performance rules kept: no object allocation in any `onDraw` (aurora shaders built once per size; confetti in
+pre-allocated arrays), aurora capped at ~30 fps and stopped when the screen is hidden, confetti removes itself after 2.2 s.
+Verified on the Pixel 7 emulator (Android 16): aurora frames differ 4 s apart (moving), confetti burst after creating a
+group, lint clean, device suite 5/5. Pending: same check on the Infinix phone (it was unplugged).
+
 ## 3. Rules for new screens
 - Use semantic colours only (`space_900`, `glass_fill`, `text_primary`, `orbit_cyan` = violet accent, `button_bg`). Never hard-code hex values in layouts, so both themes keep working.
 - Primary action: `Widget.FypOrbit.GradientButton` (pill). Secondary: `PillButton` on an `AppCompatButton`, because a plain `Button` gets a Material tint.
@@ -39,6 +63,7 @@ Screenshots on Infinix X625C (Android 9): welcome, compact login, dark dashboard
 Pending: screenshots on a large/tablet screen.
 
 ## 5. Viva questions (Roman Urdu)
+00. **Aurora background battery nahi khata?** Shaders size badalne par ek dafa bante hain, har frame sirf canvas move hota hai, ~30 fps cap hai, aur screen chhupte hi loop ruk jata hai. Animations off hon to static draw hota hai. Code: `AuroraBackgroundView.updateLoop()`.
 0. **Splash har dafa kyun nahi aata tha?** App memory mein ho to Android icon dabane par purani screen wapas laata hai. Ab `WelcomeActivity` task ka root (`singleTask`) hai, is liye icon dabane par `onNewIntent` aata hai aur intro dobara chalta hai; Recents se khole to wahi screen milti hai.
 1. **Particles ko Canvas par khud kyun draw kiya? (why this design?)** Koi heavy animation library nahi chahiye thi; ek `drawPoints` call mein 2400 points, `onDraw` mein koi allocation nahi, is liye purane phone par bhi smooth chalta hai.
 2. **Dark mode kaise kaam karta hai?** Same colour names `values` aur `values-night` mein alag values rakhte hain; `AppCompatDelegate` mode badalta hai.

@@ -39,6 +39,8 @@ import java.util.List;
  */
 public class ProposalDetailActivity extends SecureActivity {
 
+    private boolean celebrateDecision;   // confetti only for an approval, never for a rejection
+
     private static final String EXTRA_GROUP_ID = "groupId";
 
     private ActivityProposalDetailBinding binding;
@@ -137,7 +139,10 @@ public class ProposalDetailActivity extends SecureActivity {
                 .setTitle(getString(R.string.review_confirm_title, outcome.getActionLabel()))
                 .setMessage(getString(R.string.review_confirm_message, p.getCurrentRevision(), p.getTitle()))
                 .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(outcome.getActionLabel(), (d, w) -> viewModel.review(user, outcome, remark))
+                .setPositiveButton(outcome.getActionLabel(), (d, w) -> {
+                    celebrateDecision = outcome == ReviewOutcome.APPROVED;
+                    viewModel.review(user, outcome, remark);
+                })
                 .show();
     }
 
@@ -148,12 +153,18 @@ public class ProposalDetailActivity extends SecureActivity {
         binding.rejectButton.setEnabled(!busy);
         binding.reviewProgress.setVisibility(busy ? View.VISIBLE : View.GONE);
         binding.remarkLayout.setError(s.fieldError(ProposalValidator.REMARK));
-        if (s.getStatus() == ActionState.Status.INVALID) Motion.shake(binding.reviewCard);
+        if (s.getStatus() == ActionState.Status.INVALID) {
+            celebrateDecision = false;
+            Motion.shake(binding.reviewCard);
+        }
         if (s.getStatus() == ActionState.Status.SUCCESS) {
+            if (celebrateDecision) com.fyporbit.app.ui.widget.ConfettiView.celebrate(this);
+            celebrateDecision = false;
             binding.remarkInput.setText("");
             Snackbar.make(binding.getRoot(), String.valueOf(s.getMessage()), Snackbar.LENGTH_LONG).show();
             viewModel.consumeReviewState();
         } else if (s.getStatus() == ActionState.Status.ERROR) {
+            celebrateDecision = false;
             Snackbar.make(binding.getRoot(), String.valueOf(s.getMessage()), Snackbar.LENGTH_LONG).show();
             viewModel.consumeReviewState();
         }

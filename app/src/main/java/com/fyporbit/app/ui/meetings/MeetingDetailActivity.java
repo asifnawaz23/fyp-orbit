@@ -323,6 +323,7 @@ public class MeetingDetailActivity extends SecureActivity {
         repo.checkIn(me, p, new Callback<Boolean>() {
             @Override
             public void onSuccess(Boolean newlyRecorded) {
+                if (newlyRecorded) com.fyporbit.app.ui.widget.ConfettiView.celebrate(MeetingDetailActivity.this);
                 Snackbar.make(binding.getRoot(), newlyRecorded ? R.string.scan_ok : R.string.scan_already,
                         Snackbar.LENGTH_LONG).show();
             }

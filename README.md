@@ -25,8 +25,18 @@ Java lab topics (threads, synchronization, wait/notifyAll, executors, optimizati
 
 APK (after building): `app/build/outputs/apk/debug/app-debug.apk`
 
-## Screens (physical phone Infinix X625C, Android 9 · fictional data · light and dark mode)
-All screenshots are from the current UI. The theme pill switches System / Light / Dark on any screen.
+## Current look: "Aurora" UI (Pixel 7 emulator, Android 16 · fictional data)
+Animated aurora background on every screen, gradient headlines that slowly flow, vivid gradient buttons and module icons,
+springy press on every button and card, rise-in lists, smooth screen transitions, count-up charts and confetti on
+success (group created, proposal/task approved, QR check-in, archive, staff approval). Animations follow the phone's
+own "remove animations" setting.
+
+| Login (light) | Dashboard (light) | Dashboard (dark) | Modules (dark) | Archive (dark) | Confetti on success |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/aurora-login-light.png" width="130"> | <img src="docs/screenshots/aurora-dashboard-light.png" width="130"> | <img src="docs/screenshots/aurora-dashboard-dark.png" width="130"> | <img src="docs/screenshots/aurora-modules-dark.png" width="130"> | <img src="docs/screenshots/aurora-archive-dark.png" width="130"> | <img src="docs/screenshots/aurora-confetti.png" width="130"> |
+
+## More screens (physical phone Infinix X625C, Android 9 · fictional data)
+Layouts are current; these were captured just before the Aurora colour update (flat background, black buttons).
 
 ### Start, sign in and sign up
 | Welcome splash | Login (dark) | Login (light) | Student sign-up | New student's dashboard |

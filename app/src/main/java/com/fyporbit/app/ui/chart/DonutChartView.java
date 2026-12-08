@@ -25,6 +25,12 @@ public class DonutChartView extends ChartView {
     private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint centerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint subPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final java.util.regex.Pattern COUNTABLE = java.util.regex.Pattern.compile("^(\\d{1,6})(%?)$");
+    private boolean countUp;
+    private int countTarget;
+    private String countSuffix = "";
+    private int lastShown = Integer.MIN_VALUE;
+    private String shownCenter = "";
     private final RectF oval = new RectF();
 
     private final List<ChartSegment> segments = new ArrayList<>();
@@ -56,6 +62,12 @@ public class DonutChartView extends ChartView {
         segments.addAll(data);
         centerText = center;
         subText = sub;
+        // "40%" or "5": count up from 0 with the ring; any other text is shown as is
+        java.util.regex.Matcher m = COUNTABLE.matcher(center == null ? "" : center);
+        countUp = m.matches();
+        countTarget = countUp ? Integer.parseInt(m.group(1)) : 0;
+        countSuffix = countUp ? m.group(2) : "";
+        lastShown = Integer.MIN_VALUE;
         onDataChanged();
     }
 
@@ -97,7 +109,16 @@ public class DonutChartView extends ChartView {
         }
 
         float cy = oval.centerY();
-        canvas.drawText(centerText, cx, cy + dp(6), centerPaint);
+        String shown = centerText;
+        if (countUp) {
+            int value = Math.round(countTarget * progress);
+            if (value != lastShown) {                 // rebuild the label only when the digit changes
+                lastShown = value;
+                shownCenter = value + countSuffix;
+            }
+            shown = shownCenter;
+        }
+        canvas.drawText(shown, cx, cy + dp(6), centerPaint);
         // shrink the caption so it always fits inside the ring (no allocation: only the size changes)
         float maxWidth = (oval.width() - arcPaint.getStrokeWidth()) * 0.82f;
         subPaint.setTextSize(dp(12));

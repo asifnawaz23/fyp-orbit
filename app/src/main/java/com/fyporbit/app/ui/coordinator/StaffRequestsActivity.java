@@ -108,6 +108,7 @@ public class StaffRequestsActivity extends RecordListActivity {
             @Override
             public void onSuccess(Void unused) {
                 busy = false;
+                if (approve) com.fyporbit.app.ui.widget.ConfettiView.celebrate(StaffRequestsActivity.this);
                 toast(getString(approve ? R.string.staff_approved : R.string.staff_rejected, p.getName()));
             }
 

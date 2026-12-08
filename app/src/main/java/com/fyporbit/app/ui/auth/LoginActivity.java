@@ -152,6 +152,7 @@ public class LoginActivity extends SecureActivity {
         if (formShown) return;
         formShown = true;
         Motion.flyIn(binding.headline, 0);
+        Motion.flowingGradientText(binding.headline, getColor(R.color.grad_start), getColor(R.color.grad_mid), getColor(R.color.orbit_cyan));
         Motion.flyIn(binding.loginCard, 260);
         Motion.flyIn(binding.footerGroup, 420);
     }

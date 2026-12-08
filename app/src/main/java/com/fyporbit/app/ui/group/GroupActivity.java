@@ -157,6 +157,7 @@ public class GroupActivity extends SecureActivity {
 
         if (a.getStatus() == ActionState.Status.SUCCESS && a.getMessage() != null) {
             Snackbar.make(binding.getRoot(), a.getMessage(), Snackbar.LENGTH_LONG).show();
+            com.fyporbit.app.ui.widget.ConfettiView.celebrate(this);                       // group created / joined
             viewModel.consumeAction();
         } else if (a.getStatus() == ActionState.Status.ERROR) {
             Snackbar bar = Snackbar.make(binding.getRoot(), String.valueOf(a.getMessage()), Snackbar.LENGTH_LONG);

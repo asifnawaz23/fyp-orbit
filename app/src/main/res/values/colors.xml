@@ -1,38 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- LIGHT theme palette (values-night/colors.xml holds the dark one). Names are semantic and shared:
-     every layout uses these, so switching day/night recolours the whole app. -->
+<!-- LIGHT theme palette "Aurora Day" (values-night/colors.xml holds "Aurora Night"). Names are semantic and
+     shared: every layout uses these, so switching day/night recolours the whole app. -->
 <resources>
-    <!-- Surfaces -->
-    <color name="space_900">#F4F2EE</color>      <!-- app background (warm off-white) -->
+    <color name="space_900">#F5F2FF</color>      <!-- app background base (lavender mist) -->
     <color name="space_800">#FFFFFF</color>      <!-- raised surface -->
-    <color name="space_700">#ECE9E3</color>      <!-- subtle fill -->
-    <color name="glass_fill">#FFFFFF</color>     <!-- card -->
-    <color name="glass_stroke">#E2DED6</color>   <!-- card border -->
-    <color name="input_fill">#F8F7F4</color>
-    <color name="track">#1A000000</color>
-
-    <!-- Accents: violet is the brand colour (as in the reference design) -->
+    <color name="space_700">#ECE6FD</color>      <!-- subtle fill (pills, tracks) -->
+    <color name="glass_fill">#EBFFFFFF</color>   <!-- frosted card over the aurora (92% white) -->
+    <color name="glass_stroke">#E3DAFB</color>   <!-- card border -->
+    <color name="input_fill">#E6FFFFFF</color>
+    <color name="track">#1A2E1065</color>
     <color name="orbit_cyan">#6D28D9</color>     <!-- primary accent / labels / links -->
-    <color name="orbit_violet">#2563EB</color>   <!-- secondary accent (charts: in progress) -->
-    <color name="orbit_amber">#B45309</color>
-
-    <!-- Text -->
-    <color name="text_primary">#0E0E10</color>
-    <color name="text_secondary">#4A4A55</color>
-    <color name="text_muted">#85828F</color>
-
-    <!-- Buttons: black pill in light mode -->
-    <color name="button_bg">#111114</color>
+    <color name="orbit_violet">#0284C7</color>   <!-- secondary accent (charts: in progress) -->
+    <color name="orbit_amber">#D97706</color>
+    <color name="text_primary">#160F2E</color>
+    <color name="text_secondary">#4B4566</color>
+    <color name="text_muted">#857EA0</color>
+    <color name="button_bg">#6D28D9</color>
     <color name="button_text">#FFFFFF</color>
+    <color name="particle">#3B2F6B</color>
+    <color name="particle_accent">#DB2777</color>
+    <color name="particle_accent2">#0891B2</color>
+    <color name="status_error">#E11D48</color>
+    <color name="status_warning">#D97706</color>
+    <color name="status_success">#059669</color>
+    <color name="launcher_bg">#0B0716</color>
 
-    <!-- Particle orbit -->
-    <color name="particle">#26262E</color>
-    <color name="particle_accent">#7C3AED</color>
+    <!-- Aurora background blobs (drawn by AuroraBackgroundView) -->
+    <color name="aurora_1">#99C4B5FD</color>
+    <color name="aurora_2">#80F9A8D4</color>
+    <color name="aurora_3">#8067E8F9</color>
+    <color name="aurora_4">#66FDE68A</color>
 
-    <!-- Status: always shown together with text, never colour alone -->
-    <color name="status_error">#DC2626</color>
-    <color name="status_warning">#B45309</color>
-    <color name="status_success">#15803D</color>
-    <!-- launcher icon background is always dark, whatever the phone theme -->
-    <color name="launcher_bg">#0B0B0D</color>
+    <!-- Brand gradient: primary buttons, avatar, headline shimmer -->
+    <color name="grad_start">#7C3AED</color>
+    <color name="grad_mid">#DB2777</color>
+    <color name="grad_end">#F59E0B</color>
+
+    <!-- Tile icon gradients (same vivid pairs in both themes) -->
+    <color name="tile_a1">#8B5CF6</color> <color name="tile_a2">#EC4899</color>
+    <color name="tile_b1">#06B6D4</color> <color name="tile_b2">#6366F1</color>
+    <color name="tile_c1">#F59E0B</color> <color name="tile_c2">#EF4444</color>
+    <color name="tile_d1">#10B981</color> <color name="tile_d2">#06B6D4</color>
+    <color name="tile_e1">#EC4899</color> <color name="tile_e2">#F97316</color>
+    <color name="tile_f1">#6366F1</color> <color name="tile_f2">#A855F7</color>
 </resources>

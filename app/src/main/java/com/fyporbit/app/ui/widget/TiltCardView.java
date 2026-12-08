@@ -49,14 +49,14 @@ public class TiltCardView extends MaterialCardView {
                     animate().cancel();
                     setRotationY(clamp(nx) * maxTiltDeg);
                     setRotationX(-clamp(ny) * maxTiltDeg);
-                    float press = ev.getActionMasked() == MotionEvent.ACTION_DOWN ? 0.985f : getScaleX();
+                    float press = ev.getActionMasked() == MotionEvent.ACTION_DOWN ? 0.965f : getScaleX();
                     setScaleX(press);
                     setScaleY(press);
                     break;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
                     animate().rotationX(0f).rotationY(0f).scaleX(1f).scaleY(1f)
-                            .setInterpolator(new OvershootInterpolator(2.2f))
+                            .setInterpolator(new OvershootInterpolator(3.2f))
                             .setDuration(420).start();
                     break;
                 default:

@@ -2,7 +2,10 @@ package com.fyporbit.app.ui.base;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
@@ -14,6 +17,8 @@ import com.fyporbit.app.core.security.SessionGuard;
 import com.fyporbit.app.data.model.Role;
 import com.fyporbit.app.data.model.User;
 import com.fyporbit.app.ui.auth.LoginActivity;
+import com.fyporbit.app.ui.widget.AuroraBackgroundView;
+import com.fyporbit.app.ui.widget.Motion;
 
 import java.util.Set;
 
@@ -51,6 +56,38 @@ public abstract class SecureActivity extends AppCompatActivity {
         if (!BuildConfig.DEBUG) {
             getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         }
+    }
+
+    // ---------- look & feel: every screen sits on the animated aurora ----------
+
+    @Override
+    public void setContentView(int layoutResID) {
+        FrameLayout root = auroraRoot();
+        getLayoutInflater().inflate(layoutResID, root, true);
+        super.setContentView(root);
+        Motion.makePressable(root);
+    }
+
+    @Override
+    public void setContentView(View view) {
+        setContentView(view, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    @Override
+    public void setContentView(View view, ViewGroup.LayoutParams params) {
+        FrameLayout root = auroraRoot();
+        root.addView(view, params);
+        super.setContentView(root);
+        Motion.makePressable(view);       // springy press on every button of the layout
+    }
+
+    /** A full-screen frame whose first (bottom) child is the aurora; the screen's layout goes on top. */
+    private FrameLayout auroraRoot() {
+        FrameLayout root = new FrameLayout(this);
+        root.addView(new AuroraBackgroundView(this), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        return root;
     }
 
     @Override

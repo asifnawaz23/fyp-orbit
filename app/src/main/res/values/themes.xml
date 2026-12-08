@@ -27,6 +27,26 @@
         <item name="textInputStyle">@style/Widget.FypOrbit.TextInput</item>
         <item name="materialCardViewStyle">@style/Widget.FypOrbit.GlassCard</item>
         <item name="snackbarStyle">@style/Widget.Material3.Snackbar</item>
+        <item name="android:windowAnimationStyle">@style/FypOrbit.ScreenTransitions</item>
+        <item name="chipStyle">@style/Widget.FypOrbit.Chip</item>
+    </style>
+
+    <!-- Frosted glass chips (archive filters, task filters). -->
+    <style name="Widget.FypOrbit.Chip" parent="Widget.Material3.Chip.Assist">
+        <item name="chipBackgroundColor">@color/glass_fill</item>
+        <item name="chipStrokeColor">@color/glass_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">14dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="closeIconTint">@color/text_secondary</item>
+    </style>
+
+    <!-- Every screen change: the new screen rises in, the old one sinks back (system animation scale applies). -->
+    <style name="FypOrbit.ScreenTransitions" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_close_exit</item>
     </style>
 
     <!-- Splash screen shown while a saved session is restored -->

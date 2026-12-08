@@ -190,6 +190,7 @@ public class ArchiveActivity extends RecordListActivity {
             public void onSuccess(Boolean created) {
                 archiving = false;
                 header.archiveButton.setEnabled(true);
+                if (created) com.fyporbit.app.ui.widget.ConfettiView.celebrate(ArchiveActivity.this);
                 toast(getString(created ? R.string.archive_added : R.string.archive_already, p.getTitle()));
             }
 

@@ -49,16 +49,17 @@ public class OrbitView extends View {
     private final float[] radius;
     private final float[] height;
     private final float[] speed;
-    private final boolean[] accent;
+    private final byte[] tone;            // 0 = base colour, 1 = accent, 2 = second accent
     // per-frame projected points, split into buckets for batched drawPoints()
-    private final float[][] bucketPoints = new float[BUCKETS * 2][];
-    private final int[] bucketCount = new int[BUCKETS * 2];
+    private static final int TONES = 3;
+    private final float[][] bucketPoints = new float[BUCKETS * TONES][];
+    private final int[] bucketCount = new int[BUCKETS * TONES];
 
     private final Paint pointPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint activePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int particleColor;
-    private final int accentColor;
+    private final int[] toneColor = new int[TONES];
     private final float density;
     private final float centerYFraction;
     private final float centerXFraction;
@@ -90,14 +91,15 @@ public class OrbitView extends View {
         a.recycle();
 
         particleColor = ContextCompat.getColor(context, R.color.particle);
-        accentColor = ContextCompat.getColor(context, R.color.particle_accent);
+        toneColor[1] = ContextCompat.getColor(context, R.color.particle_accent);
+        toneColor[2] = ContextCompat.getColor(context, R.color.particle_accent2);
         student = showStudent ? ContextCompat.getDrawable(context, R.drawable.ic_student) : null;
 
         angle = new float[count];
         radius = new float[count];
         height = new float[count];
         speed = new float[count];
-        accent = new boolean[count];
+        tone = new byte[count];
         Random r = new Random(7); // fixed seed: same "galaxy" every time, no jumps on resize
         for (int i = 0; i < count; i++) {
             angle[i] = (float) (r.nextFloat() * Math.PI * 2);
@@ -106,9 +108,10 @@ public class OrbitView extends View {
             radius[i] = Math.max(0.55f, Math.min(1.15f, 0.84f + g));
             height[i] = (float) (r.nextGaussian() * 0.05);
             speed[i] = 0.08f + r.nextFloat() * 0.06f;
-            accent[i] = r.nextFloat() < 0.32f;
+            float pick = r.nextFloat();
+            tone[i] = (byte) (pick < 0.22f ? 1 : pick < 0.38f ? 2 : 0);   // ~22% pink, ~16% cyan
         }
-        for (int b = 0; b < BUCKETS * 2; b++) bucketPoints[b] = new float[count * 2];
+        for (int b = 0; b < BUCKETS * TONES; b++) bucketPoints[b] = new float[count * 2];
 
         pointPaint.setStrokeCap(Paint.Cap.ROUND);
         labelPaint.setTypeface(Typeface.MONOSPACE);
@@ -152,7 +155,7 @@ public class OrbitView extends View {
         float cosT = (float) Math.cos(tilt);
         float sinT = (float) Math.sin(tilt);
 
-        for (int b = 0; b < BUCKETS * 2; b++) bucketCount[b] = 0;
+        for (int b = 0; b < BUCKETS * TONES; b++) bucketCount[b] = 0;
         int n = angle.length;
         for (int i = 0; i < n; i++) {
             float th = angle[i] + speed[i] * t;
@@ -164,7 +167,7 @@ public class OrbitView extends View {
             float z2 = y * sinT + z * cosT;
             float p = FOCAL / (FOCAL - z2);              // perspective factor
             int bucket = Math.max(0, Math.min(BUCKETS - 1, (int) ((p - 0.78f) / 0.09f)));
-            int slot = (accent[i] ? BUCKETS : 0) + bucket;
+            int slot = tone[i] * BUCKETS + bucket;
             int k = bucketCount[slot];
             bucketPoints[slot][k] = cx + x * ringRadius * p;
             bucketPoints[slot][k + 1] = cy + y2 * ringRadius * p;
@@ -179,11 +182,11 @@ public class OrbitView extends View {
             student.draw(canvas);
         }
 
-        for (int slot = 0; slot < BUCKETS * 2; slot++) {
+        for (int slot = 0; slot < BUCKETS * TONES; slot++) {
             if (bucketCount[slot] == 0) continue;
             int bucket = slot % BUCKETS;
-            boolean isAccent = slot >= BUCKETS;
-            pointPaint.setColor(isAccent ? accentColor : particleColor);
+            int toneIndex = slot / BUCKETS;
+            pointPaint.setColor(toneIndex == 0 ? particleColor : toneColor[toneIndex]);
             pointPaint.setAlpha(110 + bucket * 25);
             pointPaint.setStrokeWidth((0.7f + bucket * 0.2f) * density);
             canvas.drawPoints(bucketPoints[slot], 0, bucketCount[slot], pointPaint);

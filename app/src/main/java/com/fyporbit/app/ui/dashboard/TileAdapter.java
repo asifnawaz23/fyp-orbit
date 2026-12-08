@@ -21,6 +21,11 @@ public class TileAdapter extends RecyclerView.Adapter<TileAdapter.TileHolder> {
         void onTileClick(DashboardTile tile);
     }
 
+    /** Each tile gets its own vivid gradient circle (cycled by position) so the grid reads at a glance. */
+    private static final int[][] ICON_GRADIENTS = {
+            {R.color.tile_a1, R.color.tile_a2}, {R.color.tile_b1, R.color.tile_b2}, {R.color.tile_c1, R.color.tile_c2},
+            {R.color.tile_d1, R.color.tile_d2}, {R.color.tile_e1, R.color.tile_e2}, {R.color.tile_f1, R.color.tile_f2}};
+
     private final List<DashboardTile> tiles = new ArrayList<>();
     private final OnTileClick listener;
     private int animatedUpTo = -1;
@@ -54,6 +59,14 @@ public class TileAdapter extends RecyclerView.Adapter<TileAdapter.TileHolder> {
         b.tileTitle.setText(tile.getTitle());
         b.tileSubtitle.setText(tile.getSubtitle());
         android.content.Context ctx = b.getRoot().getContext();
+        int[] pair = ICON_GRADIENTS[position % ICON_GRADIENTS.length];
+        android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[]{ctx.getColor(pair[0]), ctx.getColor(pair[1])});
+        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        b.tileIcon.setBackground(circle);
+        androidx.core.widget.ImageViewCompat.setImageTintList(b.tileIcon,
+                android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE));
         if (tile.isAvailable()) {
             b.tileBadge.setText(R.string.tile_open);
             b.tileBadge.setTextColor(ctx.getColor(R.color.status_success));
@@ -67,6 +80,7 @@ public class TileAdapter extends RecyclerView.Adapter<TileAdapter.TileHolder> {
                     + ". Arrives in phase " + tile.getArrivesIn());
         }
         b.getRoot().setOnClickListener(v -> {
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
             int current = holder.getBindingAdapterPosition();
             if (current != RecyclerView.NO_POSITION) listener.onTileClick(tiles.get(current));
         });

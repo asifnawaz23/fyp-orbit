@@ -141,6 +141,7 @@ public class WelcomeActivity extends SecureActivity {
         long wait = motion ? SHOW_MILLIS : 600L;
         if (motion) {
             Motion.flyIn(binding.headline, 150);
+            Motion.flowingGradientText(binding.headline, getColor(R.color.grad_start), getColor(R.color.grad_mid), getColor(R.color.orbit_cyan));
             Motion.flyIn(binding.brand, 0);
             ObjectAnimator.ofInt(binding.progress, "progress", 0, 100).setDuration(wait).start();
         } else {

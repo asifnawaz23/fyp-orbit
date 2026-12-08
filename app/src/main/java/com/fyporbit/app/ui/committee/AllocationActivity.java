@@ -159,6 +159,7 @@ public class AllocationActivity extends RecordListActivity {
             public void onSuccess(Void unused) {
                 busy = false;
                 rebuild();
+                com.fyporbit.app.ui.widget.ConfettiView.celebrate(AllocationActivity.this);
                 toast(getString(R.string.allocation_done, o.getName(), g.getName()));
             }
 

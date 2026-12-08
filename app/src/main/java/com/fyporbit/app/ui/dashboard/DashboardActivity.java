@@ -69,6 +69,7 @@ public class DashboardActivity extends SecureActivity {
         if (user == null) return; // SecureActivity.onResume sends the user to login
         binding.avatar.setText(user.getInitials());
         binding.greeting.setText(getString(R.string.dashboard_greeting, timeOfDay(), user.getFirstName()));
+        Motion.flowingGradientText(binding.greeting, getColor(R.color.grad_start), getColor(R.color.grad_mid), getColor(R.color.orbit_cyan));
         binding.roleChip.setText(getString(R.string.dashboard_role_line, user.getRole().getDisplayName().toUpperCase(java.util.Locale.ROOT)));
         binding.focusLine.setText(user.getFocusLine());
         binding.emailLine.setText(user.getEmail());

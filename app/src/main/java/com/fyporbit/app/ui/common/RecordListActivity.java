@@ -6,6 +6,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.fyporbit.app.R;
 import com.fyporbit.app.databinding.ActivityRecordListBinding;
 import com.fyporbit.app.ui.base.SecureActivity;
 import com.google.android.material.snackbar.Snackbar;
@@ -46,6 +47,7 @@ public abstract class RecordListActivity extends SecureActivity implements Recor
         adapter = new RecordAdapter(this);
         binding.list.setLayoutManager(new LinearLayoutManager(this));
         binding.list.setAdapter(adapter);
+        binding.list.setLayoutAnimation(android.view.animation.AnimationUtils.loadLayoutAnimation(this, R.anim.layout_rise_in));
         binding.progress.setVisibility(View.VISIBLE);
         if (currentUser() != null) startLoading();
     }
@@ -55,6 +57,8 @@ public abstract class RecordListActivity extends SecureActivity implements Recor
         binding.headerSlot.removeAllViews();
         binding.headerSlot.addView(header);
         binding.headerSlot.setVisibility(View.VISIBLE);
+        com.fyporbit.app.ui.widget.Motion.makePressable(header);
+        com.fyporbit.app.ui.widget.Motion.riseIn(header, 0);
     }
 
     protected void showItems(List<RecordItem> items) {
@@ -63,7 +67,11 @@ public abstract class RecordListActivity extends SecureActivity implements Recor
         binding.emptyText.setText(emptyText());
         binding.emptyText.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         binding.count.setText(items.size() == 1 ? "1 record" : items.size() + " records");
+        boolean firstFill = adapter.getItemCount() == 0 && !items.isEmpty();
         adapter.submitList(items);
+        if (firstFill && com.fyporbit.app.ui.widget.MotionPrefs.animationsEnabled(this)) {
+            binding.list.scheduleLayoutAnimation();   // rows rise in one after another
+        }
     }
 
     protected void showError(String message) {

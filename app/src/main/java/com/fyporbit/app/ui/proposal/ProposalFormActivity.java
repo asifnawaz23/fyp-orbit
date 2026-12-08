@@ -182,7 +182,8 @@ public class ProposalFormActivity extends SecureActivity {
                 break;
             case SUCCESS:
                 Snackbar.make(binding.getRoot(), String.valueOf(s.getMessage()), Snackbar.LENGTH_SHORT).show();
-                binding.getRoot().postDelayed(this::finish, 900);
+                com.fyporbit.app.ui.widget.ConfettiView.celebrate(this);
+                binding.getRoot().postDelayed(this::finish, 1500);
                 break;
             default:
                 break;

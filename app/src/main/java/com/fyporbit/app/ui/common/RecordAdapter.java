@@ -41,7 +41,9 @@ public class RecordAdapter extends ListAdapter<RecordItem, RecordAdapter.Holder>
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new Holder(ItemRecordBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        ItemRecordBinding b = ItemRecordBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        com.fyporbit.app.ui.widget.Motion.makePressable(b.getRoot());   // springy row action buttons
+        return new Holder(b);
     }
 
     @Override

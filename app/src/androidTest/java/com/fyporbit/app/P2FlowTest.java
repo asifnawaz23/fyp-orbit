@@ -94,6 +94,8 @@ public class P2FlowTest {
         assumeTrue("Runs only against the local emulator", BuildConfig.USE_FIREBASE_EMULATOR);
         Context ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
         sl = ServiceLocator.get(ctx);
+        // own supervisor with 3 free slots: the test never depends on the seeded supervisors' load
+        TestSupervisors.Made made = TestSupervisors.fresh(sl, "Mobile Applications");
 
         // --- two unrelated new students; A creates, B joins (retry is idempotent) ---
         User studentB = signUp("Bilal Test");
@@ -163,15 +165,14 @@ public class P2FlowTest {
         List<SupervisorOption> options = opts.get();
         os.cancel();
         SupervisorOption chosen = null;
-        for (SupervisorOption o : options) if (o.canTakeGroup() && isSeededSupervisor(o)) chosen = o; // P4FlowTest adds approved teachers we cannot sign in as
-        assumeTrue("Every seeded supervisor is full; re-seed the emulator to repeat this step", chosen != null);
+        for (SupervisorOption o : options) if (o.getUid().equals(made.uid)) chosen = o;
+        assertTrue("the new supervisor is listed with free capacity", chosen != null && chosen.canTakeGroup());
         Await<Void> assigned = new Await<>();
         sl.allocationRepository().assign(gid, chosen.getUid(), chosen.getName(), assigned);
         assigned.get();
 
         // --- supervisor sees the group ---
-        User supervisor = signIn("supervisor1@example.edu", DEV_PASSWORD);
-        if (!supervisor.getUid().equals(chosen.getUid())) supervisor = signIn("supervisor2@example.edu", DEV_PASSWORD);
+        User supervisor = signIn(made.email, TestSupervisors.PASSWORD);
         assertEquals(chosen.getUid(), supervisor.getUid());
         Await<List<Group>> mine = new Await<>();
         Subscription ms = sl.groupRepository().observeSupervisedGroups(supervisor.getUid(), mine);
@@ -183,8 +184,4 @@ public class P2FlowTest {
         sl.authRepository().signOut();
     }
 
-    /** Only the two seeded supervisors have a known password; staff approved by other tests are skipped. */
-    private static boolean isSeededSupervisor(SupervisorOption o) {
-        return "Dr. Usman Tariq".equals(o.getName()) || "Ms. Hina Raza".equals(o.getName());
-    }
 }
