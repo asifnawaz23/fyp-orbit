@@ -39,6 +39,11 @@ own "remove animations" setting.
 |---|---|---|---|---|---|---|---|---|---|---|
 | <img src="docs/screenshots/p6-radar-light.png" width="110"> | <img src="docs/screenshots/assistant-roman-urdu.png" width="110"> | <img src="docs/screenshots/assistant-deadlines.png" width="110"> | <img src="docs/screenshots/chat-redesign.png" width="110"> | <img src="docs/screenshots/p6-defense-schedule.png" width="110"> | <img src="docs/screenshots/p6-grade-sheet.png" width="110"> | <img src="docs/screenshots/p6-results.png" width="110"> | <img src="docs/screenshots/p6-readiness-badges.png" width="110"> | <img src="docs/screenshots/p6-grades.png" width="110"> | <img src="docs/screenshots/p6-supervisor-triage.png" width="110"> | <img src="docs/screenshots/p6-fair-share.png" width="110"> |
 
+### Viva Coach, Help Desk, Auto Planner (Infinix phone)
+| Viva Coach feedback | Help Desk (supervisor) | Help Desk (student fixed a to-do) | Auto Planner |
+|---|---|---|---|
+| <img src="docs/screenshots/viva-coach-feedback.png" width="150"> | <img src="docs/screenshots/help-desk-supervisor.png" width="150"> | <img src="docs/screenshots/help-desk-student-fixed.png" width="150"> | <img src="docs/screenshots/auto-planner.png" width="150"> |
+
 ## More screens (physical phone Infinix X625C, Android 9 · fictional data)
 Layouts are current; these were captured just before the Aurora colour update (flat background, black buttons).
 

@@ -68,7 +68,8 @@ Planner uses the scheduled defense date; before one exists the group picks a tar
 | Rules | `cd tools\rules-tests; npm test` | 45/45 PASS (`HELP ×3`: stuck, extension + deadline move, to-do cycle) |
 | Lint | `.\gradlew.bat lintDebug` | No issues |
 | Build | `.\gradlew.bat assembleDebug` | BUILD SUCCESSFUL |
-| Device | Phone / emulator | **Pending**: the Auth and Storage emulators were down, so no sign-in was possible (see TEST_RESULTS.md) |
+| Device | Infinix X625C (Android 9), emulators restarted + re-seeded | PASS by hand: Viva typed answers (weak 4% with hedge tips and follow-up, strong 92% Panel-ready); Help Desk stuck → resolved, Hamza's extension approved by Amna and the task moved Dec 7 ➡️ Dec 12 under the real rules, to-do marked fixed; supervisor list shows "🆘 2 in Help Desk"; Planner shows a held defense. Speech: opens Google speech but the phone was offline → **Pending** |
+| Fixes found on the phone | | The phone's font drew "→" as "'n" → arrows changed to ➡️/👉; Help Desk buttons not centred → fixed; Viva restarted on rotation → kept on rotation; Planner said "pick a future date" for a held defense → "🎓 Defense done" |
 
 Limitations: answer coaching is keyword-based (it cannot judge whether an explanation is *correct*, only whether it covers
 the project's key points and sounds confident); speech needs the phone's recognizer (usually online); viva history is

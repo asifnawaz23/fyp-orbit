@@ -153,6 +153,11 @@ public class PlannerActivity extends SecureActivity {
             default: color = R.color.text_primary;
         }
         binding.headline.setTextColor(getColor(color));
+        if (defense != null && f.verdict == AutoPlanner.Verdict.PAST) {   // a held defense is not a missed deadline
+            binding.headline.setText(R.string.planner_defense_held);
+            binding.headline.setTextColor(getColor(R.color.status_success));
+            binding.detail.setText(R.string.planner_defense_held_detail);
+        }
 
         boolean showPace = f.neededPerWeek > 0;
         binding.paceBar.setVisibility(showPace ? View.VISIBLE : View.GONE);

@@ -177,7 +177,7 @@ public final class AssistantEngine {
                 return new Reply("group", "Create a group for an invite code, or join with one. Max 4.",
                         new Action("Group & Proposal", Module.GROUP_AND_PROPOSAL));
             case ATTENDANCE:
-                return new Reply("attendance", "Open the live meeting → Scan attendance QR. 📷",
+                return new Reply("attendance", "Open the live meeting ➡️ Scan attendance QR. 📷",
                         new Action("Meetings", Module.MEETINGS));
             case MEETING:
                 return new Reply("meeting", "Countdown, Join call and Remind me are in Meetings. 📅",
@@ -206,7 +206,7 @@ public final class AssistantEngine {
                         : "No staff requests. ✅", new Action("Staff Requests", Module.STAFF_REQUESTS));
                 return new Reply("staff", "Teachers tap Request staff access on the sign-in page.");
             case PUBLISH:
-                if (c.role == Role.COORDINATOR) return new Reply("publish", "Grades & Reports → open a ready group → Publish. 📤",
+                if (c.role == Role.COORDINATOR) return new Reply("publish", "Grades & Reports ➡️ open a ready group ➡️ Publish. 📤",
                         new Action("Grades & Reports", Module.GRADES));
                 return new Reply("publish", "After publishing, download it from Results. 📄",
                         new Action("Results", Module.RESULTS));

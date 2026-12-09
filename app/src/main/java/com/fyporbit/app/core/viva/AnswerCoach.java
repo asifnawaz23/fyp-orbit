@@ -131,7 +131,7 @@ public final class AnswerCoach {
         else if (n > 150) tips.add("Too long. Keep it under a minute.");
         if (!reasoned) tips.add("Add a reason: \"…because …\"");
         if (hedges > 0) tips.add("Drop " + String.join(", ", hedgeWords) + ". Say it like you mean it.");
-        if (fillerRate > 3) tips.add(fillers + " fillers (" + String.join(", ", fillerWords) + "). Pause instead.");
+        if (fillerRate > 3) tips.add("Fillers: " + fillers + " (" + String.join(", ", fillerWords) + "). Pause instead.");
         if (wpm > 0 && wpm < 90) tips.add("A bit slow (" + wpm + " words/min). Aim for 110–150.");
         if (wpm > 170) tips.add("Too fast (" + wpm + " words/min). Slow down.");
         if (wpm >= 90 && wpm <= 170) strengths.add("Good pace (" + wpm + " words/min)");

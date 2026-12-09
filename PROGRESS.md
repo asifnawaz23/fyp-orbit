@@ -67,6 +67,8 @@ Next work: restart the Firebase emulators and re-run the full device suite on th
 | 2026-12-08 | P7 | TEST_RESULTS.md, VIVA.md, DEMO.md, showcase seed, handoffs, README links | Done | Teammate repeat-run Pending |
 | 2026-12-09 | UX | Long explanatory texts cut to short lines across the app (34 strings, insight cards, assistant replies, badges) | Done | — |
 | 2026-12-09 | + | Viva Coach, Help Desk, Auto Planner, Smart tools row | Built. Unit 123/123, rules 45/45 (HELP ×3), lint no issues, assembleDebug OK | Device check Pending (Auth/Storage emulators down) |
+| 2026-12-09 | Env | Emulators restarted (orphan Firestore process stopped with the user's OK), seed + showcase re-run | Done | — |
+| 2026-12-09 | + | Phone check of Viva Coach, Help Desk, Auto Planner on Infinix | PASS by hand (see TEST_RESULTS.md); 4 UI fixes; spoken answer Pending (phone offline) | Full device suite re-run Pending |
 
 Last working screen: student Results & Badges on the Infinix (76/90 A-).
 First failing check: full device suite on the phone while the Auth/Storage emulators were down (environment, not code).

@@ -18,6 +18,7 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | Infinix X625C (Android 9) | Login, P2, P3, P4, P5 | **5/5 pass** (0 skipped) | 2026-12-06 |
 | Pixel 7 emulator (Android 16) | Login, P2, P3, P4, P5 (P2/P3 with their own supervisors) | **5/5 pass** (0 skipped) | 2026-12-08 |
 | Pixel 7 emulator (Android 16) | P6FlowTest | **1/1 pass** | 2026-12-08 |
+| Infinix X625C (Android 9) | all 6 (re-run after the emulator restart) | **Pending** | |
 | Infinix X625C (Android 9) | all 6 | **Not valid: environment.** The Firebase CLI hosting the Auth and Storage emulators had stopped (Firestore kept running), so 5 tests failed with "UNKNOWN" at sign-in. **Re-run Pending** after restarting the emulators (see README → Setup) | 2026-12-08 |
 
 ### What the automated tests prove (selection)
@@ -43,7 +44,8 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | P5 Idea Lab / archive / insights | Infinix | Done |
 | P6 defense list, grade sheet 76/90 A-, PDF transcript opened | Infinix | Done (`docs/samples/transcript-orbit-coders.pdf`) |
 | Assistant, chat, radar, results (Aurora UI) | Pixel 7 emulator | Done |
-| Viva Coach (speech), Help Desk, Auto Planner on a phone | — | **Pending** (emulators must be restarted) |
+| Viva Coach (typed answers 4% → 92%, follow-up, next question), Help Desk (stuck → reply & resolve; Hamza's extension → Amna approves → task due Dec 7 ➡️ Dec 12 in Workspace; to-do → Sana marks fixed), supervisor list "🆘 2 in Help Desk", Auto Planner (held defense, 6 phases) | Infinix | Done 2026-12-09 (`docs/screenshots/viva-coach-feedback.png`, `help-desk-*.png`, `auto-planner.png`) |
+| Viva Coach spoken answer | Infinix | **Pending**: the Speak button opens Google speech, which needs internet (phone was offline) and a person speaking |
 | Proposal PDF picked through the phone's file picker | — | **Pending** |
 | Two-device Jitsi call | — | **Pending** (needs two phones) |
 | QR attendance scanned with the real camera | — | **Pending** |

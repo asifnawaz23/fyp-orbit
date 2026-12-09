@@ -240,6 +240,11 @@ public class HelpDeskActivity extends SecureActivity {
             b.setTextColor(getColor(R.color.text_primary));
             b.setAllCaps(false);
             b.setBackgroundResource(R.drawable.bg_pill);
+            b.setGravity(android.view.Gravity.CENTER);
+            b.setTextSize(13);
+            b.setMinHeight(0);
+            b.setMinimumHeight(0);
+            b.setPadding(8, 0, 8, 0);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
                     (int) (44 * getResources().getDisplayMetrics().density), 1f);
             lp.setMarginEnd((int) (8 * getResources().getDisplayMetrics().density));

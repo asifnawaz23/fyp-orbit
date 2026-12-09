@@ -24,7 +24,7 @@ public final class VivaQuestion {
     public final Category category;
     public final String text;
     public final List<KeyPoint> keyPoints;
-    /** A short skeleton the student can use to shape the answer ("Say: … → … → …"). */
+    /** A short skeleton the student can use to shape the answer ("Say: … ➡️ … ➡️ …"). */
     public final String outline;
     @Nullable public final String followUpTemplate;
 
@@ -44,6 +44,6 @@ public final class VivaQuestion {
                 ? "You didn't mention " + missed.label + ". Can you explain that part?"
                 : String.format(followUpTemplate, missed.label);
         return new VivaQuestion(id + "_fu", Category.FOLLOW_UP, t, Collections.singletonList(missed),
-                "Say: " + missed.label + " → why it matters in your project", null);
+                "Say: " + missed.label + " ➡️ why it matters in your project", null);
     }
 }
