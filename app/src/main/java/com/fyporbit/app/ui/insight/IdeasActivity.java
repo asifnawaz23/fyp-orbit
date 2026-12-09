@@ -133,7 +133,7 @@ public class IdeasActivity extends InsightScreenActivity {
         clearCards();
         if (archiveError != null) {
             addCard("ARCHIVE", "Past projects unavailable", archiveError
-                    + "\nIdeas below are not checked against the archive.", null, null);
+                    + "\nIdeas below are unchecked.", null, null);
         }
         if (r.ideaDomain != null) {
             List<String> lines = new ArrayList<>();
@@ -151,11 +151,10 @@ public class IdeasActivity extends InsightScreenActivity {
                 List<String> sl = new ArrayList<>();
                 for (SupervisorRecommender.PastSupervisor p : r.pastSupervisors) sl.add(p.name + " — " + p.reason());
                 addCard("SUPERVISORS WHO GUIDED SIMILAR WORK", r.pastSupervisors.get(0).name, bullets(sl),
-                        InsightSource.ON_DEVICE, "The committee assigns supervisors; this only shows past experience.");
+                        InsightSource.ON_DEVICE, null);
             }
         } else if (!idea.isEmpty()) {
-            addCard("YOUR IDEA", "Write a little more", "Describe the problem and your solution in at least "
-                    + MIN_IDEA_CHARS + " characters to check it against the archive.", null, null);
+            addCard("YOUR IDEA", "Write a little more", "Write at least " + MIN_IDEA_CHARS + " characters.", null, null);
         }
 
         List<String> pl = new ArrayList<>();

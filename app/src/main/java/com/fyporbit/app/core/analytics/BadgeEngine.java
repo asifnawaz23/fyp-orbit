@@ -48,15 +48,15 @@ public final class BadgeEngine {
         List<Badge> out = new ArrayList<>();
         boolean submitted = proposal != null;
         out.add(new Badge("launch", "🚀", "Launch", "Submitted your first proposal", submitted,
-                submitted ? "Done" : "Submit a proposal"));
+                submitted ? "Done" : "submit one"));
 
         boolean approved = proposal != null && proposal.getStatus() == ProposalStatus.APPROVED;
         boolean firstTry = approved && proposal.getCurrentRevision() == 1;
         out.add(new Badge("first_try", "🎯", "First-try approval", "Proposal approved at revision 1", firstTry,
-                firstTry ? "Done" : approved ? "Approved after revisions" : "Not approved yet"));
+                firstTry ? "Done" : approved ? "missed" : "pending"));
         boolean comeback = approved && proposal.getCurrentRevision() > 1;
         out.add(new Badge("comeback", "💪", "Comeback", "Approved after acting on remarks", comeback,
-                comeback ? "Done" : firstTry ? "Not needed: approved first time" : "After a revised proposal is approved"));
+                comeback ? "Done" : firstTry ? "not needed" : "pending"));
 
         int mineApproved = 0;
         int early = 0;
@@ -76,7 +76,7 @@ public final class BadgeEngine {
                 early >= EARLY_BIRD_TASKS, Math.min(early, EARLY_BIRD_TASKS) + "/" + EARLY_BIRD_TASKS));
         boolean onTrack = !tasks.isEmpty() && late == 0;
         out.add(new Badge("on_track", "🧭", "On track", "Your group has no late tasks", onTrack,
-                tasks.isEmpty() ? "No tasks yet" : late + " late now"));
+                tasks.isEmpty() ? "no tasks" : late + " late"));
 
         int done = 0;
         for (Milestone m : milestones) if (m.isDone()) done++;
@@ -87,7 +87,7 @@ public final class BadgeEngine {
                 readinessPercent + "%"));
         boolean distinction = publishedLetter != null && publishedLetter.startsWith("A");
         out.add(new Badge("distinction", "🏆", "Distinction", "Final grade A or A-", distinction,
-                publishedLetter == null ? "After results are published" : "Grade " + publishedLetter));
+                publishedLetter == null ? "after results" : publishedLetter));
         return out;
     }
 

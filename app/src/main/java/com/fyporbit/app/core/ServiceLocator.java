@@ -52,6 +52,7 @@ public final class ServiceLocator {
     private CommunicationRepository communicationRepository;
     private ArchiveRepository archiveRepository;
     private DefenseRepository defenseRepository;
+    private com.fyporbit.app.data.repository.SupportRepository supportRepository;
 
     private ServiceLocator(Context appContext) {
         sessionGuard = new SessionGuard(Clock.SYSTEM, BuildConfig.INACTIVITY_TIMEOUT_MS);
@@ -118,6 +119,13 @@ public final class ServiceLocator {
             archiveRepository = new FirestoreArchiveRepository(FirebaseFirestore.getInstance());
         }
         return archiveRepository;
+    }
+
+    public synchronized com.fyporbit.app.data.repository.SupportRepository supportRepository() {
+        if (supportRepository == null) {
+            supportRepository = new com.fyporbit.app.data.repository.FirestoreSupportRepository(FirebaseFirestore.getInstance());
+        }
+        return supportRepository;
     }
 
     public synchronized DefenseRepository defenseRepository() {

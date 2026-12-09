@@ -40,4 +40,5 @@ Accounts and password: `docs/DEMO_ACCOUNTS.md` and `tools/seed/seed-emulator.mjs
 | Archive and insights (P5) | `docs/handoff/p5-archive-insights.md` §5 |
 | Defense, grades, PDF (P6) | `docs/handoff/p6-defense-grading.md` §5 |
 | Assistant, radar, fair share, triage | `docs/handoff/assistant-and-student-tools.md` |
+| Viva Coach, Help Desk, Auto Planner | `docs/handoff/viva-helpdesk-planner.md` §5 |
 | Design, splash, animations | `docs/handoff/design-system.md` |

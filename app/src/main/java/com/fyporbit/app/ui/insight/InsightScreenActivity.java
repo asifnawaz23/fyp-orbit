@@ -101,7 +101,7 @@ public abstract class InsightScreenActivity extends SecureActivity {
                 ex.main().execute(() -> {
                     if (isFinishing() || isDestroyed() || mine != generation.get()) return;
                     showBusy(false);
-                    showError("Analysis failed on this phone. Manual review is not affected.");
+                    showError("Analysis failed. Manual review still works.");
                 });
                 return;
             }

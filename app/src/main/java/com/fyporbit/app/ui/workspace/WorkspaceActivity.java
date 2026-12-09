@@ -106,6 +106,14 @@ public class WorkspaceActivity extends SecureActivity {
             Group g = viewModel.getGroup().getValue();
             if (g != null) startActivity(MeetingsActivity.intent(this, g.getId()));
         });
+        binding.helpButton.setOnClickListener(v -> {
+            Group g = viewModel.getGroup().getValue();
+            if (g != null) startActivity(com.fyporbit.app.ui.help.HelpDeskActivity.intent(this, g.getId()));
+        });
+        binding.plannerButton.setOnClickListener(v -> {
+            Group g = viewModel.getGroup().getValue();
+            if (g != null) startActivity(com.fyporbit.app.ui.plan.PlannerActivity.intent(this, g.getId()));
+        });
 
         viewModel.getGroup().observe(this, this::renderGroup);
         viewModel.getNoGroup().observe(this, none -> binding.noGroupText.setVisibility(

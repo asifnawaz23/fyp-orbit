@@ -70,7 +70,7 @@ public final class ReadinessChecklist {
     public static Report evaluate(@Nullable Group group, @Nullable Proposal proposal, List<Task> tasks,
                                   List<Milestone> milestones, @Nullable Defense defense, long now) {
         List<Item> items = new ArrayList<>();
-        items.add(new Item("Group formed", group != null, "Create a group or join one with an invite code"));
+        items.add(new Item("Group formed", group != null, "Create or join a group"));
         boolean approved = proposal != null && proposal.getStatus() == ProposalStatus.APPROVED;
         items.add(new Item("Proposal approved", approved,
                 proposal == null ? "Submit your proposal" : "Answer the committee's remark and resubmit"));

@@ -212,8 +212,8 @@ public class P6AndFeaturesTest {
         assertEquals(50, r.shares.get(0).percent);
         assertEquals("Chand", r.shares.get(2).name);
         assertTrue(r.shares.get(2).low);
-        assertEquals("Below half of a fair share: Chand", r.verdict());
-        assertEquals("No approved work yet: shares appear after the first approval",
+        assertEquals("⚠ Low share: Chand", r.verdict());
+        assertEquals("No approved work yet",
                 ContributionMeter.evaluate(group(true).getMemberNames(), Collections.emptyList()).verdict());
     }
 
@@ -272,7 +272,7 @@ public class P6AndFeaturesTest {
         c.supervisorName = "Dr. Usman Tariq";
         c.radar = DeadlineRadar.scan("ayesha", Collections.singletonList(task("1", "ayesha", TaskStatus.OPEN, NOW + 2 * DAY, NOW)),
                 Collections.emptyList(), Collections.emptyList(), null, NOW);
-        assertEquals("Salam Ayesha! 👋 How may I help you? Ask about deadlines, your proposal, meetings, defense or results, in English or Roman Urdu.",
+        assertEquals("Salam Ayesha! 👋 How may I help you?",
                 AssistantEngine.greeting(c).text);
         AssistantEngine.Reply sup = AssistantEngine.reply("mera supervisor kon hai?", c);
         assertEquals("supervisor", sup.intent);
@@ -282,7 +282,7 @@ public class P6AndFeaturesTest {
         assertTrue(due.text.contains("Task 1 — in 2 days"));
         assertEquals(Module.WORKSPACE, due.actions.get(0).module);
         AssistantEngine.Reply result = AssistantEngine.reply("result kab aayega", c);
-        assertTrue(result.text.contains("not published yet"));
+        assertTrue(result.text.startsWith("Not published yet"));
         assertEquals("help", AssistantEngine.reply("blah blah", c).intent);
         assertEquals("thanks", AssistantEngine.reply("shukriya!", c).intent);
         assertEquals("greet", AssistantEngine.reply("hi", c).intent);
@@ -293,7 +293,7 @@ public class P6AndFeaturesTest {
         staff.pendingReviews = 3;
         staff.attentionGroup = "Workspace Test (High risk)";
         AssistantEngine.Reply r = AssistantEngine.reply("How many tasks wait for review?", staff);
-        assertEquals("3 submitted tasks are waiting for your review. Start with Workspace Test (High risk).", r.text);
+        assertEquals("📝 3 tasks to review. Start with Workspace Test (High risk).", r.text);
         assertFalse(AssistantEngine.suggestions(Role.COORDINATOR).isEmpty());
     }
 

@@ -118,8 +118,7 @@ public final class AssistantEngine {
     }
 
     public static Reply greeting(Context c) {
-        return new Reply("greet", "Salam" + (c.firstName.isEmpty() ? "" : " " + c.firstName) + "! 👋 How may I help you? "
-                + "Ask about deadlines, your proposal, meetings, defense or results, in English or Roman Urdu.");
+        return new Reply("greet", "Salam" + (c.firstName.isEmpty() ? "" : " " + c.firstName) + "! 👋 How may I help you?");
     }
 
     public static Reply reply(@Nullable String question, Context c) {
@@ -138,80 +137,78 @@ public final class AssistantEngine {
         boolean student = c.role == Role.STUDENT;
         switch (best) {
             case THANKS:
-                return new Reply("thanks", "Khushi hui! 😊 Anything else? Best of luck with your FYP.");
+                return new Reply("thanks", "Khushi hui! 😊");
             case GREET:
                 return greeting(c);
             case DEADLINE:
                 return student ? deadlines(c) : staffReviews(c);
             case SUPERVISOR:
-                if (!student) return new Reply("supervisor", "Supervisors are assigned by the committee in Allocation, within the cap of 3 groups each.",
+                if (!student) return new Reply("supervisor", "The committee assigns them in Allocation (max 3 groups each).",
                         new Action("Open Allocation", Module.ALLOCATION));
-                if (c.groupName == null) return new Reply("supervisor", "You are not in a group yet. Create or join one first; a supervisor is assigned after the committee approves your proposal.",
+                if (c.groupName == null) return new Reply("supervisor", "Join or create a group first. 👥",
                         new Action("Group & Proposal", Module.GROUP_AND_PROPOSAL));
                 return new Reply("supervisor", c.supervisorName == null
-                        ? "Your group " + c.groupName + " has no supervisor yet. The committee assigns one after your proposal is approved."
-                        : "Your supervisor is " + c.supervisorName + " (group " + c.groupName + "). You can message them in Group Chat.",
+                        ? "Your group " + c.groupName + " has no supervisor yet. It comes after approval."
+                        : "Your supervisor: " + c.supervisorName + " 👩‍🏫",
                         new Action("Group Chat", Module.CHAT));
             case DEFENSE:
-                if (!student) return new Reply("defense", "Open Defense Panels to see where you are on a panel and enter rubric marks after each defense.",
+                if (!student) return new Reply("defense", "Your panels and marking are in Defense Panels.",
                         new Action("Defense Panels", Module.PANELS));
                 return new Reply("defense", c.defenseSummary == null
-                        ? "Your defense is not scheduled yet. The coordinator schedules it near the end; check the readiness list meanwhile."
-                        : "Your defense: " + c.defenseSummary + ". Prepare a 10-minute demo and expect viva questions on your design choices.",
+                        ? "Not scheduled yet. Meanwhile check your readiness. 🛡️"
+                        : "🛡️ " + c.defenseSummary + ". Prepare a 10-min demo!",
                         new Action("Results & Readiness", Module.RESULTS));
             case RESULT:
-                if (!student) return new Reply("result", "Results are published by the coordinator from Grades & Reports once the panel and the supervisor have entered all marks.",
+                if (!student) return new Reply("result", "The coordinator publishes them from Grades & Reports.",
                         new Action("Grades & Reports", Module.GRADES));
                 return new Reply("result", c.resultSummary == null
-                        ? "Your results are not published yet. Unpublished marks stay hidden from students until the coordinator publishes them."
-                        : "Your published result: " + c.resultSummary + ". You can download the PDF transcript.",
+                        ? "Not published yet. 🔒"
+                        : "🎓 " + c.resultSummary,
                         new Action("Results", Module.RESULTS));
             case READY:
                 if (c.readinessPercent < 0) return new Reply("ready", "Readiness is tracked per student group.", new Action("Results & Readiness", Module.RESULTS));
-                return new Reply("ready", "You are " + c.readinessPercent + "% ready for your defense"
-                        + (c.readinessNext == null ? ". Everything is in place! 🛡️" : ". Next step: " + c.readinessNext + "."),
+                return new Reply("ready", "You are " + c.readinessPercent + "% ready"
+                        + (c.readinessNext == null ? ". All set! 🛡️" : ". Next: " + c.readinessNext + "."),
                         new Action("See checklist", Module.RESULTS));
             case PROPOSAL:
-                return new Reply("proposal", (c.proposalStatus == null ? "" : "Your proposal status: " + c.proposalStatus + ". ")
-                        + "To submit: Group & Proposal → Submit proposal → fill title, domain, problem, objectives, technologies, attach a PDF (optional). "
-                        + "If the committee requests changes, tap Revise: your edits become a new revision and the old one is kept.",
+                return new Reply("proposal", (c.proposalStatus == null ? "Fill the form and submit. 📄" : "Status: " + c.proposalStatus + (c.proposalStatus.startsWith("Changes") ? ". Tap Revise. ✍️" : ".")),
                         new Action("Group & Proposal", Module.GROUP_AND_PROPOSAL));
             case GROUP:
-                return new Reply("group", "Create a group to get a 6-character invite code, or join a friend's group with their code (max 4 members).",
+                return new Reply("group", "Create a group for an invite code, or join with one. Max 4.",
                         new Action("Group & Proposal", Module.GROUP_AND_PROPOSAL));
             case ATTENDANCE:
-                return new Reply("attendance", "During a live meeting your supervisor shows a QR code that changes every 30 seconds. Open the meeting and tap Scan attendance QR; scanning twice still counts once.",
+                return new Reply("attendance", "Open the live meeting → Scan attendance QR. 📷",
                         new Action("Meetings", Module.MEETINGS));
             case MEETING:
-                return new Reply("meeting", "Meetings show a live countdown, a Join call button (Jitsi) and Remind me. Supervisors schedule them from the group's workspace.",
+                return new Reply("meeting", "Countdown, Join call and Remind me are in Meetings. 📅",
                         new Action("Meetings", Module.MEETINGS));
             case IDEAS:
-                return new Reply("ideas", "Idea Lab suggests starter ideas that fit your skills and checks your own idea against past projects so you don't repeat one.",
+                return new Reply("ideas", "Try Idea Lab: ideas for your skills. 💡",
                         new Action("Idea Lab", Module.IDEAS));
             case SIMILAR:
                 return new Reply("similar", student
-                        ? "Use Idea Lab: write your idea and it shows the closest archived projects with a % and the shared words."
-                        : "Similarity Check compares a proposal with the archive (40% or more = near match) and explains each score.",
+                        ? "Write your idea in Idea Lab to see its closest past projects."
+                        : "Similarity Check shows near matches (40%+) with reasons.",
                         student ? new Action("Idea Lab", Module.IDEAS) : new Action("Similarity Check", Module.SIMILARITY));
             case ARCHIVE:
-                return new Reply("archive", "The Project Archive lists past projects; filter by year, domain, supervisor, language or technology.",
+                return new Reply("archive", "Past projects with filters are in the Archive. 🗂️",
                         new Action("Project Archive", Module.ARCHIVE));
             case REVIEW:
                 return staffReviews(c);
             case RISK:
                 return new Reply("risk", c.attentionGroup == null
-                        ? "Open Task Reviews: groups are sorted by risk (late tasks, late milestones, waiting reviews, quiet weeks)."
-                        : "Needs attention first: " + c.attentionGroup + ".",
+                        ? "Task Reviews lists the riskiest group first."
+                        : "First: " + c.attentionGroup,
                         new Action("Task Reviews", Module.TASKS));
             case STAFF:
                 if (c.role == Role.COORDINATOR) return new Reply("staff", c.pendingStaffRequests > 0
-                        ? c.pendingStaffRequests + " staff request" + (c.pendingStaffRequests == 1 ? " is" : "s are") + " waiting for you."
-                        : "No staff requests are waiting.", new Action("Staff Requests", Module.STAFF_REQUESTS));
-                return new Reply("staff", "Teachers register from the sign-in page with Request staff access; the coordinator approves the exact role requested.");
+                        ? c.pendingStaffRequests + " staff request" + (c.pendingStaffRequests == 1 ? " is" : "s are") + " waiting."
+                        : "No staff requests. ✅", new Action("Staff Requests", Module.STAFF_REQUESTS));
+                return new Reply("staff", "Teachers tap Request staff access on the sign-in page.");
             case PUBLISH:
-                if (c.role == Role.COORDINATOR) return new Reply("publish", "Grades & Reports: when a group shows Ready to publish, open it and tap Publish. You can export a results PDF or each group's transcript.",
+                if (c.role == Role.COORDINATOR) return new Reply("publish", "Grades & Reports → open a ready group → Publish. 📤",
                         new Action("Grades & Reports", Module.GRADES));
-                return new Reply("publish", "After the coordinator publishes your result, open Results to download your PDF transcript.",
+                return new Reply("publish", "After publishing, download it from Results. 📄",
                         new Action("Results", Module.RESULTS));
             default:
                 return fallback(c);
@@ -220,10 +217,10 @@ public final class AssistantEngine {
 
     private static Reply deadlines(Context c) {
         if (c.radar.isEmpty()) {
-            return new Reply("deadline", "Nothing is due in the next 7 days and nothing is late. 🎉 Good time to get ahead on your next task.",
+            return new Reply("deadline", "All clear this week! 🎉",
                     new Action("Workspace", Module.WORKSPACE));
         }
-        StringBuilder sb = new StringBuilder("Here is your week:");
+        StringBuilder sb = new StringBuilder("Your week 👇");
         int shown = 0;
         for (DeadlineRadar.Item i : c.radar) {
             if (shown++ == 5) break;
@@ -235,14 +232,13 @@ public final class AssistantEngine {
     private static Reply staffReviews(Context c) {
         if (c.pendingReviews < 0) return new Reply("review", "Open Task Reviews to see work waiting for your decision.",
                 new Action("Task Reviews", Module.TASKS));
-        return new Reply("review", c.pendingReviews == 0 ? "No submitted work is waiting for your review. 👍"
-                : c.pendingReviews + " submitted task" + (c.pendingReviews == 1 ? " is" : "s are") + " waiting for your review"
+        return new Reply("review", c.pendingReviews == 0 ? "Nothing to review. 👍"
+                : "📝 " + c.pendingReviews + (c.pendingReviews == 1 ? " task" : " tasks") + " to review"
                 + (c.attentionGroup == null ? "." : ". Start with " + c.attentionGroup + "."),
                 new Action("Task Reviews", Module.TASKS));
     }
 
     private static Reply fallback(Context c) {
-        return new Reply("help", "I can help with deadlines, your group and proposal, meetings and attendance, "
-                + "project ideas, similarity, your defense and results. Try one of the suggestions below.");
+        return new Reply("help", "I can help with deadlines, proposal, meetings, ideas, defense and results. Try a chip below 👇");
     }
 }

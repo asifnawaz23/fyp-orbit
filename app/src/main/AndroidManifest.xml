@@ -10,6 +10,16 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- allowBackup=false: profile data and sessions are never copied to cloud/ADB backups. -->
+    <!-- Viva Coach: find the phone's speech recognizer and text-to-speech engine (Android 11+ visibility) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".FypOrbitApp"
         android:allowBackup="false"
@@ -134,6 +144,12 @@
         <activity android:name=".ui.grading.PanelsActivity" android:exported="false" />
         <activity android:name=".ui.grading.GradesActivity" android:exported="false" />
         <activity android:name=".ui.grading.ResultsActivity" android:exported="false" />
+        <activity
+            android:name=".ui.viva.VivaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.help.HelpDeskActivity" android:exported="false" />
+        <activity android:name=".ui.plan.PlannerActivity" android:exported="false" />
         <activity android:name=".ui.grading.WorkloadActivity" android:exported="false" />
         <activity
             android:name=".ui.assistant.AssistantActivity"

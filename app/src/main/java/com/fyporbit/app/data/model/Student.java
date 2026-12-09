@@ -54,6 +54,9 @@ public class Student extends User {
         return Arrays.asList(
                 DashboardTile.ready(Module.GROUP_AND_PROPOSAL, "Group & Proposal", "Create or join, submit and revise", R.drawable.ic_tile_group),
                 DashboardTile.ready(Module.WORKSPACE, "Workspace", "Tasks, milestones and live progress", R.drawable.ic_tile_tasks),
+                DashboardTile.ready(Module.VIVA, "Viva Coach", "Practise your viva, by voice", R.drawable.ic_tile_ai),
+                DashboardTile.ready(Module.HELP_DESK, "Help Desk", "Stuck? Need time? To-dos", R.drawable.ic_tile_chat),
+                DashboardTile.ready(Module.PLANNER, "Auto Planner", "Roadmap to your defense", R.drawable.ic_tile_calendar),
                 DashboardTile.ready(Module.MEETINGS, "Meetings", "Join calls and check in by QR", R.drawable.ic_tile_meeting),
                 DashboardTile.ready(Module.CHAT, "Group Chat", "Talk with members and supervisor", R.drawable.ic_tile_chat),
                 DashboardTile.ready(Module.IDEAS, "Idea Lab", "Check your idea, get starter ideas", R.drawable.ic_tile_ai),

@@ -215,6 +215,18 @@ service cloud.firestore {
             && strLen(request.resource.data.reviewRemark, 0, 1000)
             && (request.resource.data.status == 'approved' || request.resource.data.reviewRemark.size() > 0));
 
+        // Help Desk: the supervisor moves a deadline only in the same write that approves that task's
+        // extension request, and only to the requested date.
+        allow update: if supervises(gid)
+          && onlyChanged(['dueAt', 'extensionId', 'updatedAt'])
+          && resource.data.status != 'approved'
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.dueAt > resource.data.dueAt
+          && getAfter(docPath('groups/' + gid + '/support/' + request.resource.data.extensionId)).data.kind == 'extension'
+          && getAfter(docPath('groups/' + gid + '/support/' + request.resource.data.extensionId)).data.status == 'approved'
+          && getAfter(docPath('groups/' + gid + '/support/' + request.resource.data.extensionId)).data.taskId == tid
+          && getAfter(docPath('groups/' + gid + '/support/' + request.resource.data.extensionId)).data.requestedDue == request.resource.data.dueAt;
+
         // Only an untouched task can be removed (by a member or the supervisor).
         allow delete: if (isMemberOf(gid) || supervises(gid)) && resource.data.status == 'open';
       }
@@ -308,6 +320,63 @@ service cloud.firestore {
           // no update: a repeated scan cannot overwrite or duplicate the record
           allow update, delete: if false;
         }
+      }
+
+      // ---------- Help Desk: stuck / extension / to-do (see SupportPolicy.java) ----------
+      match /support/{sid} {
+        function base(kind) {
+          return request.resource.data.kind == kind
+            && request.resource.data.status == 'open'
+            && strLen(request.resource.data.text, 5, 500)
+            && request.resource.data.createdBy == uid()
+            && strLen(request.resource.data.createdByName, 1, 60)
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.updatedAt == request.time;
+        }
+        function step(keys, from, to) {
+          return onlyChanged(keys) && resource.data.status == from && request.resource.data.status == to
+            && request.resource.data.updatedAt == request.time;
+        }
+        allow read: if canSeeGroup(gid);
+        allow create: if
+          (isMemberOf(gid) && request.resource.data.keys().hasOnly(['kind', 'status', 'text', 'createdBy',
+               'createdByName', 'createdAt', 'updatedAt']) && base('stuck'))
+          || (isMemberOf(gid) && request.resource.data.keys().hasOnly(['kind', 'status', 'text', 'createdBy',
+               'createdByName', 'createdAt', 'updatedAt', 'taskId', 'taskTitle', 'currentDue', 'requestedDue'])
+              && base('extension')
+              && exists(docPath('groups/' + gid + '/tasks/' + request.resource.data.taskId))
+              && request.resource.data.requestedDue is timestamp
+              && request.resource.data.requestedDue > request.resource.data.currentDue
+              && request.resource.data.requestedDue <= request.resource.data.currentDue + duration.value(14, 'd'))
+          || (supervises(gid) && request.resource.data.keys().hasOnly(['kind', 'status', 'text', 'createdBy',
+               'createdByName', 'createdAt', 'updatedAt']) && base('todo'));
+        allow update: if
+          // the student who was stuck says they solved it
+          (resource.data.kind == 'stuck' && isMemberOf(gid) && resource.data.createdBy == uid()
+            && step(['status', 'updatedAt', 'resolvedAt'], 'open', 'resolved')
+            && request.resource.data.resolvedAt == request.time)
+          // supervisor answers a stuck student
+          || (resource.data.kind == 'stuck' && supervises(gid)
+            && step(['status', 'updatedAt', 'resolvedAt', 'reply', 'replyByName'], 'open', 'resolved')
+            && strLen(request.resource.data.reply, 5, 500) && request.resource.data.resolvedAt == request.time)
+          // supervisor approves or rejects an extension (a reject needs a reason)
+          || (resource.data.kind == 'extension' && supervises(gid)
+            && onlyChanged(['status', 'updatedAt', 'resolvedAt', 'reply', 'replyByName'])
+            && resource.data.status == 'open' && request.resource.data.status in ['approved', 'rejected']
+            && request.resource.data.updatedAt == request.time && request.resource.data.resolvedAt == request.time
+            && (request.resource.data.status == 'approved' || strLen(request.resource.data.reply, 5, 500)))
+          // a member marks a to-do fixed, with a note
+          || (resource.data.kind == 'todo' && isMemberOf(gid)
+            && step(['status', 'updatedAt', 'fixNote'], 'open', 'fixed')
+            && strLen(request.resource.data.fixNote, 5, 500))
+          // supervisor verifies it, or reopens it with what is still missing
+          || (resource.data.kind == 'todo' && supervises(gid)
+            && step(['status', 'updatedAt', 'resolvedAt', 'reply', 'replyByName'], 'fixed', 'resolved')
+            && request.resource.data.resolvedAt == request.time)
+          || (resource.data.kind == 'todo' && supervises(gid)
+            && step(['status', 'updatedAt', 'reply', 'replyByName'], 'fixed', 'open')
+            && strLen(request.resource.data.reply, 5, 500));
+        allow delete: if false;
       }
 
       // ---------- weekly remarks (supervisor writes, immutable) ----------

@@ -89,6 +89,33 @@
                         android:text="@string/action_open_meetings" />
                 </LinearLayout>
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/helpButton"
+                        style="@style/Widget.FypOrbit.PillButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="@string/action_open_help" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/plannerButton"
+                        style="@style/Widget.FypOrbit.PillButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:minHeight="48dp"
+                        android:text="@string/action_open_planner" />
+                </LinearLayout>
+
                 <!-- Live progress -->
                 <com.fyporbit.app.ui.widget.TiltCardView
                     android:id="@+id/progressCard"

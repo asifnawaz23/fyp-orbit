@@ -88,11 +88,37 @@ public class DashboardActivity extends SecureActivity {
         binding.focusLine.setText(user.getFocusLine());
         binding.emailLine.setText(user.getEmail());
         adapter.submit(user.getDashboardTiles());
+        renderSmartTools(user.getRole());
         watchJourney(user);
         if (binding.headerCard.getTag() == null) {
             binding.headerCard.setTag("shown");
             Motion.flyIn(binding.greeting, 0);
             Motion.flyIn(binding.focusCard, 160);
+        }
+    }
+
+    /** One chip per problem-solving feature of this role; built once per role. */
+    private void renderSmartTools(Role role) {
+        if (role == binding.smartTools.getTag()) return;
+        binding.smartTools.setTag(role);
+        binding.smartTools.removeAllViews();
+        java.util.List<com.fyporbit.app.core.assistant.SmartTools.Tool> tools =
+                com.fyporbit.app.core.assistant.SmartTools.forRole(role);
+        int vis = tools.isEmpty() ? View.GONE : View.VISIBLE;
+        binding.smartLabel.setVisibility(vis);
+        binding.smartTools.setVisibility(vis);
+        int i = 0;
+        for (com.fyporbit.app.core.assistant.SmartTools.Tool t : tools) {
+            com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(this);
+            chip.setText(t.label);
+            chip.setOnClickListener(v -> {
+                Intent target = t.opensAssistant()
+                        ? new Intent(this, com.fyporbit.app.ui.assistant.AssistantActivity.class)
+                        : ModuleRouter.intentFor(this, t.module);
+                if (target != null) startActivity(target);
+            });
+            binding.smartTools.addView(chip);
+            Motion.riseIn(chip, i++);
         }
     }
 

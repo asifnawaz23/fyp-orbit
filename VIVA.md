@@ -25,6 +25,11 @@ More questions per feature are in each handoff (`docs/handoff/*.md`) and [docs/J
 17. **Unpublished grades student se kaise chhupe hain? (P6)** Draft `gradeSheets/` mein hai jo student nahi padh sakta; published copy `results/` sirf coordinator publish karta hai.
 18. **PDF kaise banti hai? (P6)** Android `PdfDocument` se, app ki private cache mein; FileProvider se read-only share. Koi library ya internet nahi.
 
+## New tools
+27. **Viva Coach AI hai?** Nahi: sawal apne proposal se, jawab rules se check (key points 55 + length 20 + reason 10 + confidence 15). `core/viva/AnswerCoach.java`.
+28. **Student apni deadline khud kyun nahi badal sakta?** Rules: sirf supervisor, aur sirf usi write mein approved extension ke saath (`getAfter`).
+29. **Planner late kaise batata hai?** 14 din ka pace vs bache tasks; defense se 3 din pehle ka deadline. `core/plan/AutoPlanner.java`.
+
 ## Concurrency (Java lab)
 19. **`Thread.stop()` kyun nahi?** Unsafe hai; `volatile` flag + `interrupt()` se thread khud saaf band hota hai (`PeriodicWorker.stopWorker()`).
 20. **`wait()` `while` mein kyun?** Spurious wakeup ya koi aur thread item pehle le le; condition dobara check hoti hai (`ChatOutbox.nextOrWait()`).

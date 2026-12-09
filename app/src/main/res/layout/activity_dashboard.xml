@@ -139,6 +139,31 @@
             </LinearLayout>
         </com.fyporbit.app.ui.widget.TiltCardView>
 
+        <!-- "Smart tools": one tap to each problem-solving feature (SmartTools.forRole) -->
+        <TextView
+            android:id="@+id/smartLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/smart_tools_label"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:clipToPadding="false"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/smartTools"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true" />
+        </HorizontalScrollView>
+
         <!-- Student "This week" radar: late work first, then the next 7 days (DeadlineRadar) -->
         <com.fyporbit.app.ui.widget.TiltCardView
             android:id="@+id/radarCard"

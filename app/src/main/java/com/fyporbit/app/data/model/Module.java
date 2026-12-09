@@ -29,5 +29,8 @@ public enum Module {
     ANNOUNCEMENTS,
     IDEAS,
     MATCHING,
-    PANELS
+    PANELS,
+    VIVA,
+    HELP_DESK,
+    PLANNER
 }

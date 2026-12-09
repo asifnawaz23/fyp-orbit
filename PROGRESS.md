@@ -65,6 +65,8 @@ Next work: restart the Firebase emulators and re-run the full device suite on th
 | 2026-12-08 | Fixes | Found during checks | Android `Locale.ROOT` printed months as "M12" → English month names; rubric order lost in Firestore maps → rubric order restored; radar readiness not refreshed when the proposal loaded → fixed | — |
 | 2026-12-08 | All | Full device suite on Infinix | **Not valid (environment)**: the Firebase CLI hosting Auth (9099) and Storage (9199) had stopped; only the Firestore process on 8080 kept running → 5 tests failed at sign-in with UNKNOWN. Restart the emulators, re-seed, re-run | Pending |
 | 2026-12-08 | P7 | TEST_RESULTS.md, VIVA.md, DEMO.md, showcase seed, handoffs, README links | Done | Teammate repeat-run Pending |
+| 2026-12-09 | UX | Long explanatory texts cut to short lines across the app (34 strings, insight cards, assistant replies, badges) | Done | — |
+| 2026-12-09 | + | Viva Coach, Help Desk, Auto Planner, Smart tools row | Built. Unit 123/123, rules 45/45 (HELP ×3), lint no issues, assembleDebug OK | Device check Pending (Auth/Storage emulators down) |
 
 Last working screen: student Results & Badges on the Infinix (76/90 A-).
 First failing check: full device suite on the phone while the Auth/Storage emulators were down (environment, not code).

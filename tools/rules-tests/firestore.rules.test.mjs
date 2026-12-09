@@ -763,3 +763,78 @@ test('P6 milestone marks: supervisor grades a done milestone 0-10; nobody else',
   await assertFails(updateDoc(doc(as('alice'), 'groups/w1/milestones/m1'), { score: 10, scoredAt: serverTimestamp() }));
   await assertFails(updateDoc(doc(as('sup2'), 'groups/w1/milestones/m1'), { score: 10, scoredAt: serverTimestamp() }));
 });
+
+// ================= Help Desk: stuck / extension / to-do =================
+
+const DAY = 86400000;
+const helpDoc = (by, kind, extra = {}) => ({
+  kind, status: 'open', text: 'Login crashes on Android 9', createdBy: by, createdByName: PEOPLE[by].name,
+  createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra,
+});
+const helpStep = (db, sid, data) =>
+  updateDoc(doc(db, `groups/w1/support/${sid}`), { updatedAt: serverTimestamp(), ...data });
+
+test('HELP stuck: member raises, outsider cannot; only the student or the supervisor closes it', async () => {
+  await workspaceGroup();
+  await assertSucceeds(setDoc(doc(as('alice'), 'groups/w1/support/s1'), helpDoc('alice', 'stuck')));
+  await assertFails(setDoc(doc(as('carol'), 'groups/w1/support/s2'), helpDoc('carol', 'stuck')));
+  await assertFails(setDoc(doc(as('bob'), 'groups/w1/support/s3'), helpDoc('alice', 'stuck')));      // impersonation
+  await assertFails(setDoc(doc(as('alice'), 'groups/w1/support/s4'), helpDoc('alice', 'todo')));     // students cannot add to-dos
+  await assertFails(getDoc(doc(as('carol'), 'groups/w1/support/s1')));
+  await assertFails(helpStep(as('bob'), 's1', { status: 'resolved', resolvedAt: serverTimestamp() })); // not Bob's
+  await assertFails(helpStep(as('sup1'), 's1', { status: 'resolved', resolvedAt: serverTimestamp(), reply: '', replyByName: 'x' }));
+  await assertSucceeds(helpStep(as('sup1'), 's1', { status: 'resolved', resolvedAt: serverTimestamp(),
+    reply: 'Check the null intent extra', replyByName: 'Dr. Usman Tariq' }));
+  await assertFails(helpStep(as('alice'), 's1', { status: 'open' }));                                  // closed stays closed
+});
+
+test('HELP extension: approval moves the deadline only to the requested date, in the same write', async () => {
+  await workspaceGroup();
+  const due = Timestamp.fromMillis(Date.now() + DAY);
+  const asked = Timestamp.fromMillis(Date.now() + 4 * DAY);
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'groups/w1/tasks/t1'), newTask('alice', 'alice', { dueAt: due }));
+  });
+  const ext = (extra) => helpDoc('alice', 'extension', { taskId: 't1', taskTitle: 'Design database',
+    currentDue: due, requestedDue: asked, ...extra });
+  await assertFails(setDoc(doc(as('alice'), 'groups/w1/support/x0'),
+    ext({ requestedDue: Timestamp.fromMillis(Date.now() + 30 * DAY) })));                               // > 14 days
+  await assertSucceeds(setDoc(doc(as('alice'), 'groups/w1/support/x1'), ext({})));
+  // the student cannot approve it, nor push their own deadline
+  await assertFails(helpStep(as('alice'), 'x1', { status: 'approved', resolvedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as('alice'), 'groups/w1/tasks/t1'), { dueAt: asked, updatedAt: serverTimestamp() }));
+  // the supervisor cannot move the deadline without approving, or further than asked
+  await assertFails(updateDoc(doc(as('sup1'), 'groups/w1/tasks/t1'),
+    { dueAt: asked, extensionId: 'x1', updatedAt: serverTimestamp() }));
+  const sdb = as('sup1');
+  const tooFar = writeBatch(sdb);
+  tooFar.update(doc(sdb, 'groups/w1/support/x1'), { status: 'approved', resolvedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  tooFar.update(doc(sdb, 'groups/w1/tasks/t1'), { dueAt: Timestamp.fromMillis(Date.now() + 9 * DAY), extensionId: 'x1', updatedAt: serverTimestamp() });
+  await assertFails(tooFar.commit());
+  const ok = writeBatch(sdb);
+  ok.update(doc(sdb, 'groups/w1/support/x1'), { status: 'approved', resolvedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  ok.update(doc(sdb, 'groups/w1/tasks/t1'), { dueAt: asked, extensionId: 'x1', updatedAt: serverTimestamp() });
+  await assertSucceeds(ok.commit());
+  const t = await getDoc(doc(as('alice'), 'groups/w1/tasks/t1'));
+  assert.equal(t.data().dueAt.toMillis(), asked.toMillis());
+  // a rejection needs a reason
+  await assertSucceeds(setDoc(doc(as('alice'), 'groups/w1/support/x2'), ext({ currentDue: asked,
+    requestedDue: Timestamp.fromMillis(asked.toMillis() + DAY) })));
+  await assertFails(helpStep(as('sup1'), 'x2', { status: 'rejected', resolvedAt: serverTimestamp() }));
+  await assertSucceeds(helpStep(as('sup1'), 'x2', { status: 'rejected', resolvedAt: serverTimestamp(),
+    reply: 'Demo is on Monday', replyByName: 'Dr. Usman Tariq' }));
+});
+
+test('HELP to-do: supervisor adds, group fixes with a note, supervisor verifies or reopens', async () => {
+  await workspaceGroup();
+  await assertSucceeds(setDoc(doc(as('sup1'), 'groups/w1/support/d1'), helpDoc('sup1', 'todo')));
+  await assertFails(helpStep(as('sup1'), 'd1', { status: 'resolved', resolvedAt: serverTimestamp() }));  // not fixed yet
+  await assertFails(helpStep(as('bob'), 'd1', { status: 'fixed' }));                                      // needs a note
+  await assertFails(helpStep(as('carol'), 'd1', { status: 'fixed', fixNote: 'Added validation' }));
+  await assertSucceeds(helpStep(as('bob'), 'd1', { status: 'fixed', fixNote: 'Added validation' }));
+  await assertFails(helpStep(as('bob'), 'd1', { status: 'resolved', resolvedAt: serverTimestamp() }));  // cannot verify own fix
+  await assertSucceeds(helpStep(as('sup1'), 'd1', { status: 'open', reply: 'Email field still empty-OK', replyByName: 'Dr. Usman Tariq' }));
+  await assertSucceeds(helpStep(as('alice'), 'd1', { status: 'fixed', fixNote: 'Email now required' }));
+  await assertSucceeds(helpStep(as('sup1'), 'd1', { status: 'resolved', resolvedAt: serverTimestamp(), reply: 'Good', replyByName: 'Dr. Usman Tariq' }));
+  await assertFails(deleteDoc(doc(as('sup1'), 'groups/w1/support/d1')));
+});

@@ -79,6 +79,12 @@ public final class ModuleRouter {
                 return new Intent(c, DefenseScheduleActivity.class);
             case GRADES:
                 return new Intent(c, GradesActivity.class);
+            case VIVA:
+                return new Intent(c, com.fyporbit.app.ui.viva.VivaActivity.class);
+            case HELP_DESK:
+                return com.fyporbit.app.ui.help.HelpDeskActivity.intent(c, null);
+            case PLANNER:
+                return com.fyporbit.app.ui.plan.PlannerActivity.intent(c, null);
             case RESULTS:
                 return new Intent(c, ResultsActivity.class);
             case WORKLOAD:

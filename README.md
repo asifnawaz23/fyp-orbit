@@ -6,8 +6,8 @@ group formation to defense and archive. Roles: Student, Committee, Supervisor, F
 **Status:** all phases **P0–P7 are built** on the local Firebase Emulator Suite: auth and five roles, groups and
 versioned proposals, workspace and live charts, chat/meetings/QR attendance, staff portal, archive with explained
 similarity and recommendations, **defense scheduling, rubric grading, publishing and PDF reports (P6)**, plus the
-**Orbit Assistant** chatbot, a this-week deadline radar, fair-share meter, supervisor risk triage, readiness checklist
-and badges, all in the animated "Aurora" UI. Evidence: [TEST_RESULTS.md](TEST_RESULTS.md) (110 unit, 42 rules, device
+**Orbit Assistant** chatbot, a **Viva Coach** (typed or spoken mock viva from your own proposal), a **Help Desk** (I'm stuck / deadline extensions / remark to-dos), an **Auto Planner** with a pace forecast, a this-week deadline radar, fair-share meter, supervisor risk triage, readiness checklist
+and badges, all in the animated "Aurora" UI. Evidence: [TEST_RESULTS.md](TEST_RESULTS.md) (123 unit, 45 rules, device
 tests per phase). Java lab topics: [docs/JAVA_LAB_CONCEPTS.md](docs/JAVA_LAB_CONCEPTS.md). Progress log: [PROGRESS.md](PROGRESS.md).
 
 | Document | Purpose |

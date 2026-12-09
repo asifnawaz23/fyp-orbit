@@ -194,7 +194,7 @@ public class MatchingActivity extends InsightScreenActivity {
         addCard("ADVISORY · GALE-SHAPLEY", p.waiting.size() + (p.waiting.size() == 1 ? " approved group waits · " : " approved groups wait · ")
                         + freeSlots + (freeSlots == 1 ? " free slot" : " free slots"),
                 getString(R.string.matching_explain), InsightSource.ON_DEVICE,
-                p.waiting.isEmpty() ? null : "Stable result: " + (p.stable ? "yes (no group and supervisor would both swap)" : "no"));
+                p.waiting.isEmpty() ? null : "Stable result: " + (p.stable ? "yes ✓" : "no"));
         for (Proposal pr : p.waiting) {
             String sup = p.result.assignment.get(pr.getId());
             if (sup == null) continue;
@@ -210,7 +210,7 @@ public class MatchingActivity extends InsightScreenActivity {
             List<String> names = new ArrayList<>();
             for (Proposal pr : p.waiting) if (p.result.unmatched.contains(pr.getId())) names.add(pr.getGroupName() + ": " + pr.getTitle());
             addCard("NOT MATCHED", names.size() + " group" + (names.size() == 1 ? "" : "s") + " without a free supervisor",
-                    bullets(names), null, "Add capacity or approve new supervisors, then assign in Allocation.");
+                    bullets(names), null, "Needs more free supervisors.");
         }
     }
 

@@ -173,9 +173,11 @@ public class ResultsActivity extends InsightScreenActivity {
 
         List<BadgeEngine.Badge> badges = BadgeEngine.evaluate(me.getUid(), proposal, tasks, milestones, ready.percent(),
                 result == null ? null : result.getLetter(), now);
+        // one short line per badge: earned first, locked ones show only their progress
         List<String> b = new ArrayList<>();
+        for (BadgeEngine.Badge x : badges) if (x.earned) b.add(x.emoji + "  " + x.title);
         for (BadgeEngine.Badge x : badges) {
-            b.add(x.emoji + "  " + x.title + (x.earned ? "  ✓" : "  (" + x.progress + ")") + "\n      " + x.description);
+            if (!x.earned) b.add("🔒  " + x.title + " · " + x.progress);
         }
         addCard(getString(R.string.results_badges_label), getString(R.string.results_badges_title,
                 BadgeEngine.earnedCount(badges), badges.size()), String.join("\n", b), null, null);

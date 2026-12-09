@@ -39,6 +39,9 @@ public class SupervisedGroupsActivity extends RecordListActivity {
     private Subscription groupSub = Subscription.NONE;
     private final Map<String, Subscription> taskSubs = new HashMap<>();
     private final Map<String, List<Task>> tasksByGroup = new HashMap<>();
+    // Help Desk: stuck students and requests waiting on this supervisor push a group up the list
+    private final Map<String, Subscription> supportSubs = new HashMap<>();
+    private final Map<String, List<com.fyporbit.app.data.model.SupportItem>> supportByGroup = new HashMap<>();
     private final List<Group> groups = new ArrayList<>();
     private HeaderBarChartBinding header;
 
@@ -95,10 +98,26 @@ public class SupervisedGroupsActivity extends RecordListActivity {
             if (!ids.contains(old)) {
                 taskSubs.remove(old).cancel();
                 tasksByGroup.remove(old);
+                Subscription ss = supportSubs.remove(old);
+                if (ss != null) ss.cancel();
+                supportByGroup.remove(old);
             }
         }
         for (String gid : ids) {
             if (taskSubs.containsKey(gid)) continue;
+            supportSubs.put(gid, ServiceLocator.get(this).supportRepository().observe(gid,
+                    new Callback<List<com.fyporbit.app.data.model.SupportItem>>() {
+                        @Override
+                        public void onSuccess(List<com.fyporbit.app.data.model.SupportItem> list) {
+                            supportByGroup.put(gid, list);
+                            rebuild();
+                        }
+
+                        @Override
+                        public void onError(AppError error) {
+                            // optional signal: the list still works without it
+                        }
+                    }));
             taskSubs.put(gid, ServiceLocator.get(this).workspaceRepository().observeTasks(gid, new Callback<List<Task>>() {
                 @Override
                 public void onSuccess(List<Task> list) {
@@ -137,12 +156,22 @@ public class SupervisedGroupsActivity extends RecordListActivity {
                     : risk.level == com.fyporbit.app.core.analytics.RiskTriage.Level.HIGH ? R.color.status_error
                     : risk.level == com.fyporbit.app.core.analytics.RiskTriage.Level.MEDIUM ? R.color.orbit_amber
                     : R.color.status_success;
-            String why = (toReview > 0 ? toReview + " to review · " : "") + risk.reason();
+            List<com.fyporbit.app.data.model.SupportItem> help = supportByGroup.containsKey(g.getId())
+                    ? supportByGroup.get(g.getId()) : new ArrayList<>();
+            int waiting = com.fyporbit.app.core.support.SupportPolicy.waitingOnSupervisor(help);
+            int urgent = com.fyporbit.app.core.support.SupportPolicy.urgentStuck(help, now);
+            int score = risk.score + waiting + 3 * urgent;
+            if (urgent > 0) {
+                status = "🆘 Stuck";
+                color = R.color.status_error;
+            }
+            String why = (waiting > 0 ? "🆘 " + waiting + " in Help Desk · " : "")
+                    + (toReview > 0 ? toReview + " to review · " : "") + risk.reason();
             RecordItem item = new RecordItem(g.getId(), g.getName(), String.join(", ", g.describeMembers()),
                     meta + "\n" + why, status, color, getString(R.string.action_open_proposal), true);
             int at = 0;                                   // highest risk first
-            while (at < scores.size() && scores.get(at) >= risk.score) at++;
-            scores.add(at, risk.score);
+            while (at < scores.size() && scores.get(at) >= score) at++;
+            scores.add(at, score);
             items.add(at, item);
         }
         if (header != null) header.barChart.setData(bars, getString(R.string.supervised_empty));
@@ -163,6 +192,7 @@ public class SupervisedGroupsActivity extends RecordListActivity {
     protected void onDestroy() {
         groupSub.cancel();
         for (Subscription s : taskSubs.values()) s.cancel();
+        for (Subscription s : supportSubs.values()) s.cancel();
         super.onDestroy();
     }
 }

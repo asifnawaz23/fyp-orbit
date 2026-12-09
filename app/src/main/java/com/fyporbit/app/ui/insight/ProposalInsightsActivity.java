@@ -176,11 +176,11 @@ public class ProposalInsightsActivity extends InsightScreenActivity {
 
         if (archiveError != null) {
             addCard("SIMILARITY", "Archive unavailable", "Similarity was skipped: " + archiveError
-                    + "\nReview the proposal manually; the decision buttons do not depend on this check.", null, null);
+                    + "\nReview manually.", null, null);
         } else if (a.similar.isEmpty() || a.similar.get(0).level == SimilarityChecker.Level.UNRELATED) {
             addCard("SIMILARITY", "No close match in " + archive.size() + " archived projects",
                     a.similar.isEmpty() ? "" : "Closest: " + a.similar.get(0).project.getTitle() + " · " + a.similar.get(0).reason(),
-                    InsightSource.ON_DEVICE, "Near match: 40% or more · related: 15% or more");
+                    InsightSource.ON_DEVICE, "Near match ≥ 40%");
         } else {
             SimilarityChecker.Result top = a.similar.get(0);
             List<String> lines = new ArrayList<>();
@@ -189,7 +189,7 @@ public class ProposalInsightsActivity extends InsightScreenActivity {
             }
             addCard("SIMILARITY", top.level.label + ": " + top.percent() + "% with \"" + top.project.getTitle() + "\"",
                     bullets(lines), InsightSource.ON_DEVICE,
-                    "Evidence for the committee, not an automatic rejection. Near match: 40% or more.");
+                    "Evidence, not a verdict");
         }
 
         if (optionsError != null) {
@@ -205,7 +205,7 @@ public class ProposalInsightsActivity extends InsightScreenActivity {
                     ? "No supervisor with free capacity"
                     : "Best fit: " + a.supervisors.get(0).option.getName();
             addCard("RECOMMENDED SUPERVISORS", head, bullets(lines), InsightSource.ON_DEVICE,
-                    "Score = 60% expertise + 25% past projects in this domain + 15% free slots. Assign in Allocation.");
+                    "60% expertise · 25% history · 15% free slots");
         }
     }
 

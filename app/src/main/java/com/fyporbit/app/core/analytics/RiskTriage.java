@@ -73,7 +73,7 @@ public final class RiskTriage {
         }
         if (waiting > 0) {
             score += waiting;
-            reasons.add(waiting + " waiting for your review");
+            reasons.add(waiting + " to review");
         }
         if (!tasks.isEmpty() && lastActivity > 0 && now - lastActivity >= QUIET_DAYS * 86_400_000L) {
             score += 2;

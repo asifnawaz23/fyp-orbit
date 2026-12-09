@@ -6,8 +6,8 @@ package com.fyporbit.app.core.insight;
  * service (see AiGateway); this build has none configured.
  */
 public enum InsightSource {
-    ON_DEVICE("On-device analysis (TF-IDF + keyword rules). Not an AI model."),
-    TEMPLATE("Local idea catalogue + your skills. Not AI-generated."),
+    ON_DEVICE("⚙ On-device · not AI"),
+    TEMPLATE("💡 Starter idea · not AI"),
     AI_PROVIDER("AI provider response");
 
     public final String label;

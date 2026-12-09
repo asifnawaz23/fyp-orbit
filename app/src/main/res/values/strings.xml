@@ -15,7 +15,7 @@
 
     <!-- Sign up -->
     <string name="signup_title">Create student account</string>
-    <string name="signup_subtitle">Staff roles cannot be chosen here. They are assigned by the department.</string>
+    <string name="signup_subtitle">Students only. Staff use Request staff access.</string>
     <string name="label_full_name">Full name</string>
     <string name="label_confirm_password">Confirm password</string>
     <string name="action_create_account">Create account</string>
@@ -36,7 +36,7 @@
     <string name="tile_not_ready">%1$s is built in phase %2$s. It is not available yet.</string>
     <string name="cd_sign_out">Sign out</string>
     <string name="sign_out_title">Sign out?</string>
-    <string name="sign_out_message">Your session on this phone will end. Unsaved screens will be cleared.</string>
+    <string name="sign_out_message">You will need to sign in again.</string>
     <string name="action_sign_out">Sign out</string>
     <string name="action_cancel">Cancel</string>
 
@@ -51,7 +51,7 @@
     <!-- Group -->
     <string name="group_title">Group &amp; Proposal</string>
     <string name="group_create_label">CREATE A GROUP</string>
-    <string name="group_create_hint">You become the leader. Up to 4 members can join with your invite code.</string>
+    <string name="group_create_hint">You lead. Up to 4 members join with your code.</string>
     <string name="label_group_name">Group name</string>
     <string name="action_create_group">Create group</string>
     <string name="group_join_label">JOIN WITH AN INVITE CODE</string>
@@ -80,7 +80,7 @@
     <string name="label_proposal_title">Project title</string>
     <string name="label_domain">Domain</string>
     <string name="label_description">Problem and description</string>
-    <string name="helper_description">What problem, for whom, and how you will solve it (30+ characters)</string>
+    <string name="helper_description">Problem, for whom, and your solution</string>
     <string name="label_objectives">Objectives</string>
     <string name="label_technologies">Technologies</string>
     <string name="helper_technologies">Separate with commas, e.g. Java, Firebase, ML Kit</string>
@@ -104,15 +104,15 @@
     <string name="action_request_changes">Request changes</string>
     <string name="action_reject">Reject</string>
     <string name="review_confirm_title">%1$s?</string>
-    <string name="review_confirm_message">Your decision is saved against revision %1$d of \"%2$s\" and cannot be edited later.</string>
+    <string name="review_confirm_message">Final for revision %1$d of \"%2$s\".</string>
     <string name="queue_title">Review queue</string>
-    <string name="queue_intro">Submitted proposals waiting for a decision, oldest first. Updates live.</string>
+    <string name="queue_intro">Oldest first · live</string>
     <string name="queue_empty">Nothing to review. New submissions appear here instantly.</string>
     <string name="action_open_review">Review</string>
 
     <!-- Allocation -->
     <string name="allocation_title">Supervisor allocation</string>
-    <string name="allocation_intro">Approved groups. Each supervisor takes at most their cap (default 3).</string>
+    <string name="allocation_intro">Max 3 groups per supervisor</string>
     <string name="allocation_empty">No approved proposals yet.</string>
     <string name="action_assign">Assign</string>
     <string name="action_reassign">Reassign</string>
@@ -123,11 +123,11 @@
 
     <!-- Supervisor / faculty -->
     <string name="supervised_title">Assigned groups</string>
-    <string name="supervised_intro">Your groups compared live. Tap a group for its workspace; Proposal opens its proposal history.</string>
+    <string name="supervised_intro">Riskiest group first · tap to open</string>
     <string name="supervised_empty">No groups assigned yet.</string>
     <string name="action_open_proposal">Proposal</string>
     <string name="expertise_title">Expertise &amp; availability</string>
-    <string name="expertise_intro">The committee sees this when assigning supervisors. Your role and group limit are set by the department.</string>
+    <string name="expertise_intro">Helps the committee match you to groups.</string>
     <string name="label_expertise">Expertise areas</string>
     <string name="label_available">Available for new groups</string>
     <string name="expertise_saved">Profile saved</string>
@@ -204,8 +204,7 @@
     <string name="login_kicker">Your FYP companion</string>
     <string name="login_headline">From idea
 to defense.</string>
-    <string name="login_description">Form your group, ship your proposal, meet your
-supervisor and track every milestone, in one orbit.</string>
+    <string name="login_description">Group · proposal · supervisor · defense.\nAll in one orbit.</string>
     <string name="login_card_label">SIGN IN · ALL ROLES</string>
     <string name="action_staff_access">Teacher or faculty? Request staff access</string>
     <string name="cd_theme">Switch light or dark theme</string>
@@ -214,27 +213,23 @@ supervisor and track every milestone, in one orbit.</string>
     <string name="staff_kicker">STAFF PORTAL · TEACHERS &amp; FACULTY</string>
     <string name="staff_headline">Request
 staff access.</string>
-    <string name="staff_explain">Choose the role you need. Your account stays "pending" until the FYP coordinator approves it, so no one can give themselves supervisor or committee powers.</string>
+    <string name="staff_explain">Pick your role. The coordinator approves it.</string>
     <string name="label_staff_role">Role you need</string>
     <string name="label_staff_email">University email</string>
     <string name="label_department">Department</string>
     <string name="label_staff_id">Staff / employee ID (optional)</string>
     <string name="action_request_access">Send access request</string>
     <string name="staff_requests_title">Staff requests</string>
-    <string name="staff_requests_intro">Teachers waiting for access. Approve gives exactly the requested role.</string>
+    <string name="staff_requests_intro">Approve gives exactly the requested role</string>
     <string name="staff_requests_empty">No pending requests.</string>
     <string name="action_review_request">Review</string>
-    <string name="staff_review_message">Requested role: %1$s
-Department: %2$s
-Email: %3$s
-
-Check this person is real university staff before approving.</string>
+    <string name="staff_review_message">%1$s · %2$s\n%3$s\n\nReal university staff?</string>
     <string name="action_approve_as">Approve as %1$s</string>
     <string name="staff_approved">%1$s approved.</string>
     <string name="staff_rejected">%1$s rejected.</string>
     <string name="welcome_tap">tap to continue</string>
     <string name="login_headline_short">Welcome\nback.</string>
-    <string name="login_subtitle_short">Sign in with your university email. Students, supervisors, committee, faculty and the coordinator all use this one portal.</string>
+    <string name="login_subtitle_short">One login for every role.</string>
 
     <!-- P4 -->
     <string name="action_open_chat">Group chat</string>
@@ -243,10 +238,10 @@ Check this person is real university staff before approving.</string>
     <string name="chat_subtitle">Group of %1$d · plus supervisor</string>
     <string name="chat_hint">Message</string>
     <string name="chat_send">Send</string>
-    <string name="chat_empty">No messages yet. Say salam to your group.</string>
+    <string name="chat_empty">No messages yet.\nSay salam 👋</string>
     <string name="chat_sending">Sending %1$d…</string>
     <string name="meetings_title">Meetings</string>
-    <string name="meetings_intro">Upcoming first, then history with summaries. Tap one for the call, QR attendance and reminder.</string>
+    <string name="meetings_intro">Tap a meeting: call, QR attendance, reminder</string>
     <string name="meetings_empty">No meetings yet.</string>
     <string name="action_schedule_meeting">Schedule meeting</string>
     <string name="meeting_scheduled">Meeting scheduled.</string>
@@ -294,7 +289,7 @@ Check this person is real university staff before approving.</string>
 
     <!-- P5: archive, insights, trends, idea lab, advisory matching -->
     <string name="archive_title">Project Archive</string>
-    <string name="archive_intro">Finished projects from past years. Search, or filter by year, domain, supervisor, language and technology.</string>
+    <string name="archive_intro">Past projects · search and filter</string>
     <string name="archive_search_hint">Search title, topic or supervisor</string>
     <string name="archive_empty">No archived projects yet.</string>
     <string name="archive_no_match">Nothing matches these filters. Tap a filter to change it.</string>
@@ -307,28 +302,28 @@ Check this person is real university staff before approving.</string>
     <string name="archive_not_found">This project is not in the archive.</string>
     <string name="action_open_insights">Similarity and supervisor insights</string>
     <string name="insights_title">Proposal insights</string>
-    <string name="insights_intro">Explained suggestions for the committee. Each card shows its evidence and source. Decisions stay manual.</string>
+    <string name="insights_intro">Evidence for your decision</string>
     <string name="similarity_title">Similarity Check</string>
-    <string name="similarity_intro">Every proposal, waiting ones first. Open one to compare it with the archive and see supervisor fit.</string>
+    <string name="similarity_intro">Waiting proposals first</string>
     <string name="trends_title">Topic Trends</string>
-    <string name="trends_intro">Domains across archived projects and this year\'s live proposals.</string>
+    <string name="trends_intro">Which domains are hot</string>
     <string name="trends_chart_title">DOMAINS · TOTAL %1$d · %2$s</string>
     <string name="trends_rising">Rising: %1$s (+%2$d, %4$d to %3$d).</string>
     <string name="ideas_title">Idea Lab</string>
-    <string name="ideas_intro">Check your idea against past projects, learn from projects that used your skills and browse starter ideas.</string>
+    <string name="ideas_intro">Check your idea · get starter ideas</string>
     <string name="label_your_skills">Your skills</string>
     <string name="label_interest_domain">Domain of interest</string>
     <string name="label_idea_text">Your idea (optional)</string>
     <string name="helper_idea_text">Problem and solution in a few sentences</string>
     <string name="action_suggest">Check and suggest</string>
     <string name="matching_title">Advisory Matching</string>
-    <string name="matching_intro">Suggested supervisor for each approved group that has none yet.</string>
-    <string name="matching_explain">Groups propose to supervisors in order of fit; each supervisor keeps the best-fitting groups up to their free slots (Gale-Shapley). Nothing is assigned here: open Allocation to assign. The server still enforces the cap.</string>
+    <string name="matching_intro">Best supervisor for each waiting group</string>
+    <string name="matching_explain">Stable Gale-Shapley pairs. Suggestions only: assign in Allocation.</string>
     <string name="action_open_allocation">Open Allocation</string>
 
     <!-- P6: defense, grading, publishing, results, workload -->
     <string name="defense_title">Defense Schedule</string>
-    <string name="defense_intro">Every defense with its room and panel. Clashes are checked before saving and booked atomically.</string>
+    <string name="defense_intro">Clash-proof booking</string>
     <string name="defense_empty">No defenses scheduled yet.</string>
     <string name="action_schedule_defense">Schedule a defense</string>
     <string name="action_schedule_pdf">Export schedule PDF</string>
@@ -336,10 +331,10 @@ Check this person is real university staff before approving.</string>
     <string name="defense_status_held">Held</string>
     <string name="defense_status_upcoming">Upcoming</string>
     <string name="action_cancel_defense">Cancel defense</string>
-    <string name="defense_cancel_q">Cancel the defense of %1$s? Its room and panel slots become free again.</string>
+    <string name="defense_cancel_q">Cancel %1$s\'s defense? Slots become free.</string>
     <string name="action_keep">Keep</string>
     <string name="defense_cancelled">Defense cancelled. Slots freed.</string>
-    <string name="defense_nothing_to_schedule">Every approved group with a supervisor already has a defense.</string>
+    <string name="defense_nothing_to_schedule">All ready groups already have a defense.</string>
     <string name="defense_pick_group">Choose a group</string>
     <string name="defense_scheduled">Defense scheduled for %1$s</string>
     <string name="defense_no_clash">✓ No clash with other defenses</string>
@@ -354,7 +349,7 @@ Check this person is real university staff before approving.</string>
     <string name="grade_my_marks">YOUR RUBRIC MARKS (ONLY YOU CAN CHANGE THESE)</string>
     <string name="action_save_marks">Save my marks</string>
     <string name="grade_milestones">MILESTONE MARKS (SUPERVISOR)</string>
-    <string name="grade_milestones_hint">Add milestones in the group workspace; completed ones can be graded here.</string>
+    <string name="grade_milestones_hint">No milestones yet. Add them in the workspace.</string>
     <string name="action_save_milestone_marks">Save milestone marks</string>
     <string name="grade_milestone_pending">%1$s (complete it first)</string>
     <string name="grade_result">RESULT · LIVE</string>
@@ -374,11 +369,11 @@ Check this person is real university staff before approving.</string>
     <string name="action_transcript_pdf">Download PDF transcript</string>
     <string name="pdf_failed">Could not create the PDF. Try again.</string>
     <string name="panels_title">Defense Panels</string>
-    <string name="panels_intro">Defenses where you sit on the panel. Open one to enter your rubric marks.</string>
+    <string name="panels_intro">Tap a defense to give marks</string>
     <string name="panels_empty">You are not on any defense panel yet.</string>
     <string name="panels_status_grade">Grade now</string>
     <string name="grades_title">Grades &amp; Reports</string>
-    <string name="grades_intro">Open a group to check marks and publish. Students only ever see published results.</string>
+    <string name="grades_intro">Students see only published results</string>
     <string name="action_results_pdf">Export results PDF</string>
     <string name="grade_band">Grade %1$s</string>
     <string name="grades_chart_title">GRADE DISTRIBUTION · PUBLISHED %1$d</string>
@@ -386,24 +381,24 @@ Check this person is real university staff before approving.</string>
     <string name="grades_draft_hint">Draft: open to check marks</string>
     <string name="grades_status_draft">Draft</string>
     <string name="results_title">Results &amp; Badges</string>
-    <string name="results_intro">Your published result, defense details, how ready you are and the badges you earned.</string>
+    <string name="results_intro">Result · readiness · badges</string>
     <string name="results_label">RESULT</string>
     <string name="results_published_label">PUBLISHED RESULT</string>
     <string name="results_published_by">Published by %1$s</string>
     <string name="results_not_published">Not published yet</string>
-    <string name="results_not_published_body">Marks stay private until the coordinator publishes them. You will see your result here the moment it is published.</string>
+    <string name="results_not_published_body">It appears here the moment it is published. 🔒</string>
     <string name="results_defense_label">YOUR DEFENSE</string>
     <string name="results_no_group">Join a group first</string>
     <string name="results_no_defense">Not scheduled yet</string>
-    <string name="results_no_defense_body">The coordinator schedules defenses near the end. Use the checklist below to get ready.</string>
+    <string name="results_no_defense_body">Get ready with the checklist below.</string>
     <string name="results_defense_body">Room %1$s · %2$s\nPanel: %3$s</string>
     <string name="results_ready_label">DEFENSE READINESS · %1$d%%</string>
     <string name="results_next_step">Next: %1$s</string>
     <string name="results_badges_label">BADGES</string>
     <string name="results_badges_title">Earned %1$d / %2$d</string>
     <string name="workload_title">Workload</string>
-    <string name="workload_intro_all">Supervised groups and upcoming panels per teacher. Share panel duty fairly.</string>
-    <string name="workload_intro_mine">Your supervised groups and the defense panels you sit on.</string>
+    <string name="workload_intro_all">Share panel duty fairly</string>
+    <string name="workload_intro_mine">Your groups and panels</string>
     <string name="workload_empty">No workload yet.</string>
     <string name="workload_points">Load points: %1$d</string>
     <string name="workload_supervising">Supervising</string>
@@ -419,12 +414,12 @@ Check this person is real university staff before approving.</string>
     <string name="assistant_subtitle">How may I help you?</string>
     <string name="assistant_hint">Ask anything… (English or Roman Urdu)</string>
     <string name="assistant_typing">Orbit is typing…</string>
-    <string name="assistant_source">Orbit Assistant answers from the app\'s help guide and your own data. Not an AI model.</string>
+    <string name="assistant_source">Ask in English or Roman Urdu 👋</string>
     <string name="assistant_fab">Ask Orbit</string>
     <string name="assistant_open">Open Orbit Assistant</string>
     <string name="radar_label">THIS WEEK</string>
     <string name="radar_clear">All clear this week 🎉</string>
-    <string name="radar_clear_body">Nothing late and nothing due in the next 7 days. A good time to get ahead.</string>
+    <string name="radar_clear_body">Nothing late, nothing due in 7 days.</string>
     <string name="radar_late">Late work: %1$d</string>
     <string name="radar_count">Coming up: %1$d</string>
     <string name="radar_more">More: %1$d (open Workspace)</string>
@@ -432,5 +427,100 @@ Check this person is real university staff before approving.</string>
     <string name="contribution_label">TEAM CONTRIBUTION · FAIR SHARE</string>
     <string name="contribution_value">approved %1$d · %2$d%%</string>
     <string name="contribution_empty">No approved tasks yet</string>
-    <string name="contribution_verdict">%1$s. Fair share: %2$d%% each. Only approved work counts.</string>
+    <string name="contribution_verdict">%1$s · fair share %2$d%%</string>
+    <string name="smart_tools_label">✨ SMART TOOLS</string>
+
+    <!-- Mock Viva Trainer -->
+    <string name="viva_title">Viva Coach</string>
+    <string name="viva_listen">🔊 Listen</string>
+    <string name="viva_hint">💡 Hint</string>
+    <string name="viva_answer_hint">Type your answer, or tap Speak…</string>
+    <string name="viva_speak">🎤 Speak</string>
+    <string name="viva_speak_unavailable">🎤 Not on this phone</string>
+    <string name="viva_speak_prompt">Answer like you are in front of the panel</string>
+    <string name="viva_check">Check my answer</string>
+    <string name="viva_retry">🔁 Try again</string>
+    <string name="viva_next">Next question →</string>
+    <string name="viva_finish">See my result 🏁</string>
+    <string name="viva_take_follow_up">Answer follow-up →</string>
+    <string name="viva_again">Practice again</string>
+    <string name="viva_word_count">Words: %1$d</string>
+    <string name="viva_question_meta">Q %1$d / %2$d · %3$s</string>
+    <string name="viva_percent">%1$d%%</string>
+    <string name="viva_gain">Last try ▲ +%1$d</string>
+    <string name="viva_confidence">Confidence %1$d%%</string>
+    <string name="viva_follow_up">🎤 Panel asks next: %1$s</string>
+    <string name="viva_summary_label">ROUND COMPLETE</string>
+    <string name="viva_summary_confidence">Confidence %1$d%%</string>
+    <string name="viva_summary_best">💪 Strongest: %1$s</string>
+    <string name="viva_summary_practise">🎯 Practise more: %1$s</string>
+    <string name="viva_summary_up">📈 Round 1 → now: +%1$d · rounds: %2$d</string>
+    <string name="viva_summary_keep">Keep going: every round counts</string>
+    <string name="viva_source">From your own proposal · on-device coach, not AI</string>
+    <string name="viva_source_generic">No proposal yet: general FYP questions · not AI</string>
+
+    <!-- Help Desk -->
+    <string name="help_title">Help Desk</string>
+    <string name="help_stuck">🆘 I\'m stuck</string>
+    <string name="help_more_time">⏳ More time</string>
+    <string name="help_add_todo">✅ Add a to-do</string>
+    <string name="help_filter_open">Open</string>
+    <string name="help_filter_stuck">🆘 Stuck</string>
+    <string name="help_filter_time">⏳ Time</string>
+    <string name="help_filter_todo">✅ To-dos</string>
+    <string name="help_filter_all">All</string>
+    <string name="help_empty">Nothing here 🎉</string>
+    <string name="help_summary_supervisor">Waiting on you: %1$d · Stuck 3+ days: %2$d</string>
+    <string name="help_summary_student">To-dos to fix: %1$d · Waiting on supervisor: %2$d</string>
+    <string name="help_stuck_title">What are you stuck on?</string>
+    <string name="help_stuck_hint">e.g. Login crashes on Android 9</string>
+    <string name="help_todo_title">New to-do for the group</string>
+    <string name="help_todo_hint">e.g. Add input validation on the sign-up form</string>
+    <string name="help_reason_title">Why do you need more time?</string>
+    <string name="help_reason_hint">A short, honest reason</string>
+    <string name="help_note_hint">Short note</string>
+    <string name="help_reply_title">Your reply</string>
+    <string name="help_reject_title">Why not?</string>
+    <string name="help_fixed_title">What did you change?</string>
+    <string name="help_reopen_title">What is still missing?</string>
+    <string name="help_pick_task">Which task?</string>
+    <string name="help_new_deadline">New deadline · %1$s</string>
+    <string name="help_no_tasks_for_extension">No open task of yours needs more time.</string>
+    <string name="help_extension_detail">%1$s · %2$s → %3$s (+%4$dd)</string>
+    <string name="help_fix_note">🔧 Fix: %1$s</string>
+    <string name="help_reply">💬 %1$s: %2$s</string>
+    <string name="help_meta">%1$s · %2$s</string>
+    <string name="help_today">today</string>
+    <string name="help_days">⏱ %1$dd</string>
+    <string name="help_sent_stuck">Sent. Your supervisor sees it now 🆘</string>
+    <string name="help_sent_extension">Request sent ⏳</string>
+    <string name="help_sent_todo">To-do added ✅</string>
+    <string name="help_saved">Saved</string>
+    <string name="help_approved">Approved · deadline moved ✅</string>
+    <string name="action_send">Send</string>
+
+    <!-- Auto Planner -->
+    <string name="planner_title">Auto Planner</string>
+    <string name="planner_change_date">📅 Change target date</string>
+    <string name="planner_timeline_label">YOUR ROADMAP</string>
+    <string name="planner_add_milestones">🏁 Add as milestones</string>
+    <string name="planner_note_supervisor">Phases split the time left. Add them as milestones in one tap.</string>
+    <string name="planner_note_student">Forecast = approved tasks in the last 14 days.</string>
+    <string name="planner_defense_scheduled">🛡️ DEFENSE · %1$s</string>
+    <string name="planner_defense_target">🎯 TARGET · %1$s</string>
+    <string name="planner_days_left">Days left: %1$d</string>
+    <string name="planner_pace_label">Your pace: %1$d%% of what you need</string>
+    <string name="planner_phase_dates">%1$s → %2$s · %3$dd</string>
+    <string name="planner_state_done">Done</string>
+    <string name="planner_state_now">Now</string>
+    <string name="planner_state_next">Next</string>
+    <string name="planner_too_close">Too close to plan phases. Focus on the demo!</string>
+    <string name="planner_pick_date">Target defense date</string>
+    <string name="planner_nothing_to_add">All phases are already milestones.</string>
+    <string name="planner_add_q">Milestones to add: %1$d</string>
+    <string name="planner_add_yes">Add</string>
+    <string name="planner_added">Milestones added 🏁</string>
+    <string name="planner_add_failed">Not added: %1$d. Try again.</string>
+    <string name="action_open_help">🆘 Help Desk</string>
+    <string name="action_open_planner">🗓️ Planner</string>
 </resources>
