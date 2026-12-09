@@ -224,7 +224,7 @@ tools/rules-tests/  Firestore + Storage security rules tests (own emulator, neve
 | Check | Command | Result |
 |---|---|---|
 | Unit tests | `.\gradlew.bat testDebugUnitTest` | **124 / 124** |
-| Security rules | `cd tools\rules-tests; npm test` | **45 / 45** |
+| Security rules | `cd tools\rules-tests; npm test` | **46 / 46** |
 | Device tests (phone) | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` | **6 / 6** on Infinix X625C |
 | Lint | `.\gradlew.bat lintDebug` | **No issues** |
 
