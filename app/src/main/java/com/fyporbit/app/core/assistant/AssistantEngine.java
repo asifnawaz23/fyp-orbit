@@ -22,7 +22,7 @@ import java.util.Locale;
  */
 public final class AssistantEngine {
 
-    public static final String SOURCE = "Orbit Assistant answers from the app's help guide and your own data. Not an AI model.";
+    public static final String SOURCE = "Answers come from the app's help and your own data.";
 
     /** A button under an answer that opens a module. */
     public static final class Action {
@@ -137,7 +137,7 @@ public final class AssistantEngine {
         boolean student = c.role == Role.STUDENT;
         switch (best) {
             case THANKS:
-                return new Reply("thanks", "Khushi hui! 😊");
+                return new Reply("thanks", "Khushi hui!");
             case GREET:
                 return greeting(c);
             case DEADLINE:
@@ -145,45 +145,45 @@ public final class AssistantEngine {
             case SUPERVISOR:
                 if (!student) return new Reply("supervisor", "The committee assigns them in Allocation (max 3 groups each).",
                         new Action("Open Allocation", Module.ALLOCATION));
-                if (c.groupName == null) return new Reply("supervisor", "Join or create a group first. 👥",
+                if (c.groupName == null) return new Reply("supervisor", "Join or create a group first.",
                         new Action("Group & Proposal", Module.GROUP_AND_PROPOSAL));
                 return new Reply("supervisor", c.supervisorName == null
                         ? "Your group " + c.groupName + " has no supervisor yet. It comes after approval."
-                        : "Your supervisor: " + c.supervisorName + " 👩‍🏫",
+                        : "Your supervisor: " + c.supervisorName + "",
                         new Action("Group Chat", Module.CHAT));
             case DEFENSE:
                 if (!student) return new Reply("defense", "Your panels and marking are in Defense Panels.",
                         new Action("Defense Panels", Module.PANELS));
                 return new Reply("defense", c.defenseSummary == null
-                        ? "Not scheduled yet. Meanwhile check your readiness. 🛡️"
-                        : "🛡️ " + c.defenseSummary + ". Prepare a 10-min demo!",
+                        ? "Not scheduled yet. Check your readiness list meanwhile."
+                        : "Your defense: " + c.defenseSummary + ". Prepare a 10-min demo!",
                         new Action("Results & Readiness", Module.RESULTS));
             case RESULT:
                 if (!student) return new Reply("result", "The coordinator publishes them from Grades & Reports.",
                         new Action("Grades & Reports", Module.GRADES));
                 return new Reply("result", c.resultSummary == null
-                        ? "Not published yet. 🔒"
-                        : "🎓 " + c.resultSummary,
+                        ? "Not published yet."
+                        : "Your result: " + c.resultSummary,
                         new Action("Results", Module.RESULTS));
             case READY:
                 if (c.readinessPercent < 0) return new Reply("ready", "Readiness is tracked per student group.", new Action("Results & Readiness", Module.RESULTS));
                 return new Reply("ready", "You are " + c.readinessPercent + "% ready"
-                        + (c.readinessNext == null ? ". All set! 🛡️" : ". Next: " + c.readinessNext + "."),
+                        + (c.readinessNext == null ? ". All set." : ". Next: " + c.readinessNext + "."),
                         new Action("See checklist", Module.RESULTS));
             case PROPOSAL:
-                return new Reply("proposal", (c.proposalStatus == null ? "Fill the form and submit. 📄" : "Status: " + c.proposalStatus + (c.proposalStatus.startsWith("Changes") ? ". Tap Revise. ✍️" : ".")),
+                return new Reply("proposal", (c.proposalStatus == null ? "Fill in the form and submit." : "Status: " + c.proposalStatus + (c.proposalStatus.startsWith("Changes") ? ". Tap Revise." : ".")),
                         new Action("Group & Proposal", Module.GROUP_AND_PROPOSAL));
             case GROUP:
                 return new Reply("group", "Create a group for an invite code, or join with one. Max 4.",
                         new Action("Group & Proposal", Module.GROUP_AND_PROPOSAL));
             case ATTENDANCE:
-                return new Reply("attendance", "Open the live meeting ➡️ Scan attendance QR. 📷",
+                return new Reply("attendance", "Open the live meeting and tap Scan attendance QR.",
                         new Action("Meetings", Module.MEETINGS));
             case MEETING:
-                return new Reply("meeting", "Countdown, Join call and Remind me are in Meetings. 📅",
+                return new Reply("meeting", "Meetings has the countdown, Join call and Remind me.",
                         new Action("Meetings", Module.MEETINGS));
             case IDEAS:
-                return new Reply("ideas", "Try Idea Lab: ideas for your skills. 💡",
+                return new Reply("ideas", "Idea Lab suggests ideas that fit your skills.",
                         new Action("Idea Lab", Module.IDEAS));
             case SIMILAR:
                 return new Reply("similar", student
@@ -191,7 +191,7 @@ public final class AssistantEngine {
                         : "Similarity Check shows near matches (40%+) with reasons.",
                         student ? new Action("Idea Lab", Module.IDEAS) : new Action("Similarity Check", Module.SIMILARITY));
             case ARCHIVE:
-                return new Reply("archive", "Past projects with filters are in the Archive. 🗂️",
+                return new Reply("archive", "The Archive has past projects with filters.",
                         new Action("Project Archive", Module.ARCHIVE));
             case REVIEW:
                 return staffReviews(c);
@@ -203,12 +203,12 @@ public final class AssistantEngine {
             case STAFF:
                 if (c.role == Role.COORDINATOR) return new Reply("staff", c.pendingStaffRequests > 0
                         ? c.pendingStaffRequests + " staff request" + (c.pendingStaffRequests == 1 ? " is" : "s are") + " waiting."
-                        : "No staff requests. ✅", new Action("Staff Requests", Module.STAFF_REQUESTS));
+                        : "No staff requests.", new Action("Staff Requests", Module.STAFF_REQUESTS));
                 return new Reply("staff", "Teachers tap Request staff access on the sign-in page.");
             case PUBLISH:
-                if (c.role == Role.COORDINATOR) return new Reply("publish", "Grades & Reports ➡️ open a ready group ➡️ Publish. 📤",
+                if (c.role == Role.COORDINATOR) return new Reply("publish", "Open Grades & Reports, pick a ready group, tap Publish.",
                         new Action("Grades & Reports", Module.GRADES));
-                return new Reply("publish", "After publishing, download it from Results. 📄",
+                return new Reply("publish", "Once published, download it from Results.",
                         new Action("Results", Module.RESULTS));
             default:
                 return fallback(c);
@@ -217,10 +217,10 @@ public final class AssistantEngine {
 
     private static Reply deadlines(Context c) {
         if (c.radar.isEmpty()) {
-            return new Reply("deadline", "All clear this week! 🎉",
+            return new Reply("deadline", "All clear this week.",
                     new Action("Workspace", Module.WORKSPACE));
         }
-        StringBuilder sb = new StringBuilder("Your week 👇");
+        StringBuilder sb = new StringBuilder("This week:");
         int shown = 0;
         for (DeadlineRadar.Item i : c.radar) {
             if (shown++ == 5) break;
@@ -232,13 +232,13 @@ public final class AssistantEngine {
     private static Reply staffReviews(Context c) {
         if (c.pendingReviews < 0) return new Reply("review", "Open Task Reviews to see work waiting for your decision.",
                 new Action("Task Reviews", Module.TASKS));
-        return new Reply("review", c.pendingReviews == 0 ? "Nothing to review. 👍"
-                : "📝 " + c.pendingReviews + (c.pendingReviews == 1 ? " task" : " tasks") + " to review"
+        return new Reply("review", c.pendingReviews == 0 ? "Nothing to review."
+                : c.pendingReviews + (c.pendingReviews == 1 ? " task" : " tasks") + " to review"
                 + (c.attentionGroup == null ? "." : ". Start with " + c.attentionGroup + "."),
                 new Action("Task Reviews", Module.TASKS));
     }
 
     private static Reply fallback(Context c) {
-        return new Reply("help", "I can help with deadlines, proposal, meetings, ideas, defense and results. Try a chip below 👇");
+        return new Reply("help", "Ask me about deadlines, your proposal, meetings, ideas, the defense or results.");
     }
 }

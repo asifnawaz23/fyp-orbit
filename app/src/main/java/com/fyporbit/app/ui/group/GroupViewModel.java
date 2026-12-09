@@ -117,7 +117,7 @@ public class GroupViewModel extends AndroidViewModel {
         groups.createGroup(user, name == null ? "" : name.trim(), new Callback<Group>() {
             @Override
             public void onSuccess(Group g) {
-                action.setValue(ActionState.success("Group created. Share the invite code with your teammates."));
+                action.setValue(ActionState.success("Group created. Share the code with your team."));
             }
 
             @Override

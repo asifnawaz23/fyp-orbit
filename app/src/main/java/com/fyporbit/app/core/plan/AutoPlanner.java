@@ -74,12 +74,12 @@ public final class AutoPlanner {
 
         public String headline() {
             switch (verdict) {
-                case ON_TRACK: return "✅ On track";
-                case AT_RISK: return "⚠️ Cutting it close";
-                case LATE: return "🚨 ~" + weeks(daysLate) + " late at this pace";
-                case NO_PACE: return "⏸️ No approved work in 2 weeks";
-                case NO_TASKS: return "📝 Add tasks to get a forecast";
-                default: return "⌛ The deadline has passed";
+                case ON_TRACK: return "On track";
+                case AT_RISK: return "Cutting it close";
+                case LATE: return "About " + weeks(daysLate) + " late at this pace";
+                case NO_PACE: return "No approved work in 2 weeks";
+                case NO_TASKS: return "Add tasks to see a forecast";
+                default: return "The date has passed";
             }
         }
 

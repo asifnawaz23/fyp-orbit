@@ -281,9 +281,9 @@ public class VivaActivity extends SecureActivity {
         binding.confidenceBar.setIndicatorColor(getColor(f.confidence >= 75 ? R.color.status_success
                 : f.confidence >= 45 ? R.color.status_warning : R.color.status_error));
         binding.confidenceLabel.setText(getString(R.string.viva_confidence, f.confidence));
-        binding.strengths.setText(bullets("✅ ", f.strengths));
+        binding.strengths.setText(bullets("✓ ", f.strengths));
         binding.strengths.setVisibility(f.strengths.isEmpty() ? View.GONE : View.VISIBLE);
-        binding.tips.setText(bullets("👉 ", f.tips));
+        binding.tips.setText(bullets("• ", f.tips));
         binding.tips.setVisibility(f.tips.isEmpty() ? View.GONE : View.VISIBLE);
         if (f.followUp != null) {
             binding.followUpText.setText(getString(R.string.viva_follow_up, f.followUp.text));

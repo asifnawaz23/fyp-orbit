@@ -50,8 +50,8 @@ public final class AnswerCoach {
                  int words, int wpm, int confidence, @Nullable VivaQuestion followUp) {
             this.score = score;
             this.stars = Math.max(1, Math.min(5, (score + 19) / 20));
-            this.level = score >= 80 ? "Panel-ready 🔥" : score >= 60 ? "Good · polish it 👍"
-                    : score >= 40 ? "Getting there 💪" : "Practice again 🔁";
+            this.level = score >= 80 ? "Panel-ready" : score >= 60 ? "Good, polish it"
+                    : score >= 40 ? "Getting there" : "Practise again";
             this.covered = Collections.unmodifiableList(covered);
             this.missed = Collections.unmodifiableList(missed);
             this.strengths = Collections.unmodifiableList(strengths);
@@ -130,7 +130,7 @@ public final class AnswerCoach {
         else if (n < 30) tips.add("Add one example to go deeper.");
         else if (n > 150) tips.add("Too long. Keep it under a minute.");
         if (!reasoned) tips.add("Add a reason: \"…because …\"");
-        if (hedges > 0) tips.add("Drop " + String.join(", ", hedgeWords) + ". Say it like you mean it.");
+        if (hedges > 0) tips.add("Drop " + String.join(", ", hedgeWords) + ". Say it plainly.");
         if (fillerRate > 3) tips.add("Fillers: " + fillers + " (" + String.join(", ", fillerWords) + "). Pause instead.");
         if (wpm > 0 && wpm < 90) tips.add("A bit slow (" + wpm + " words/min). Aim for 110–150.");
         if (wpm > 170) tips.add("Too fast (" + wpm + " words/min). Slow down.");

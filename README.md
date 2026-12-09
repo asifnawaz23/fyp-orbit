@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20Storage-f59e0b?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase">
   <img src="https://img.shields.io/badge/Material-3-ec4899?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material 3">
   <br>
-  <img src="https://img.shields.io/badge/unit%20tests-124%20pass-22c55e?style=flat-square" alt="124 unit tests">
+  <img src="https://img.shields.io/badge/unit%20tests-125%20pass-22c55e?style=flat-square" alt="125 unit tests">
   <img src="https://img.shields.io/badge/security%20rules%20tests-46%20pass-22c55e?style=flat-square" alt="46 rules tests">
   <img src="https://img.shields.io/badge/device%20tests-6%2F6%20on%20phone-22c55e?style=flat-square" alt="6 device tests">
   <img src="https://img.shields.io/badge/lint-clean-22c55e?style=flat-square" alt="lint clean">
@@ -55,7 +55,7 @@
 |:---:|---|---|
 | 🎤 | **Viva Coach** | Questions built from *your own* proposal. Type or **speak** the answer; get a score, confidence bar, tips ("drop *I think*"), and a panel-style follow-up on what you skipped. Retry and watch your score climb. |
 | 🆘 | **Help Desk** | **I'm stuck** goes straight to the supervisor (red after 3 days) · **More time** asks for a deadline extension; approval moves the deadline, and nobody else can · **To-dos** keep a supervisor's remark open until it is fixed and verified. |
-| 🗓️ | **Auto Planner** | Plans six phases backwards from the defense date and forecasts: *"🚨 ~8 weeks late at this pace"*. The supervisor turns it into milestones in one tap. |
+| 🗓️ | **Auto Planner** | Plans six phases backwards from the defense date and forecasts: *"About 8 weeks late at this pace"*. The supervisor turns it into milestones in one tap. |
 | 🤖 | **Orbit Assistant** | "How may I help you?" chat in English **and Roman Urdu**, answered from your own live data, with buttons to the right screen. |
 | 📡 | **This-week radar** | Late work first, then everything due in 7 days, on the dashboard. |
 | ⚖️ | **Fair-share meter** | Each member's share of *approved* work; anyone below half a fair share is flagged. |
@@ -223,7 +223,7 @@ tools/rules-tests/  Firestore + Storage security rules tests (own emulator, neve
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `.\gradlew.bat testDebugUnitTest` | **124 / 124** |
+| Unit tests | `.\gradlew.bat testDebugUnitTest` | **125 / 125** |
 | Security rules | `cd tools\rules-tests; npm test` | **46 / 46** |
 | Device tests (phone) | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` | **6 / 6** on Infinix X625C |
 | Lint | `.\gradlew.bat lintDebug` | **No issues** |

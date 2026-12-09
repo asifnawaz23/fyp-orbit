@@ -43,20 +43,20 @@ public final class VivaQuestionBank {
         if (!p.domain.isEmpty()) intro.add(KeyPoint.term(p.domain));
         q.add(new VivaQuestion("intro", Category.INTRO,
                 "Introduce \"" + t + "\" in one minute.", intro,
-                "Say: what it is ➡️ who uses it ➡️ the one thing it does best",
+                "Say: what it is, who uses it, the one thing it does best",
                 "You skipped %s. How does it fit into your project?"));
 
         q.add(new VivaQuestion("problem", Category.PROBLEM,
                 "What problem does " + t + " solve, and for whom?",
                 withFallback(terms(problemTerms), new KeyPoint("who has the problem", "student", "teacher", "user",
                         "people", "customer", "patient", "log", "staff")),
-                "Say: today people struggle with … ➡️ because … ➡️ our app fixes it by …",
+                "Say: today people struggle with …, because …, our app fixes it by …",
                 "Where does %s come in? Explain with an example."));
 
         if (!objectiveTerms.isEmpty()) {
             q.add(new VivaQuestion("objectives", Category.PROBLEM,
                     "What are your main objectives, and did you achieve them?", terms(objectiveTerms),
-                    "Say: objective 1 … objective 2 … ➡️ which ones are done, with proof",
+                    "Say: objective 1 … objective 2 …, which ones are done, with proof",
                     "Your objectives mention %s. Did you achieve it?"));
         }
 
@@ -69,7 +69,7 @@ public final class VivaQuestionBank {
                     "Why did you choose " + name + " instead of " + alternativeTo(name) + "?",
                     new ArrayList<>(Arrays.asList(KeyPoint.term(name), new KeyPoint("a reason", REASON),
                             new KeyPoint("a comparison", COMPARE))),
-                    "Say: we chose " + name + " because … ➡️ compared to " + alternativeTo(name) + " it …",
+                    "Say: we chose " + name + " because …, compared to " + alternativeTo(name) + " it …",
                     "Give me %s: why exactly " + name + "?"));
             techQuestions++;
         }
@@ -85,7 +85,7 @@ public final class VivaQuestionBank {
                 "collection", "record", "sql"));
         q.add(new VivaQuestion("architecture", Category.DESIGN,
                 "Explain the architecture of " + t + ". How does data flow?", design,
-                "Say: the user taps … ➡️ the app calls … ➡️ data is saved in … ➡️ the other user sees …",
+                "Say: the user taps …, the app calls …, data is saved in …, the other user sees …",
                 "You didn't cover %s. Where does that fit in your design?"));
 
         List<String> featureTerms = topTerms(String.join(" ", p.taskTitles) + " " + p.description, 2, t);
@@ -103,7 +103,7 @@ public final class VivaQuestionBank {
                                 "emulator", "manual", "check", "tried"),
                         new KeyPoint("a real bug", "bug", "error", "crash", "issue", "problem", "fail", "galti"),
                         new KeyPoint("the fix", "fix", "fixed", "solve", "solved", "changed", "corrected", "theek"))),
-                "Say: we tested by … ➡️ we found … ➡️ we fixed it by …",
+                "Say: we tested by …, we found …, we fixed it by …",
                 "You didn't mention %s. Give one concrete example."));
 
         q.add(new VivaQuestion("failure", Category.FAILURE,
@@ -112,7 +112,7 @@ public final class VivaQuestionBank {
                                 "warning", "notify", "show", "offline"),
                         new KeyPoint("data stays safe", "save", "saved", "cache", "local", "queue", "lost", "safe",
                                 "sync"))),
-                "Say: the app shows … ➡️ nothing is lost because … ➡️ when it comes back …",
+                "Say: the app shows …, nothing is lost because …, when it comes back …",
                 "What about %s? Explain the recovery."));
 
         q.add(new VivaQuestion("security", Category.SECURITY,
@@ -121,14 +121,14 @@ public final class VivaQuestionBank {
                                 "password", "account", "sign"),
                         new KeyPoint("permission check", "rule", "rules", "permission", "role", "access", "allow",
                                 "server", "check", "restrict"))),
-                "Say: users log in with … ➡️ every read/write is checked by … ➡️ so a student cannot …",
+                "Say: users log in with …, every read/write is checked by …, so a student cannot …",
                 "You missed %s. Where is that enforced?"));
 
         q.add(new VivaQuestion("role", Category.TEAM,
                 "What exactly did YOU build in this project?",
                 withFallback(new ArrayList<>(Collections.singletonList(new KeyPoint("your own work", OWN))),
                         termsFirst(topTerms(String.join(" ", p.taskTitles), 2, ""))),
-                "Say: I built … ➡️ the hardest part was … ➡️ I solved it by …",
+                "Say: I built …, the hardest part was …, I solved it by …",
                 "Be specific about %s. Which file or screen is yours?"));
 
         q.add(new VivaQuestion("future", Category.FUTURE,
@@ -137,7 +137,7 @@ public final class VivaQuestionBank {
                                 "cannot", "can't", "only", "missing", "weak", "kami", "nahi"),
                         new KeyPoint("a future plan", "future", "next", "add", "improve", "plan", "later", "extend",
                                 "version"))),
-                "Say: right now it cannot … ➡️ next we would add … ➡️ because users …",
+                "Say: right now it cannot …, next we would add …, because users …",
                 "And %s? Every examiner asks for that."));
         return q;
     }

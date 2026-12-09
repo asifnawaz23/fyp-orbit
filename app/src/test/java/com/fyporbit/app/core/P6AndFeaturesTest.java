@@ -212,7 +212,7 @@ public class P6AndFeaturesTest {
         assertEquals(50, r.shares.get(0).percent);
         assertEquals("Chand", r.shares.get(2).name);
         assertTrue(r.shares.get(2).low);
-        assertEquals("⚠ Low share: Chand", r.verdict());
+        assertEquals("Low share: Chand", r.verdict());
         assertEquals("No approved work yet",
                 ContributionMeter.evaluate(group(true).getMemberNames(), Collections.emptyList()).verdict());
     }
@@ -293,7 +293,7 @@ public class P6AndFeaturesTest {
         staff.pendingReviews = 3;
         staff.attentionGroup = "Workspace Test (High risk)";
         AssistantEngine.Reply r = AssistantEngine.reply("How many tasks wait for review?", staff);
-        assertEquals("📝 3 tasks to review. Start with Workspace Test (High risk).", r.text);
+        assertEquals("3 tasks to review. Start with Workspace Test (High risk).", r.text);
         assertFalse(AssistantEngine.suggestions(Role.COORDINATOR).isEmpty());
     }
 

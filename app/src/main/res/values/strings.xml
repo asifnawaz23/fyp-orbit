@@ -33,7 +33,7 @@
     <string name="dashboard_role_line">%1$s · FYP ORBIT</string>
     <string name="dashboard_modules">YOUR MODULES</string>
     <string name="tile_arrives">Arrives in %1$s</string>
-    <string name="tile_not_ready">%1$s is built in phase %2$s. It is not available yet.</string>
+    <string name="tile_not_ready">%1$s arrives in %2$s.</string>
     <string name="cd_sign_out">Sign out</string>
     <string name="sign_out_title">Sign out?</string>
     <string name="sign_out_message">You will need to sign in again.</string>
@@ -90,11 +90,11 @@
     <string name="proposal_pdf_line">%1$s  ·  %2$s</string>
     <string name="action_submit_revision">Submit revision %1$d</string>
     <string name="proposal_detail_title">Proposal</string>
-    <string name="proposal_detail_empty">This group has not submitted a proposal yet.</string>
+    <string name="proposal_detail_empty">No proposal yet.</string>
     <string name="proposal_detail_sub">Revision %1$d  ·  %2$s  ·  %3$s</string>
     <string name="action_open_pdf">Open PDF  ·  %1$s</string>
     <string name="proposal_no_pdf_attached">No PDF attached to this revision.</string>
-    <string name="no_pdf_viewer">No PDF viewer app is installed on this phone.</string>
+    <string name="no_pdf_viewer">Install a PDF viewer to open this.</string>
     <string name="proposal_history">History</string>
 
     <!-- Review -->
@@ -108,7 +108,7 @@
     <string name="review_confirm_message">Final for revision %1$d of \"%2$s\".</string>
     <string name="queue_title">Review queue</string>
     <string name="queue_intro">Oldest first · live</string>
-    <string name="queue_empty">Nothing to review. New submissions appear here instantly.</string>
+    <string name="queue_empty">Nothing to review.</string>
     <string name="action_open_review">Review</string>
 
     <!-- Allocation -->
@@ -118,9 +118,9 @@
     <string name="action_assign">Assign</string>
     <string name="action_reassign">Reassign</string>
     <string name="allocation_choose">Supervisor for %1$s</string>
-    <string name="allocation_full">%1$s cannot take another group (full or unavailable).</string>
+    <string name="allocation_full">%1$s is full.</string>
     <string name="allocation_done">%1$s now supervises %2$s.</string>
-    <string name="allocation_no_supervisors">No other supervisor is set up for allocation.</string>
+    <string name="allocation_no_supervisors">No other supervisor is available.</string>
 
     <!-- Supervisor / faculty -->
     <string name="supervised_title">Assigned groups</string>
@@ -136,7 +136,7 @@
 
     <!-- P3 workspace -->
     <string name="workspace_title">Workspace</string>
-    <string name="workspace_no_group">Create or join a group first (Group &amp; Proposal).</string>
+    <string name="workspace_no_group">Join a group first.</string>
     <string name="workspace_progress_label">LIVE PROGRESS</string>
     <string name="workspace_approved_sub">approved: %1$d of %2$d</string>
     <string name="workspace_no_tasks">No tasks yet</string>
@@ -196,7 +196,7 @@
     <!-- P3 charts -->
     <string name="compare_title" formatted="false">% APPROVED TASKS PER GROUP</string>
     <string name="pipeline_title">Proposal pipeline</string>
-    <string name="pipeline_intro">Live status of every proposal in the cohort.</string>
+    <string name="pipeline_intro">Every proposal, live.</string>
     <string name="pipeline_empty">No proposals yet.</string>
     <string name="pipeline_sub">proposals · approved: %1$d</string>
 
@@ -239,7 +239,7 @@ staff access.</string>
     <string name="chat_subtitle">Group of %1$d · plus supervisor</string>
     <string name="chat_hint">Message</string>
     <string name="chat_send">Send</string>
-    <string name="chat_empty">No messages yet.\nSay salam 👋</string>
+    <string name="chat_empty">No messages yet.</string>
     <string name="chat_sending">Sending %1$d…</string>
     <string name="meetings_title">Meetings</string>
     <string name="meetings_intro">Tap a meeting: call, QR attendance, reminder</string>
@@ -275,12 +275,12 @@ staff access.</string>
     <string name="scan_ok">Checked in. Your attendance is recorded.</string>
     <string name="no_browser">No browser or Jitsi app found.</string>
     <string name="reminder_set">Reminder set for %1$s.</string>
-    <string name="reminder_too_late">The meeting starts in less than 15 minutes.</string>
+    <string name="reminder_too_late">It starts in under 15 minutes.</string>
     <string name="channel_meetings">Meeting reminders</string>
     <string name="reminder_title">Meeting in 15 minutes</string>
     <string name="reminder_text">%1$s starts soon. Open FYP Orbit to join.</string>
     <string name="announcements_title">Announcements</string>
-    <string name="announcements_intro">Notices from the coordinator and committee.</string>
+    <string name="announcements_intro">From the coordinator and committee</string>
     <string name="announcements_empty">No announcements yet.</string>
     <string name="action_post_announcement">Post announcement</string>
     <string name="action_post">Post</string>
@@ -293,10 +293,10 @@ staff access.</string>
     <string name="archive_intro">Past projects · search and filter</string>
     <string name="archive_search_hint">Search title, topic or supervisor</string>
     <string name="archive_empty">No archived projects yet.</string>
-    <string name="archive_no_match">Nothing matches these filters. Tap a filter to change it.</string>
+    <string name="archive_no_match">No matches. Try another filter.</string>
     <string name="archive_count">SHOWING %1$d OF %2$d</string>
     <string name="action_archive_project">Archive an approved project</string>
-    <string name="archive_nothing_to_add">Every approved project is already archived.</string>
+    <string name="archive_nothing_to_add">All approved projects are archived.</string>
     <string name="archive_added">Archived: %1$s</string>
     <string name="archive_already">Already in the archive: %1$s</string>
     <string name="archive_detail_title">Archived project</string>
@@ -319,7 +319,7 @@ staff access.</string>
     <string name="action_suggest">Check and suggest</string>
     <string name="matching_title">Advisory Matching</string>
     <string name="matching_intro">Best supervisor for each waiting group</string>
-    <string name="matching_explain">Stable Gale-Shapley pairs. Suggestions only: assign in Allocation.</string>
+    <string name="matching_explain">Suggested pairs only. Assign in Allocation.</string>
     <string name="action_open_allocation">Open Allocation</string>
 
     <!-- P6: defense, grading, publishing, results, workload -->
@@ -346,8 +346,8 @@ staff access.</string>
     <string name="grade_sheet_title">Grade sheet</string>
     <string name="grade_defense_label">DEFENSE</string>
     <string name="grade_defense_info">%1$s · %2$s · Room %3$s\nPanel (✓ = marks saved):</string>
-    <string name="grade_no_defense">No defense is scheduled for this group yet.</string>
-    <string name="grade_my_marks">YOUR RUBRIC MARKS (ONLY YOU CAN CHANGE THESE)</string>
+    <string name="grade_no_defense">No defense scheduled yet.</string>
+    <string name="grade_my_marks">YOUR MARKS</string>
     <string name="action_save_marks">Save my marks</string>
     <string name="grade_milestones">MILESTONE MARKS (SUPERVISOR)</string>
     <string name="grade_milestones_hint">No milestones yet. Add them in the workspace.</string>
@@ -362,8 +362,8 @@ staff access.</string>
     <string name="action_publish">Publish results</string>
     <string name="action_publish_again">Published: update or unpublish</string>
     <string name="action_unpublish">Unpublish</string>
-    <string name="publish_confirm">Publish %1$s: %2$s, grade %3$s? Students see it immediately.</string>
-    <string name="published_ok">Results published. Students can see them now.</string>
+    <string name="publish_confirm">Publish %1$s: %2$s, %3$s? Students will see it.</string>
+    <string name="published_ok">Published.</string>
     <string name="unpublished_ok">Results hidden from students again.</string>
     <string name="marks_saved">Marks saved</string>
     <string name="marks_unchanged">No marks changed</string>
@@ -387,7 +387,7 @@ staff access.</string>
     <string name="results_published_label">PUBLISHED RESULT</string>
     <string name="results_published_by">Published by %1$s</string>
     <string name="results_not_published">Not published yet</string>
-    <string name="results_not_published_body">It appears here the moment it is published. 🔒</string>
+    <string name="results_not_published_body">It shows here once the coordinator publishes it.</string>
     <string name="results_defense_label">YOUR DEFENSE</string>
     <string name="results_no_group">Join a group first</string>
     <string name="results_no_defense">Not scheduled yet</string>
@@ -415,11 +415,11 @@ staff access.</string>
     <string name="assistant_subtitle">How may I help you?</string>
     <string name="assistant_hint">Ask anything… (English or Roman Urdu)</string>
     <string name="assistant_typing">Orbit is typing…</string>
-    <string name="assistant_source">Ask in English or Roman Urdu 👋</string>
+    <string name="assistant_source">English or Roman Urdu</string>
     <string name="assistant_fab">Ask Orbit</string>
     <string name="assistant_open">Open Orbit Assistant</string>
     <string name="radar_label">THIS WEEK</string>
-    <string name="radar_clear">All clear this week 🎉</string>
+    <string name="radar_clear">All clear this week</string>
     <string name="radar_clear_body">Nothing late, nothing due in 7 days.</string>
     <string name="radar_late">Late work: %1$d</string>
     <string name="radar_count">Coming up: %1$d</string>
@@ -429,54 +429,54 @@ staff access.</string>
     <string name="contribution_value">approved %1$d · %2$d%%</string>
     <string name="contribution_empty">No approved tasks yet</string>
     <string name="contribution_verdict">%1$s · fair share %2$d%%</string>
-    <string name="smart_tools_label">✨ SMART TOOLS</string>
+    <string name="smart_tools_label">QUICK TOOLS</string>
 
     <!-- Mock Viva Trainer -->
     <string name="viva_title">Viva Coach</string>
-    <string name="viva_listen">🔊 Listen</string>
-    <string name="viva_hint">💡 Hint</string>
+    <string name="viva_listen">Listen</string>
+    <string name="viva_hint">Hint</string>
     <string name="viva_answer_hint">Type your answer, or tap Speak…</string>
-    <string name="viva_speak">🎤 Speak</string>
-    <string name="viva_speak_unavailable">🎤 Not on this phone</string>
+    <string name="viva_speak">Speak</string>
+    <string name="viva_speak_unavailable">No mic service</string>
     <string name="viva_speak_prompt">Answer like you are in front of the panel</string>
     <string name="viva_check">Check my answer</string>
-    <string name="viva_retry">🔁 Try again</string>
-    <string name="viva_next">Next question ➡️</string>
-    <string name="viva_finish">See my result 🏁</string>
-    <string name="viva_take_follow_up">Answer follow-up ➡️</string>
+    <string name="viva_retry">Try again</string>
+    <string name="viva_next">Next question</string>
+    <string name="viva_finish">See result</string>
+    <string name="viva_take_follow_up">Answer follow-up</string>
     <string name="viva_again">Practice again</string>
     <string name="viva_word_count">Words: %1$d</string>
     <string name="viva_question_meta">Q %1$d / %2$d · %3$s</string>
     <string name="viva_percent">%1$d%%</string>
-    <string name="viva_gain">Last try ⬆️ +%1$d</string>
+    <string name="viva_gain">Last try +%1$d</string>
     <string name="viva_confidence">Confidence %1$d%%</string>
-    <string name="viva_follow_up">🎤 Panel asks next: %1$s</string>
+    <string name="viva_follow_up">The panel asks: %1$s</string>
     <string name="viva_summary_label">ROUND COMPLETE</string>
     <string name="viva_summary_confidence">Confidence %1$d%%</string>
-    <string name="viva_summary_best">💪 Strongest: %1$s</string>
-    <string name="viva_summary_practise">🎯 Practise more: %1$s</string>
-    <string name="viva_summary_up">📈 Round 1 ➡️ now: +%1$d · rounds: %2$d</string>
-    <string name="viva_summary_keep">Keep going: every round counts</string>
-    <string name="viva_source">From your own proposal · on-device coach, not AI</string>
-    <string name="viva_source_generic">No proposal yet: general FYP questions · not AI</string>
+    <string name="viva_summary_best">Strongest: %1$s</string>
+    <string name="viva_summary_practise">Work on: %1$s</string>
+    <string name="viva_summary_up">Since round 1: +%1$d (rounds: %2$d)</string>
+    <string name="viva_summary_keep">Keep practising.</string>
+    <string name="viva_source">Questions come from your proposal.</string>
+    <string name="viva_source_generic">No proposal yet, so these are general questions.</string>
 
     <!-- Help Desk -->
     <string name="help_title">Help Desk</string>
-    <string name="help_stuck">🆘 I\'m stuck</string>
-    <string name="help_more_time">⏳ More time</string>
-    <string name="help_add_todo">✅ Add a to-do</string>
+    <string name="help_stuck">I\'m stuck</string>
+    <string name="help_more_time">More time</string>
+    <string name="help_add_todo">Add a to-do</string>
     <string name="help_filter_open">Open</string>
-    <string name="help_filter_stuck">🆘 Stuck</string>
-    <string name="help_filter_time">⏳ Time</string>
-    <string name="help_filter_todo">✅ To-dos</string>
+    <string name="help_filter_stuck">Stuck</string>
+    <string name="help_filter_time">Time</string>
+    <string name="help_filter_todo">To-dos</string>
     <string name="help_filter_all">All</string>
-    <string name="help_empty">Nothing here 🎉</string>
+    <string name="help_empty">Nothing here.</string>
     <string name="help_summary_supervisor">Waiting on you: %1$d · Stuck 3+ days: %2$d</string>
     <string name="help_summary_student">To-dos to fix: %1$d · Waiting on supervisor: %2$d</string>
     <string name="help_stuck_title">What are you stuck on?</string>
     <string name="help_stuck_hint">e.g. Login crashes on Android 9</string>
     <string name="help_todo_title">New to-do for the group</string>
-    <string name="help_todo_hint">e.g. Add input validation on the sign-up form</string>
+    <string name="help_todo_hint">e.g. Validate the sign-up form</string>
     <string name="help_reason_title">Why do you need more time?</string>
     <string name="help_reason_hint">A short, honest reason</string>
     <string name="help_note_hint">Short note</string>
@@ -487,43 +487,43 @@ staff access.</string>
     <string name="help_pick_task">Which task?</string>
     <string name="help_new_deadline">New deadline · %1$s</string>
     <string name="help_no_tasks_for_extension">No open task of yours needs more time.</string>
-    <string name="help_extension_detail">%1$s · %2$s ➡️ %3$s (+%4$dd)</string>
-    <string name="help_fix_note">🔧 Fix: %1$s</string>
-    <string name="help_reply">💬 %1$s: %2$s</string>
+    <string name="help_extension_detail">%1$s: %2$s to %3$s (+%4$dd)</string>
+    <string name="help_fix_note">Fix: %1$s</string>
+    <string name="help_reply">%1$s: %2$s</string>
     <string name="help_meta">%1$s · %2$s</string>
     <string name="help_today">today</string>
-    <string name="help_days">⏱ %1$dd</string>
-    <string name="help_sent_stuck">Sent. Your supervisor sees it now 🆘</string>
-    <string name="help_sent_extension">Request sent ⏳</string>
-    <string name="help_sent_todo">To-do added ✅</string>
+    <string name="help_days">%1$dd</string>
+    <string name="help_sent_stuck">Sent to your supervisor.</string>
+    <string name="help_sent_extension">Request sent.</string>
+    <string name="help_sent_todo">To-do added.</string>
     <string name="help_saved">Saved</string>
-    <string name="help_approved">Approved · deadline moved ✅</string>
+    <string name="help_approved">Approved. Deadline moved.</string>
     <string name="action_send">Send</string>
 
     <!-- Auto Planner -->
     <string name="planner_title">Auto Planner</string>
-    <string name="planner_change_date">📅 Change target date</string>
+    <string name="planner_change_date">Change target date</string>
     <string name="planner_timeline_label">YOUR ROADMAP</string>
-    <string name="planner_add_milestones">🏁 Add as milestones</string>
-    <string name="planner_note_supervisor">Phases split the time left. Add them as milestones in one tap.</string>
-    <string name="planner_note_student">Forecast = approved tasks in the last 14 days.</string>
-    <string name="planner_defense_scheduled">🛡️ DEFENSE · %1$s</string>
-    <string name="planner_defense_target">🎯 TARGET · %1$s</string>
+    <string name="planner_add_milestones">Add as milestones</string>
+    <string name="planner_note_supervisor">Turn the phases into milestones in one tap.</string>
+    <string name="planner_note_student">Based on tasks approved in the last 2 weeks.</string>
+    <string name="planner_defense_scheduled">DEFENSE · %1$s</string>
+    <string name="planner_defense_target">TARGET · %1$s</string>
     <string name="planner_days_left">Days left: %1$d</string>
     <string name="planner_pace_label">Your pace: %1$d%% of what you need</string>
-    <string name="planner_phase_dates">%1$s ➡️ %2$s · %3$dd</string>
+    <string name="planner_phase_dates">%1$s to %2$s · %3$dd</string>
     <string name="planner_state_done">Done</string>
     <string name="planner_state_now">Now</string>
     <string name="planner_state_next">Next</string>
-    <string name="planner_defense_held">🎓 Defense done</string>
+    <string name="planner_defense_held">Defense done</string>
     <string name="planner_defense_held_detail">The roadmap shows how your time was used.</string>
-    <string name="planner_too_close">Too close to plan phases. Focus on the demo!</string>
+    <string name="planner_too_close">Too close to plan. Focus on the demo.</string>
     <string name="planner_pick_date">Target defense date</string>
     <string name="planner_nothing_to_add">All phases are already milestones.</string>
     <string name="planner_add_q">Milestones to add: %1$d</string>
     <string name="planner_add_yes">Add</string>
-    <string name="planner_added">Milestones added 🏁</string>
+    <string name="planner_added">Milestones added.</string>
     <string name="planner_add_failed">Not added: %1$d. Try again.</string>
-    <string name="action_open_help">🆘 Help Desk</string>
-    <string name="action_open_planner">🗓️ Planner</string>
+    <string name="action_open_help">Help Desk</string>
+    <string name="action_open_planner">Planner</string>
 </resources>

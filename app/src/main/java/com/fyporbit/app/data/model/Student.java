@@ -46,7 +46,7 @@ public class Student extends User {
 
     @Override
     public String getFocusLine() {
-        return "Form your group and launch your proposal";
+        return "Start a group, or join one with a code";
     }
 
     @Override

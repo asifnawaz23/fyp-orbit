@@ -34,4 +34,24 @@ public final class JourneyStage {
                 return SUPERVISOR;
         }
     }
+
+    /** The dashboard's "Today's focus" line for a student, from where they really are. */
+    public static String focus(@Nullable Group group, @Nullable Proposal proposal, String myUid) {
+        if (group == null) return "Start a group, or join one with a code";
+        if (group.hasSupervisor()) return "Keep tasks moving with " + group.getSupervisorName();
+        ProposalStatus s = proposal == null ? ProposalStatus.NONE : proposal.getStatus();
+        switch (s) {
+            case NONE:
+                return group.canSubmitProposal(myUid) ? "Write and submit your proposal"
+                        : group.getLeaderName() + " submits the proposal";
+            case SUBMITTED:
+                return "Your proposal is with the committee";
+            case CHANGES_REQUESTED:
+                return "The committee asked for changes";
+            case REJECTED:
+                return "Proposal rejected. Talk to the committee";
+            default:
+                return "Approved. A supervisor is assigned next";
+        }
+    }
 }

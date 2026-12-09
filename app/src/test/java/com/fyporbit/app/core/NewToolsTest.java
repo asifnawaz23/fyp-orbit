@@ -182,6 +182,23 @@ public class NewToolsTest {
         assertEquals("Sana Iqbal", g.getLeaderName());
     }
 
+    @Test
+    public void todaysFocusFollowsTheRealStage() {
+        java.util.Map<String, String> names = new java.util.LinkedHashMap<>();
+        names.put("sana", "Sana Iqbal");
+        names.put("hamza", "Hamza Raza");
+        com.fyporbit.app.data.model.Group g = new com.fyporbit.app.data.model.Group("g1", "Orbit Coders", "sana",
+                new ArrayList<>(names.keySet()), names, "ABC234", null, null, "forming", 4);
+        assertEquals("Start a group, or join one with a code",
+                com.fyporbit.app.data.model.JourneyStage.focus(null, null, "sana"));
+        assertEquals("Write and submit your proposal", com.fyporbit.app.data.model.JourneyStage.focus(g, null, "sana"));
+        assertEquals("Sana Iqbal submits the proposal", com.fyporbit.app.data.model.JourneyStage.focus(g, null, "hamza"));
+        com.fyporbit.app.data.model.Group assigned = new com.fyporbit.app.data.model.Group("g1", "Orbit Coders", "sana",
+                new ArrayList<>(names.keySet()), names, "ABC234", "amna", "Dr. Amna Siddiqui", "assigned", 4);
+        assertEquals("Keep tasks moving with Dr. Amna Siddiqui",
+                com.fyporbit.app.data.model.JourneyStage.focus(assigned, null, "hamza"));
+    }
+
     // ---------------- Auto planner ----------------
 
     private static Task task(String id, TaskStatus s, long due, long updated) {
@@ -217,7 +234,7 @@ public class NewToolsTest {
         assertEquals(0.5, f.tasksPerWeek, 0.001);
         assertEquals(1.5, f.neededPerWeek, 0.001);
         assertEquals(56, f.daysLate);
-        assertEquals("🚨 ~8 weeks late at this pace", f.headline());
+        assertEquals("About 8 weeks late at this pace", f.headline());
 
         List<Task> fast = new ArrayList<>();
         for (int i = 0; i < 8; i++) fast.add(task("d" + i, TaskStatus.APPROVED, NOW, NOW - DAY));

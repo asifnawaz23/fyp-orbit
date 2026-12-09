@@ -177,7 +177,7 @@ public class PlannerActivity extends SecureActivity {
             r.title.setText(p.title);
             String dates = getString(R.string.planner_phase_dates, DueDates.format(p.startMillis),
                     DueDates.format(p.endMillis), p.days());
-            if (p.alreadyMilestone) dates = dates + " · 🏁";
+            if (p.alreadyMilestone) dates = dates + " · milestone set";
             r.dates.setText(dates);
             int stateColor;
             switch (p.state) {

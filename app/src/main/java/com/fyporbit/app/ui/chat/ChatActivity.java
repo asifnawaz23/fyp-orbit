@@ -38,10 +38,10 @@ import java.util.TimeZone;
 public class ChatActivity extends SecureActivity {
 
     private static final String EXTRA_GROUP = "groupId";
-    private static final List<String> STUDENT_QUICK = Arrays.asList("Salam 👋", "Task done ✅", "Uploaded the file 📎",
-            "Can we meet this week?", "Need help with this 🙏");
+    private static final List<String> STUDENT_QUICK = Arrays.asList("Salam 👋", "Task done ✅", "Uploaded the file",
+            "Can we meet this week?", "Need help with this");
     private static final List<String> STAFF_QUICK = Arrays.asList("Good work 👍", "Please update your tasks",
-            "Meeting at 3 pm?", "Upload the evidence please", "Well done team 🎉");
+            "Meeting at 3 pm?", "Upload the evidence please", "Well done, team");
 
     private ActivityChatBinding binding;
     private ChatViewModel viewModel;

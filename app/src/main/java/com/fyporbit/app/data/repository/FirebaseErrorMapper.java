@@ -34,7 +34,7 @@ final class FirebaseErrorMapper {
             }
             if (code == StorageException.ERROR_RETRY_LIMIT_EXCEEDED) {
                 return new AppError(AppError.Kind.UPLOAD,
-                        "No internet connection for the file transfer. Turn on WiFi or mobile data and retry.");
+                        "No internet. Turn on WiFi or data and retry.");
             }
             if (code == StorageException.ERROR_OBJECT_NOT_FOUND) {
                 return new AppError(AppError.Kind.NOT_FOUND, "The PDF could not be found.");

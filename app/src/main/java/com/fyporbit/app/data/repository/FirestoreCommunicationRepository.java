@@ -223,7 +223,7 @@ public class FirestoreCommunicationRepository implements CommunicationRepository
                     AppError err = FirebaseErrorMapper.map(e);
                     if (err.getKind() == AppError.Kind.PERMISSION_DENIED) {
                         err = new AppError(AppError.Kind.PERMISSION_DENIED,
-                                "This QR code has expired or is not for your group. Scan the current code.");
+                                "This QR has expired. Scan the current one.");
                     }
                     callback.onError(err);
                 });

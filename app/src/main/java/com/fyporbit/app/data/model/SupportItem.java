@@ -13,7 +13,7 @@ import java.util.Map;
 public final class SupportItem {
 
     public enum Kind {
-        STUCK("stuck", "🆘 Stuck"), EXTENSION("extension", "⏳ Extension"), TODO("todo", "✅ To-do");
+        STUCK("stuck", "Stuck"), EXTENSION("extension", "Extension"), TODO("todo", "To-do");
 
         public final String stored;
         public final String label;

@@ -8,7 +8,7 @@ Three problem-solving features for real FYP pain points. Core logic is plain Jav
 |---|---|---|---|
 | **🎤 Viva Coach** (`VivaActivity`) | Students fear the viva and never practise on *their own* project | Students (dashboard tile "Viva Coach", Smart tools chip) | A question built from their own proposal ("Why did you choose Firebase instead of MySQL or your own server?"). 🔊 Listen reads it aloud; they **type or speak** the answer (🎤). They get a score, stars, a confidence bar, ✓ strengths, → tips ("Drop "I think"", "Mention: Firestore") and a **panel follow-up** on whatever they skipped. Retry shows "Last try ▲ +25". The end of a round shows the average, strongest/weakest area and a progress chart across rounds. |
 | **🆘 Help Desk** (`HelpDeskActivity`) | Students stay stuck silently; deadline extensions are begged on WhatsApp; supervisor remarks get forgotten | Group members + their supervisor (Workspace → 🆘 Help Desk, student tile) | **I'm stuck** (supervisor replies and resolves; red after 3 days), **More time** (pick your task + new date ≤ 14 extra days + reason; supervisor approves, which moves the deadline, or rejects with a reason), **To-do** (supervisor's remark stays open until the group marks it fixed with a note and the supervisor verifies or reopens it). Supervisors' Task Reviews list moves groups with stuck students to the top ("🆘 Stuck"). |
-| **🗓️ Auto Planner** (`PlannerActivity`) | Groups don't plan backwards from the defense and realise too late | Group + supervisor (Workspace → 🗓️ Planner, student tile) | Days left, a roadmap of 6 phases (SRS 15 %, Design 15 %, Build 35 %, Testing 15 %, Report 12 %, Rehearsal 8 %) with Done/Now/Next, and a forecast: "🚨 ~8 weeks late at this pace", "pace 0.5/week · need 1.5/week". Supervisor: **Add as milestones** in one tap. |
+| **🗓️ Auto Planner** (`PlannerActivity`) | Groups don't plan backwards from the defense and realise too late | Group + supervisor (Workspace → 🗓️ Planner, student tile) | Days left, a roadmap of 6 phases (SRS 15 %, Design 15 %, Build 35 %, Testing 15 %, Report 12 %, Rehearsal 8 %) with Done/Now/Next, and a forecast: "About 8 weeks late at this pace", "pace 0.5/week · need 1.5/week". Supervisor: **Add as milestones** in one tap. |
 
 ## 2. One action traced: a student asks for more time
 | Step | Exact location |
@@ -30,14 +30,14 @@ A (typed): "umm I think maybe firebase was easy, pata nahi"
 → 27% · Practice again 🔁 · Confidence 25%
 → Mention: a comparison · Too short · Drop "i think", "maybe", "pata nahi"
 → 🎤 Panel asks next: Give me a reason: why exactly Firebase?
-Retry: "We chose Firebase because it gives realtime sync and offline cache ... compared to MySQL ..." → 96% · Panel-ready 🔥 · Last try ▲ +69
+Retry: "We chose Firebase because it gives realtime sync and offline cache ... compared to MySQL ..." → 96% · Panel-ready · Last try ▲ +69
 ```
 Scoring (AnswerCoach): key points covered 55 + length 20 + gave a reason 10 + confidence 15. Confidence loses 25 per hedge
 ("I think", "shayad", "pata nahi", "maybe" …) and for fillers above 3 per 100 words ("umm", "matlab", "basically" …).
 Roman Urdu answers count: project words (Firebase, QR, crash, fix) are matched with stemming.
 
 Planner example: 1 task approved in the last 14 days (0.5/week), 6 left, defense in 31 days (work deadline = 28 days)
-→ needs 1.5/week → finishes in 12 weeks → "🚨 ~8 weeks late at this pace".
+→ needs 1.5/week → finishes in 12 weeks → "About 8 weeks late at this pace".
 
 ## 4. Setup
 No new configuration. Speech uses the phone's own recognizer (Google app) and text-to-speech; the manifest declares

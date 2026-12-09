@@ -51,7 +51,7 @@ public final class ContributionMeter {
             if (approvedTotal == 0) return "No approved work yet";
             List<String> low = new ArrayList<>();
             for (Share s : shares) if (s.low) low.add(s.name);
-            return low.isEmpty() ? "Work is shared fairly" : "⚠ Low share: " + String.join(", ", low);
+            return low.isEmpty() ? "Work is shared fairly" : "Low share: " + String.join(", ", low);
         }
     }
 

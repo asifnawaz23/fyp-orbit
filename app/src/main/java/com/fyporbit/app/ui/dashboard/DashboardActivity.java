@@ -140,6 +140,7 @@ public class DashboardActivity extends SecureActivity {
                         public void onSuccess(@Nullable Proposal p) {
                             proposal = p;
                             binding.orbitView.setActiveStage(JourneyStage.of(group, proposal));
+                            binding.focusLine.setText(JourneyStage.focus(group, proposal, user.getUid()));
                             if (radarGroupId != null) renderRadar();   // readiness depends on the proposal too
                         }
 
@@ -150,6 +151,7 @@ public class DashboardActivity extends SecureActivity {
                     });
                 }
                 binding.orbitView.setActiveStage(JourneyStage.of(group, proposal));
+                binding.focusLine.setText(JourneyStage.focus(group, proposal, user.getUid()));
             }
 
             @Override

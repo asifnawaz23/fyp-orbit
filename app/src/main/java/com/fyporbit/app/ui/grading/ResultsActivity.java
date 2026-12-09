@@ -165,7 +165,7 @@ public class ResultsActivity extends InsightScreenActivity {
 
         ReadinessChecklist.Report ready = ReadinessChecklist.evaluate(group, proposal, tasks, milestones, defense, now);
         List<String> lines = new ArrayList<>();
-        for (ReadinessChecklist.Item i : ready.items) lines.add((i.done ? "✅  " : "⬜  ") + i.label);
+        for (ReadinessChecklist.Item i : ready.items) lines.add((i.done ? "✓  " : "○  ") + i.label);
         ReadinessChecklist.Item next = ready.nextStep();
         addCard(getString(R.string.results_ready_label, ready.percent()), ready.headline(),
                 String.join("\n", lines) + (next == null ? "" : "\n\n" + getString(R.string.results_next_step, next.hint)),
@@ -177,7 +177,7 @@ public class ResultsActivity extends InsightScreenActivity {
         List<String> b = new ArrayList<>();
         for (BadgeEngine.Badge x : badges) if (x.earned) b.add(x.emoji + "  " + x.title);
         for (BadgeEngine.Badge x : badges) {
-            if (!x.earned) b.add("🔒  " + x.title + " · " + x.progress);
+            if (!x.earned) b.add("Locked: " + x.title + " · " + x.progress);
         }
         addCard(getString(R.string.results_badges_label), getString(R.string.results_badges_title,
                 BadgeEngine.earnedCount(badges), badges.size()), String.join("\n", b), null, null);
