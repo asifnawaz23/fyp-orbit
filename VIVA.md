@@ -13,6 +13,7 @@ More questions per feature are in each handoff (`docs/handoff/*.md`) and [docs/J
 ## Phases
 6. **Student khud committee kaise nahi ban sakta? (P1)** Sign-up sirf `student` ya `pending` likh sakta hai (rules). Staff role sirf coordinator approve karta hai.
 7. **Do committee members ek saath last slot assign karein to? (P2)** Transaction: supervisor ka load aur group ek saath update hote hain; jo doosra aata hai usay CAPACITY error milta hai. Rules test "exactly one wins".
+7b. **Proposal kaun submit karta hai?** Sirf group leader (departmental decision). Baaqi members dekh sakte hain magar button band hai; server rules (`isLeaderOf`) aur storage rules bhi rokte hain.
 8. **Purani revision kyun nahi badalti? (P2)** Revisions immutable hain (rules mein update/delete false); har review apni revision number ke saath save hota hai.
 9. **40% kaise? (P3)** Approved ÷ total × 100 = 2/5. `ProgressStats.approvedPercent()`.
 10. **QR attendance dobara scan karne par? (P4)** Phone par `synchronized`, server par transaction, rules mein update nahi: ek hi record.

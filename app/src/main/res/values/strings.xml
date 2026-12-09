@@ -70,6 +70,7 @@
     <string name="proposal_none_yet">No proposal submitted yet</string>
     <string name="proposal_revision_line">Revision %1$d  ·  %2$s</string>
     <string name="proposal_remark_from">Remark from %1$s</string>
+    <string name="proposal_leader_only">Leader submits · %1$s</string>
     <string name="action_submit_proposal">Submit proposal</string>
     <string name="action_revise_proposal">Revise proposal</string>
     <string name="action_waiting_review">Waiting for committee review</string>

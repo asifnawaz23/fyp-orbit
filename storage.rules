@@ -20,10 +20,10 @@ service firebase.storage {
             || groupDoc(gid).get('supervisorUid', null) == request.auth.uid
             || role() in ['committee', 'coordinator']);
 
-      // Only a member uploads, only a PDF up to 10 MB, and only while that revision is not yet
+      // Only the group leader uploads (leader submits the proposal), only a PDF up to 10 MB, and only while that revision is not yet
       // submitted. Once proposals/{gid}/revisions/{rev} exists the file is frozen.
       allow create, update: if request.auth != null
-        && request.auth.uid in groupDoc(gid).memberUids
+        && request.auth.uid == groupDoc(gid).leaderUid
         && file.matches('[A-Za-z0-9-]+[.]pdf')
         && request.resource.contentType == 'application/pdf'
         && request.resource.size > 0

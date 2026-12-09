@@ -158,7 +158,13 @@ public class FirestoreProposalRepository implements ProposalRepository {
                                 @Nullable String storagePath, @Nullable String fileName, long fileSize,
                                 String requestId, Callback<Integer> callback) {
         DocumentReference pRef = proposalRef(gid);
+        DocumentReference gRef = db.collection("groups").document(gid);
         db.runTransaction(tx -> {
+            DocumentSnapshot g = tx.get(gRef);
+            if (!author.getUid().equals(g.getString("leaderUid"))) {
+                throw new DomainException(AppError.Kind.PERMISSION_DENIED,
+                        "Only the group leader can submit the proposal.");
+            }
             DocumentSnapshot snap = tx.get(pRef);
             Proposal current = snap.exists() && snap.getData() != null ? Proposal.fromMap(gid, snap.getData()) : null;
 

@@ -122,6 +122,13 @@ public class GroupActivity extends SecureActivity {
         binding.historyButton.setVisibility(p == null ? View.GONE : View.VISIBLE);
         binding.historyButton.setOnClickListener(v -> startActivity(ProposalDetailActivity.intent(this, g.getId())));
 
+        User me = currentUser();
+        boolean leader = me != null && g.canSubmitProposal(me.getUid());
+        if (!leader && (status == ProposalStatus.NONE || status == ProposalStatus.CHANGES_REQUESTED)) {
+            binding.primaryAction.setEnabled(false);       // only the leader submits / revises
+            binding.primaryAction.setText(getString(R.string.proposal_leader_only, g.getLeaderName()));
+            return;
+        }
         switch (status) {
             case NONE:
                 binding.primaryAction.setEnabled(true);

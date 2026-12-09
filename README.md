@@ -7,8 +7,8 @@
   <img src="https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20Storage-f59e0b?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase">
   <img src="https://img.shields.io/badge/Material-3-ec4899?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material 3">
   <br>
-  <img src="https://img.shields.io/badge/unit%20tests-123%20pass-22c55e?style=flat-square" alt="123 unit tests">
-  <img src="https://img.shields.io/badge/security%20rules%20tests-45%20pass-22c55e?style=flat-square" alt="45 rules tests">
+  <img src="https://img.shields.io/badge/unit%20tests-124%20pass-22c55e?style=flat-square" alt="123 unit tests">
+  <img src="https://img.shields.io/badge/security%20rules%20tests-46%20pass-22c55e?style=flat-square" alt="45 rules tests">
   <img src="https://img.shields.io/badge/device%20tests-6%2F6%20on%20phone-22c55e?style=flat-square" alt="6 device tests">
   <img src="https://img.shields.io/badge/lint-clean-22c55e?style=flat-square" alt="lint clean">
   <img src="https://img.shields.io/badge/phases-P0%E2%86%92P7%20done-8b5cf6?style=flat-square" alt="P0 to P7">
@@ -38,7 +38,7 @@
 | Phase | What was built | Proof |
 |:---:|---|---|
 | **P0–P1** | Login with inline validation, 5 role profiles, session restore, staff access requests approved by the coordinator | A student can never give themselves committee rights (rules test) |
-| **P2** | Groups with invite codes, versioned proposals + PDF, committee remarks, supervisor assignment with a cap of 3 | v1 → remark → v2 → approved, both revisions kept; the last free slot goes to exactly one committee member |
+| **P2** | Groups with invite codes, versioned proposals + PDF (the group leader submits), committee remarks, supervisor assignment with a cap of 3 | v1 → remark → v2 → approved, both revisions kept; the last free slot goes to exactly one committee member |
 | **P3** | Workspace: tasks with evidence, supervisor review, milestones, weekly remarks, live charts | 2 approved of 5 tasks shows 40 % |
 | **P4** | Group chat (works offline), announcements, meetings with Jitsi call, rotating QR attendance | A repeated QR scan still gives one record |
 | **P5** | Archive with filters, topic trends, explained similarity, supervisor and project suggestions, Idea Lab, Gale–Shapley matching | Near match 81 % vs unrelated 7 %, each with its reason |
@@ -223,7 +223,7 @@ tools/rules-tests/  Firestore + Storage security rules tests (own emulator, neve
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `.\gradlew.bat testDebugUnitTest` | **123 / 123** |
+| Unit tests | `.\gradlew.bat testDebugUnitTest` | **124 / 124** |
 | Security rules | `cd tools\rules-tests; npm test` | **45 / 45** |
 | Device tests (phone) | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` | **6 / 6** on Infinix X625C |
 | Lint | `.\gradlew.bat lintDebug` | **No issues** |

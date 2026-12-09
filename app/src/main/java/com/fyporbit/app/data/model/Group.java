@@ -97,6 +97,16 @@ public final class Group {
         return leaderUid.equals(uid);
     }
 
+    /** Departmental decision: only the leader submits and revises the group's proposal (also in firestore.rules). */
+    public boolean canSubmitProposal(String uid) {
+        return isLeader(uid);
+    }
+
+    public String getLeaderName() {
+        String n = memberNames.get(leaderUid);
+        return n == null || n.isEmpty() ? "the group leader" : n;
+    }
+
     public boolean isFull() {
         return memberUids.size() >= maxMembers;
     }

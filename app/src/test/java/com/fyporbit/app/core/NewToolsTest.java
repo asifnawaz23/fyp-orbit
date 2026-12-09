@@ -167,6 +167,21 @@ public class NewToolsTest {
         assertFalse(SupportPolicy.canRequestExtension(task("t3", TaskStatus.APPROVED, NOW + DAY, NOW), all));
     }
 
+    // ---------------- Leader-only proposal ----------------
+
+    @Test
+    public void onlyTheLeaderMaySubmitTheProposal() {
+        java.util.Map<String, String> names = new java.util.LinkedHashMap<>();
+        names.put("sana", "Sana Iqbal");
+        names.put("hamza", "Hamza Raza");
+        com.fyporbit.app.data.model.Group g = new com.fyporbit.app.data.model.Group("g1", "Orbit Coders", "sana",
+                new ArrayList<>(names.keySet()), names, "ABC234", null, null, "forming", 4);
+        assertTrue(g.canSubmitProposal("sana"));
+        assertFalse("a member who is not the leader", g.canSubmitProposal("hamza"));
+        assertFalse("an outsider", g.canSubmitProposal("bilal"));
+        assertEquals("Sana Iqbal", g.getLeaderName());
+    }
+
     // ---------------- Auto planner ----------------
 
     private static Task task(String id, TaskStatus s, long due, long updated) {

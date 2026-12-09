@@ -21,6 +21,8 @@ service cloud.firestore {
     function groupOf(gid) { return get(/databases/$(database)/documents/groups/$(gid)).data; }
     function isMemberOf(gid) { return signedIn() && uid() in groupOf(gid).memberUids; }
     function supervises(gid) { return signedIn() && groupOf(gid).get('supervisorUid', null) == uid(); }
+    // Departmental decision (2026-12-09): only the group leader submits and revises the proposal.
+    function isLeaderOf(gid) { return signedIn() && groupOf(gid).leaderUid == uid(); }
     function canSeeGroup(gid) { return isMemberOf(gid) || supervises(gid) || isCommittee() || isCoordinator(); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function validName(name) { return name is string && name.size() >= 2 && name.size() <= 60; }
@@ -431,8 +433,8 @@ service cloud.firestore {
       allow get: if canSeeGroup(pid);
       allow list: if isCommittee() || isCoordinator();
 
-      // First submission (revision 1) by a group member.
-      allow create: if isMemberOf(pid)
+      // First submission (revision 1) by the group leader.
+      allow create: if isLeaderOf(pid)
         && request.resource.data.keys().hasOnly(['groupId', 'groupName', 'title', 'domain', 'status',
              'currentRevision', 'submittedAt', 'updatedAt', 'lastRequestId'])
         && request.resource.data.groupId == pid
@@ -442,8 +444,8 @@ service cloud.firestore {
         && existsAfter(docPath('proposals/' + pid + '/revisions/1'));
 
       allow update: if
-        // Resubmission after "changes requested": revision number must be exactly +1.
-        (isMemberOf(pid)
+        // Resubmission after "changes requested" (leader only): revision number must be exactly +1.
+        (isLeaderOf(pid)
           && resource.data.status == 'changes_requested'
           && changed().hasOnly(['title', 'domain', 'status', 'currentRevision', 'submittedAt', 'updatedAt', 'lastRequestId'])
           && request.resource.data.status == 'submitted'
@@ -465,7 +467,7 @@ service cloud.firestore {
       // Immutable revision history.
       match /revisions/{rev} {
         allow read: if canSeeGroup(pid);
-        allow create: if isMemberOf(pid)
+        allow create: if isLeaderOf(pid)
           && rev == string(proposalAfter().currentRevision)
           && request.resource.data.keys().hasOnly(['revision', 'title', 'domain', 'description', 'objectives',
                'technologies', 'storagePath', 'fileName', 'fileSize', 'authorUid', 'authorName', 'requestId', 'createdAt'])

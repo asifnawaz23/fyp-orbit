@@ -6,8 +6,8 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 ## Automated
 | Suite | Command (project root unless noted) | Last result | Date |
 |---|---|---|---|
-| Unit tests (JVM) | `.\gradlew.bat testDebugUnitTest` | **123 / 123 pass** | 2026-12-09 |
-| Firestore + Storage security rules | `cd tools\rules-tests; npm test` (starts its own emulator on ports 8180/9299) | **45 / 45 pass** | 2026-12-09 |
+| Unit tests (JVM) | `.\gradlew.bat testDebugUnitTest` | **124 / 124 pass** | 2026-12-09 |
+| Firestore + Storage security rules | `cd tools\rules-tests; npm test` (starts its own emulator on ports 8180/9299) | **46 / 46 pass** | 2026-12-09 |
 | Lint | `.\gradlew.bat lintDebug` | **No issues** | 2026-12-09 |
 | Debug build | `.\gradlew.bat assembleDebug` | BUILD SUCCESSFUL → `app/build/outputs/apk/debug/app-debug.apk` | 2026-12-09 |
 | Device tests | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` (needs `adb reverse` 9099/8080/9199 for a USB phone) | see below | |
@@ -25,6 +25,7 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | Requirement (CLAUDE.md) | Proof |
 |---|---|
 | Empty email shows an inline error | `LoginActivityTest` |
+| Only the group leader submits / revises the proposal and uploads its PDF | rules `P2 leader-only`, `NewToolsTest.onlyTheLeaderMaySubmitTheProposal` |
 | Student cannot self-assign committee rights | rules tests P1, `UserFactoryTest` |
 | v1 → remark → v2 → approval, both revisions kept; last slot race respects cap 3 | `P2FlowTest`, rules "last-slot race (exactly one wins)" |
 | 2 approved of 5 = 40 % approved tasks | `WorkspaceModelTest`, `P3FlowTest` |

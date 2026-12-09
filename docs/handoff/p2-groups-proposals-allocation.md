@@ -5,8 +5,8 @@ One traceable record from group formation to an assigned supervisor.
 
 | User | Screen | What they see / do |
 |---|---|---|
-| Student | Dashboard → **Group & Proposal** (`GroupActivity`) | Create a group (becomes leader) or join with a 6-character invite code. Copy/share the code. Proposal card shows live status, the latest committee remark and **Submit / Revise proposal**. |
-| Student | `ProposalFormActivity` | Title, domain (dropdown), description, objectives, technologies, optional PDF (≤ 10 MB). Submits revision *n*. |
+| Student | Dashboard → **Group & Proposal** (`GroupActivity`) | Create a group (becomes leader) or join with a 6-character invite code. Copy/share the code. Proposal card shows live status, the latest committee remark and **Submit / Revise proposal** (leader only; other members see *Leader submits · name*). |
+| Group leader | `ProposalFormActivity` | Title, domain (dropdown), description, objectives, technologies, optional PDF (≤ 10 MB). Submits revision *n*. |
 | Everyone allowed | `ProposalDetailActivity` | Current revision, **Open PDF**, and the full history: every revision and every review, each review tied to its revision. |
 | Committee | **Review Queue** (`ReviewQueueActivity`) | Live list of submitted proposals, oldest first. Open → Approve / Request changes / Reject with a remark. |
 | Committee | **Allocation** (`AllocationActivity`) | Approved groups. Assign / Reassign shows supervisors with live load, e.g. `Dr. Usman Tariq · 2/3 (1 free)`. Full or unavailable supervisors cannot be chosen. |
@@ -49,6 +49,7 @@ proposals/g7   { status: "submitted", currentRevision: 1, title: "Smart Attendan
 | Group full | rule: `memberUids.size() <= maxMembers` (4) |
 | Unrelated student reading a group, proposal, revision or PDF | `canSeeGroup()` in rules; Storage rules check membership/supervisor/committee via `firestore.get` |
 | Editing history | revisions and reviews: `allow update, delete: if false` |
+| Member who is not the leader submits | **Departmental decision (2026-12-09): only the leader submits and revises.** The button is disabled for other members; the repository refuses (`PERMISSION_DENIED`); `firestore.rules` (`isLeaderOf`) and `storage.rules` refuse the write and the PDF upload (rules test *P2 leader-only*) |
 | Double submit / retry | transaction refuses unless status allows; same `requestId` → treated as already done |
 | PDF swapped after submission | Storage write refused once `proposals/{gid}/revisions/{rev}` exists; only `application/pdf`, ≤ 10 MB |
 | Over-assigning a supervisor | transaction + rules (`assignedCount == groupIds.size()`, `<= cap`, group must point at that supervisor) |

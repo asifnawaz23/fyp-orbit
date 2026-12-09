@@ -247,6 +247,18 @@ test('P2 full flow: v1 → changes requested → v2 → approved; both revisions
   assert.equal((await getDoc(doc(db, 'proposals/g1/reviews/r1'))).data().revision, 1);
 });
 
+test('P2 leader-only: a member who is not the leader cannot submit, revise or upload the proposal PDF', async () => {
+  await createGroupBatch(as('alice'), 'alice', 'g1', 'ABC234');
+  await assertSucceeds(joinBatch(as('bob'), 'bob', 'ABC234'));
+  await assertFails(submitFirst(as('bob'), 'bob', 'g1'));                                   // member, not leader
+  await assertFails(uploadBytes(ref(storageAs('bob'), 'groups/g1/proposals/1/req-9.pdf'), PDF, { contentType: 'application/pdf' }));
+  await assertSucceeds(submitFirst(as('alice'), 'alice', 'g1'));                            // the leader
+  await assertSucceeds(review(as('comm'), 'comm', 'g1', 1, 'changes_requested', 'Narrow the scope.', 'r1'));
+  await assertFails(resubmit(as('bob'), 'bob', 'g1', 2));
+  await assertSucceeds(resubmit(as('alice'), 'alice', 'g1', 2));
+  assert.ok((await getDoc(doc(as('bob'), 'proposals/g1/revisions/2'))).exists());          // members still read it
+});
+
 test('P2 revisions are immutable and skipping numbers is refused', async () => {
   await createGroupBatch(as('alice'), 'alice', 'g1', 'ABC234');
   await submitFirst(as('alice'), 'alice', 'g1');
