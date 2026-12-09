@@ -74,6 +74,7 @@ into the app's private `cache/pdf/` and opened/shared through the existing read-
 | Lint | `.\gradlew.bat lintDebug` | No issues |
 | Device | `P6FlowTest` on Pixel 7 emulator (Android 16) | PASS (1/1, 0 skipped): real clash refused with CONFLICT, draft hidden from student, marks 8s + 9s → 51/60 A, publish, student reads "51/60 (85%) · A", transcript PDF written |
 | Phone (manual) | Infinix X625C | Defense schedule, grade sheet 76/90 A- computed live from raw marks, transcript PDF generated (23 KB) and opened in the phone's PDF chooser; screenshots `docs/screenshots/p6-*.png` |
-| **Pending** | | Full device suite on the phone after the emulator restart (see PROGRESS); a real defense day with several coordinators; hosted Cloud Function that re-checks every slot key |
+| Phone (automated) | `connectedDebugAndroidTest` on Infinix X625C | 6/6 PASS incl. `P6FlowTest` (2026-12-09) |
+| **Pending** | | A real defense day with several coordinators; hosted Cloud Function that re-checks every slot key |
 
 Limitations: the rules check the number of booking keys and that the first is booked, not every key (a modified client could under-book; the Cloud Function closes this). Reschedule is cancel + new. PDF layout is one simple template.

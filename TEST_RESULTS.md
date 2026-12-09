@@ -18,7 +18,7 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | Infinix X625C (Android 9) | Login, P2, P3, P4, P5 | **5/5 pass** (0 skipped) | 2026-12-06 |
 | Pixel 7 emulator (Android 16) | Login, P2, P3, P4, P5 (P2/P3 with their own supervisors) | **5/5 pass** (0 skipped) | 2026-12-08 |
 | Pixel 7 emulator (Android 16) | P6FlowTest | **1/1 pass** | 2026-12-08 |
-| Infinix X625C (Android 9) | all 6 (re-run after the emulator restart) | **Pending** | |
+| Infinix X625C (Android 9) | Login, P2, P3, P4, P5, P6 (after the emulator restart) | **6/6 pass** (0 skipped, 2 m 32 s) | 2026-12-09 |
 | Infinix X625C (Android 9) | all 6 | **Not valid: environment.** The Firebase CLI hosting the Auth and Storage emulators had stopped (Firestore kept running), so 5 tests failed with "UNKNOWN" at sign-in. **Re-run Pending** after restarting the emulators (see README → Setup) | 2026-12-08 |
 
 ### What the automated tests prove (selection)
