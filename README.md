@@ -7,8 +7,8 @@
   <img src="https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20Storage-f59e0b?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase">
   <img src="https://img.shields.io/badge/Material-3-ec4899?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material 3">
   <br>
-  <img src="https://img.shields.io/badge/unit%20tests-124%20pass-22c55e?style=flat-square" alt="123 unit tests">
-  <img src="https://img.shields.io/badge/security%20rules%20tests-46%20pass-22c55e?style=flat-square" alt="45 rules tests">
+  <img src="https://img.shields.io/badge/unit%20tests-124%20pass-22c55e?style=flat-square" alt="124 unit tests">
+  <img src="https://img.shields.io/badge/security%20rules%20tests-46%20pass-22c55e?style=flat-square" alt="46 rules tests">
   <img src="https://img.shields.io/badge/device%20tests-6%2F6%20on%20phone-22c55e?style=flat-square" alt="6 device tests">
   <img src="https://img.shields.io/badge/lint-clean-22c55e?style=flat-square" alt="lint clean">
   <img src="https://img.shields.io/badge/phases-P0%E2%86%92P7%20done-8b5cf6?style=flat-square" alt="P0 to P7">
