@@ -6,11 +6,11 @@ emulator-only `DEV_PASSWORD` from `tools/seed/seed-emulator.mjs`. All names and 
 
 | Name | Email | How it was created | Role now |
 |---|---|---|---|
-| Sana Iqbal | sana.iqbal@example.edu | Login → *New student? Create account* | Student (no group yet) |
-| Hamza Raza | hamza.raza@example.edu | Login → *New student? Create account* | Student (no group yet) |
+| Sana Iqbal | sana.iqbal@example.edu | Login → *New student? Create account* | Student (Orbit Coders after the showcase seed) |
+| Hamza Raza | hamza.raza@example.edu | Login → *New student? Create account* | Student (Orbit Coders after the showcase seed) |
 | Dr. Amna Siddiqui | amna.siddiqui@example.edu | Login → *Teacher or faculty? Request staff access* (Supervisor, Computer Science, EMP-301, expertise "Mobile Applications, Cloud") → `coordinator@example.edu` → **Staff Requests** → **Approve as Supervisor** | Supervisor (capacity record 0/3 created by the approval) |
 
-They are deliberately **not** in the seed script, so the sign-up can be shown again live in a viva.
+Since 2026-12-08 `node tools/seed/seed-showcase.mjs` also creates them (if missing) with the "Orbit Coders" group, tasks, a held defense and a published result. To show the sign-up live in a viva, use a new fictional email.
 `node tools/seed/seed-emulator.mjs --reset` and the rules tests (`npm test`) wipe them. To recreate them, repeat the
 steps above (about two minutes on a phone).
 

@@ -66,7 +66,7 @@ Accounts from `tools/seed/seed-emulator.mjs`. Start from an approved group assig
 | `P3FlowTest` on **Infinix X625C (Android 9)** | PASS (with and without WiFi) — 5 tasks, 2 approved ⇒ 40%, 1 late, self-approval refused, changes need remark, milestone + weekly remark |
 | `P2FlowTest`, `LoginActivityTest` on the same phone | PASS when run individually (`adb shell am instrument …`) after WiFi on and screen unlocked |
 | Full `connectedDebugAndroidTest` in one run on the phone | PASS 3/3 after freeing phone storage and keeping a screen in front (Infinix XOS cleaner kills apps without a visible screen) |
-| Workspace / chart screenshots on the phone | Done — `docs/screenshots/workspace-donut.png, task-list.png, supervisor-groups-bars.png, pipeline-donut.png (retaken in the new UI on 2026-12-06)` |
+| Workspace / chart screenshots on the phone | Done (old-UI screenshots removed 2026-12-09) |
 | Evidence picked by hand through the file picker | **Pending** |
 
 Limitations: tasks cannot be edited or reassigned after creation yet (delete while open, then recreate). No push notification on review (P4). Abandoned evidence uploads are not cleaned automatically (needs a hosted scheduled function).

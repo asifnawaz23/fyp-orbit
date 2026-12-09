@@ -28,3 +28,6 @@ firestore-debug.log
 database-debug.log
 ui-debug.log
 emulator-data/
+
+# Original project proposal document (kept locally, not published)
+*proposal*.pdf

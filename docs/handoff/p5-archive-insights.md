@@ -68,7 +68,7 @@ Accounts come from the seed (password in `DEV_PASSWORD`). Run `seed-emulator.mjs
 | Rules | `node --test firestore.rules.test.mjs` | 38/38 PASS (P5 ×2) |
 | Lint / build | `lintDebug`, `assembleDebug` | No issues; BUILD SUCCESSFUL |
 | Device | `connectedDebugAndroidTest` on Infinix X625C (Android 9) | **5/5 PASS**, 0 skipped. `P5FlowTest`: near copy flagged against the seeded archive, unapproved archive refused, archive once (retry returns false), student filters by year + text |
-| Manual (phone) | Screenshots in `docs/screenshots/p5-*.png` | Idea Lab near match + ideas, Archive domain filter, Topic Trends, Proposal insights (similarity + supervisors) |
+| Manual (phone) | Checked by hand on the phone (old-UI screenshots removed 2026-12-09) | Idea Lab near match + ideas, Archive domain filter, Topic Trends, Proposal insights (similarity + supervisors) |
 | **Pending** | | Advisory Matching screen by hand with several waiting groups; hosted AI provider (departmental decision); large-archive performance (> 500 projects; filtering is on the phone) |
 
 Limitations: the classifier is a keyword lexicon (it filed "Campus Wi-Fi Coverage Analyzer" under Mobile instead of Networking). Ideas come from a fixed local catalogue of 12 templates. Matching for groups uses the proposal title and domain, not the full description.

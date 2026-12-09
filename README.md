@@ -1,146 +1,250 @@
-# FYP Orbit
+<p align="center">
+  <img src="docs/assets/hero.svg" alt="FYP Orbit: from idea to defense, in one orbit" width="100%">
+</p>
 
-Native Android app (Java + XML + Firebase) that follows one university Final Year Project from
-group formation to defense and archive. Roles: Student, Committee, Supervisor, Faculty, Coordinator.
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-Java%2017%20%2B%20XML-7c3aed?style=for-the-badge&logo=android&logoColor=white" alt="Android Java">
+  <img src="https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20Storage-f59e0b?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase">
+  <img src="https://img.shields.io/badge/Material-3-ec4899?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material 3">
+  <br>
+  <img src="https://img.shields.io/badge/unit%20tests-123%20pass-22c55e?style=flat-square" alt="123 unit tests">
+  <img src="https://img.shields.io/badge/security%20rules%20tests-45%20pass-22c55e?style=flat-square" alt="45 rules tests">
+  <img src="https://img.shields.io/badge/device%20tests-6%2F6%20on%20phone-22c55e?style=flat-square" alt="6 device tests">
+  <img src="https://img.shields.io/badge/lint-clean-22c55e?style=flat-square" alt="lint clean">
+  <img src="https://img.shields.io/badge/phases-P0%E2%86%92P7%20done-8b5cf6?style=flat-square" alt="P0 to P7">
+</p>
 
-**Status:** all phases **P0–P7 are built** on the local Firebase Emulator Suite: auth and five roles, groups and
-versioned proposals, workspace and live charts, chat/meetings/QR attendance, staff portal, archive with explained
-similarity and recommendations, **defense scheduling, rubric grading, publishing and PDF reports (P6)**, plus the
-**Orbit Assistant** chatbot, a **Viva Coach** (typed or spoken mock viva from your own proposal), a **Help Desk** (I'm stuck / deadline extensions / remark to-dos), an **Auto Planner** with a pace forecast, a this-week deadline radar, fair-share meter, supervisor risk triage, readiness checklist
-and badges, all in the animated "Aurora" UI. Evidence: [TEST_RESULTS.md](TEST_RESULTS.md) (123 unit, 45 rules, device
-tests per phase). Java lab topics: [docs/JAVA_LAB_CONCEPTS.md](docs/JAVA_LAB_CONCEPTS.md). Progress log: [PROGRESS.md](PROGRESS.md).
+<p align="center">
+  <b>FYP Orbit</b> follows one university Final Year Project from <b>group formation</b> to <b>defense</b> and <b>archive</b>:<br>
+  students, committee, supervisors, faculty and the coordinator work in one native Android app.
+</p>
 
-| Document | Purpose |
+<p align="center">
+  <a href="#-whats-inside">What's inside</a> ·
+  <a href="#-screenshots">Screenshots</a> ·
+  <a href="#-run-it-on-your-phone">Run it</a> ·
+  <a href="#-demo-accounts">Demo accounts</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-tests-and-evidence">Tests</a> ·
+  <a href="#-documents">Documents</a>
+</p>
+
+---
+
+## 🪐 The journey
+
+<p align="center"><img src="docs/assets/journey.svg" alt="Group → Proposal → Review → Supervisor → Tasks → Meetings → Defense → Archive" width="100%"></p>
+
+| Phase | What was built | Proof |
+|:---:|---|---|
+| **P0–P1** | Login with inline validation, 5 role profiles, session restore, staff access requests approved by the coordinator | A student can never give themselves committee rights (rules test) |
+| **P2** | Groups with invite codes, versioned proposals + PDF, committee remarks, supervisor assignment with a cap of 3 | v1 → remark → v2 → approved, both revisions kept; the last free slot goes to exactly one committee member |
+| **P3** | Workspace: tasks with evidence, supervisor review, milestones, weekly remarks, live charts | 2 approved of 5 tasks shows 40 % |
+| **P4** | Group chat (works offline), announcements, meetings with Jitsi call, rotating QR attendance | A repeated QR scan still gives one record |
+| **P5** | Archive with filters, topic trends, explained similarity, supervisor and project suggestions, Idea Lab, Gale–Shapley matching | Near match 81 % vs unrelated 7 %, each with its reason |
+| **P6** | Clash-proof defense scheduling, rubric + milestone grades, publish/unpublish, results, workload, badges, PDF reports | Panel clash refused by the server; 8/10 + 9/10 = 17/20; drafts hidden from students |
+| **P7** | Reproducible build, test results, viva bank, 5-minute demo, showcase data | [TEST_RESULTS.md](TEST_RESULTS.md) · [VIVA.md](VIVA.md) · [DEMO.md](DEMO.md) |
+
+---
+
+## ✨ What's inside
+
+### Problem-solving tools (beyond the syllabus)
+
+| | Tool | The problem it solves |
+|:---:|---|---|
+| 🎤 | **Viva Coach** | Questions built from *your own* proposal. Type or **speak** the answer; get a score, confidence bar, tips ("drop *I think*"), and a panel-style follow-up on what you skipped. Retry and watch your score climb. |
+| 🆘 | **Help Desk** | **I'm stuck** goes straight to the supervisor (red after 3 days) · **More time** asks for a deadline extension; approval moves the deadline, and nobody else can · **To-dos** keep a supervisor's remark open until it is fixed and verified. |
+| 🗓️ | **Auto Planner** | Plans six phases backwards from the defense date and forecasts: *"🚨 ~8 weeks late at this pace"*. The supervisor turns it into milestones in one tap. |
+| 🤖 | **Orbit Assistant** | "How may I help you?" chat in English **and Roman Urdu**, answered from your own live data, with buttons to the right screen. |
+| 📡 | **This-week radar** | Late work first, then everything due in 7 days, on the dashboard. |
+| ⚖️ | **Fair-share meter** | Each member's share of *approved* work; anyone below half a fair share is flagged. |
+| 🚨 | **Risk triage** | Supervisors see their riskiest group first, with the reason (late tasks, quiet weeks, stuck students). |
+| 🛡️ | **Readiness & badges** | A 7-point defense checklist and 9 badges earned from real records. |
+
+> All smart tools run **on the phone** and are clearly labelled *not AI*: every number can be explained and is unit tested.
+
+### 👥 Five roles, one app
+
+| Role | Main screens |
 |---|---|
-| [PROGRESS.md](PROGRESS.md) | What is done, actual test results, where to resume |
-| [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) | Users signed up live through the app, and how to repeat the sign-up demo |
-| [docs/HANDOFF_INDEX.md](docs/HANDOFF_INDEX.md) | One handoff per feature: code trace, exercise, viva questions |
-| [CLAUDE.md](CLAUDE.md) | Phase plan and rules for the coding agent |
-| [FYP_Orbit_Handbook.md](FYP_Orbit_Handbook.md) | Full requirements, data model, security and AI plan |
-| [TEST_RESULTS.md](TEST_RESULTS.md) | Every automated and manual check with dates and what is Pending |
-| [VIVA.md](VIVA.md) | Viva question bank with Roman Urdu answers and files to open |
-| [DEMO.md](DEMO.md) | 5-minute role-switching demo + one exercise per module |
-| [docs/samples/transcript-orbit-coders.pdf](docs/samples/transcript-orbit-coders.pdf) | Sample PDF transcript generated on the phone (fictional) |
+| 🎓 **Student** | Group & Proposal · Workspace · Chat · Meetings · Viva Coach · Help Desk · Auto Planner · Idea Lab · Results & Badges |
+| 🧑‍⚖️ **Committee** | Review queue · Allocation · Pipeline · Similarity check · Matching · Defense panels · Grades |
+| 👩‍🏫 **Supervisor** | Assigned groups (by risk) · Task reviews · Milestones & remarks · Meetings with QR · Help Desk · Panels · Workload |
+| 📚 **Faculty** | Expertise & availability · Panels · Workload |
+| 🗂️ **Coordinator** | Staff requests · Defense schedule · Publish grades · Archive · Announcements · Staff workload |
 
-APK (after building): `app/build/outputs/apk/debug/app-debug.apk`
+---
 
-## Current look: "Aurora" UI (Pixel 7 emulator, Android 16 · fictional data)
-Animated aurora background on every screen, gradient headlines that slowly flow, vivid gradient buttons and module icons,
-springy press on every button and card, rise-in lists, smooth screen transitions, count-up charts and confetti on
-success (group created, proposal/task approved, QR check-in, archive, staff approval). Animations follow the phone's
-own "remove animations" setting.
+## 📱 Screenshots
 
-| Login (light) | Dashboard (light) | Dashboard (dark) | Modules (dark) | Archive (dark) | Confetti on success |
-|---|---|---|---|---|---|
-| <img src="docs/screenshots/aurora-login-light.png" width="130"> | <img src="docs/screenshots/aurora-dashboard-light.png" width="130"> | <img src="docs/screenshots/aurora-dashboard-dark.png" width="130"> | <img src="docs/screenshots/aurora-modules-dark.png" width="130"> | <img src="docs/screenshots/aurora-archive-dark.png" width="130"> | <img src="docs/screenshots/aurora-confetti.png" width="130"> |
+All screens use fictional data on the local Firebase emulator.
 
-### P6 and the new tools
-| This week radar | Ask Orbit (Roman Urdu) | Ask Orbit (deadlines) | Chat | Defense schedule | Grade sheet | Results | Readiness & badges | Grades & Reports | Risk triage | Fair share |
-|---|---|---|---|---|---|---|---|---|---|---|
-| <img src="docs/screenshots/p6-radar-light.png" width="110"> | <img src="docs/screenshots/assistant-roman-urdu.png" width="110"> | <img src="docs/screenshots/assistant-deadlines.png" width="110"> | <img src="docs/screenshots/chat-redesign.png" width="110"> | <img src="docs/screenshots/p6-defense-schedule.png" width="110"> | <img src="docs/screenshots/p6-grade-sheet.png" width="110"> | <img src="docs/screenshots/p6-results.png" width="110"> | <img src="docs/screenshots/p6-readiness-badges.png" width="110"> | <img src="docs/screenshots/p6-grades.png" width="110"> | <img src="docs/screenshots/p6-supervisor-triage.png" width="110"> | <img src="docs/screenshots/p6-fair-share.png" width="110"> |
+### Look and feel: the "Aurora" UI
+| Sign in | Dashboard (light) | Dashboard (dark) | This-week radar | Archive (dark) |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/aurora-login-light.png" width="160"> | <img src="docs/screenshots/aurora-dashboard-light.png" width="160"> | <img src="docs/screenshots/aurora-dashboard-dark.png" width="160"> | <img src="docs/screenshots/p6-radar-light.png" width="160"> | <img src="docs/screenshots/aurora-archive-dark.png" width="160"> |
 
-### Viva Coach, Help Desk, Auto Planner (Infinix phone)
-| Viva Coach feedback | Help Desk (supervisor) | Help Desk (student fixed a to-do) | Auto Planner |
-|---|---|---|---|
-| <img src="docs/screenshots/viva-coach-feedback.png" width="150"> | <img src="docs/screenshots/help-desk-supervisor.png" width="150"> | <img src="docs/screenshots/help-desk-student-fixed.png" width="150"> | <img src="docs/screenshots/auto-planner.png" width="150"> |
+### Smart tools
+| Viva Coach | Help Desk: supervisor | Help Desk: student | Auto Planner |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/viva-coach-feedback.png" width="190"> | <img src="docs/screenshots/help-desk-supervisor.png" width="190"> | <img src="docs/screenshots/help-desk-student-fixed.png" width="190"> | <img src="docs/screenshots/auto-planner.png" width="190"> |
 
-## More screens (physical phone Infinix X625C, Android 9 · fictional data)
-Layouts are current; these were captured just before the Aurora colour update (flat background, black buttons).
+| Assistant (Roman Urdu) | Assistant (deadlines) | Group chat | Risk triage | Fair share |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/assistant-roman-urdu.png" width="160"> | <img src="docs/screenshots/assistant-deadlines.png" width="160"> | <img src="docs/screenshots/chat-redesign.png" width="160"> | <img src="docs/screenshots/p6-supervisor-triage.png" width="160"> | <img src="docs/screenshots/p6-fair-share.png" width="160"> |
 
-### Start, sign in and sign up
-| Welcome splash | Login (dark) | Login (light) | Student sign-up | New student's dashboard |
-|---|---|---|---|---|
-| <img src="docs/screenshots/redesign-welcome.png" width="150"> | <img src="docs/screenshots/login-dark.png" width="150"> | <img src="docs/screenshots/redesign-login-light.png" width="150"> | <img src="docs/screenshots/signup-student.png" width="150"> | <img src="docs/screenshots/signup-student-dashboard.png" width="150"> |
+### Defense and grades
+| Defense schedule | Grade sheet | Grades & reports | Results | Readiness & badges |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/p6-defense-schedule.png" width="160"> | <img src="docs/screenshots/p6-grade-sheet.png" width="160"> | <img src="docs/screenshots/p6-grades.png" width="160"> | <img src="docs/screenshots/p6-results.png" width="160"> | <img src="docs/screenshots/p6-readiness-badges.png" width="160"> |
 
-### Staff portal and dashboards
-| Teacher requests access | Coordinator approves | Approved supervisor (light) | Coordinator dashboard | Student dashboard (light) |
-|---|---|---|---|---|
-| <img src="docs/screenshots/staff-request-form.png" width="150"> | <img src="docs/screenshots/staff-requests-coordinator.png" width="150"> | <img src="docs/screenshots/supervisor-dashboard-light.png" width="150"> | <img src="docs/screenshots/coordinator-dashboard.png" width="150"> | <img src="docs/screenshots/redesign-dashboard-light.png" width="150"> |
+📄 A PDF transcript generated on the phone: [docs/samples/transcript-orbit-coders.pdf](docs/samples/transcript-orbit-coders.pdf)
 
-### P2-P4: proposals, allocation, workspace, chat
-| Proposal pipeline | Supervisor allocation | Supervisor comparison | Workspace donut (40%) | Task list | Group chat |
-|---|---|---|---|---|---|
-| <img src="docs/screenshots/pipeline-donut.png" width="130"> | <img src="docs/screenshots/allocation.png" width="130"> | <img src="docs/screenshots/supervisor-groups-bars.png" width="130"> | <img src="docs/screenshots/workspace-donut.png" width="130"> | <img src="docs/screenshots/task-list.png" width="130"> | <img src="docs/screenshots/group-chat.png" width="130"> |
+---
 
-### P5: archive and explained insights
-| Idea Lab near match | Starter ideas | Archive filter | Topic Trends | Proposal insights | Supervisor fit | Advisory matching |
-|---|---|---|---|---|---|---|
-| <img src="docs/screenshots/p5-idea-lab-near-match.png" width="115"> | <img src="docs/screenshots/p5-idea-lab-ideas.png" width="115"> | <img src="docs/screenshots/p5-archive-filter.png" width="115"> | <img src="docs/screenshots/p5-topic-trends.png" width="115"> | <img src="docs/screenshots/p5-insights-similarity.png" width="115"> | <img src="docs/screenshots/p5-insights-supervisors.png" width="115"> | <img src="docs/screenshots/p5-advisory-matching.png" width="115"> |
+## 🚀 Run it on your phone
 
-The logo is a student in a graduation cap with an orbit ring around them: the project circles the student from
-GROUP to ARCHIVE, and the dashboard orbit highlights the stage the student is on. The orbit splash plays every time
-the app is opened from its icon (see `ui/auth/WelcomeActivity.java`).
+<details open>
+<summary><b>One-time setup</b></summary>
 
-## Tech stack
-Java 17 · XML Views · Material 3 · ViewBinding · ViewModel + LiveData · Firebase Auth + Firestore ·
-Firebase Emulator Suite for local development · JUnit · Espresso · Node rules tests.
-
-## Project layout (OOP)
-```
-app/src/main/java/com/fyporbit/app/
-  FypOrbitApp.java            Firebase start-up (emulator or hosted)
-  core/                       ServiceLocator (singleton), SessionManager, AppError, Callback
-  core/validation/            InputValidator, ValidationResult  (pure Java, unit tested)
-  core/security/              LoginAttemptLimiter, SessionGuard, Clock, AttemptStore
-  data/model/                 abstract User → Student, Supervisor, Faculty, CommitteeMember, Coordinator; Role; UserFactory
-  data/model/ (P2)            Group, Proposal, ProposalRevision, ProposalReview, ProposalStatus, SupervisorLoad …
-  data/repository/            Auth / User / Group / Proposal / Allocation interfaces + Firebase implementations
-  ui/base/SecureActivity      shared security for every screen
-  ui/auth/                    LoginActivity, SignUpActivity, ViewModels, AuthUiState
-  ui/dashboard/               DashboardActivity, TileAdapter, ModuleRouter
-  ui/group, ui/proposal       GroupActivity, ProposalFormActivity, ProposalDetailActivity (+ ViewModels)
-  ui/committee, ui/supervisor ReviewQueueActivity, AllocationActivity, SupervisedGroupsActivity
-  ui/faculty, ui/common       ExpertiseActivity; RecordListActivity (template), RecordAdapter, ActionState
-  ui/workspace/               WorkspaceActivity, TaskDetailActivity (+ ViewModels), TaskAdapter
-  ui/chart/                   ChartView (abstract, Template Method) → DonutChartView, BarChartView
-  ui/widget/                  OrbitView (particle orbit + journey stages), TiltCardView, Motion
-  core/concurrent/            PeriodicWorker (Thread), MeetingCountdown, QrTokenRotator, AttendanceRegister
-                              (synchronized), ChatOutbox (wait/notifyAll), AppExecutors (thread pool)
-  ui/auth/ (staff)            WelcomeActivity (launcher), StaffRegisterActivity; ui/coordinator/StaffRequestsActivity
-  ui/chat, ui/meetings        ChatActivity/ViewModel, MeetingsActivity, MeetingDetailActivity, QrBitmaps, MeetingReminders
-  ui/announcements            AnnouncementsActivity (audience-scoped)
-  core/insight/               TfIdfIndex, SimilarityChecker, DomainClassifier, ExtractiveSummarizer, TopicTrends,
-                              SupervisorRecommender, ProjectRecommender, IdeaGenerator, StableMatcher, ArchiveFilter
-  ui/insight/                 InsightScreenActivity (template) → Archive, ArchiveDetail, ProposalInsights, Trends, Ideas, Matching
-```
-
-## Setup on Windows
-1. Install Android Studio. Open this folder. Let Gradle sync.
-2. Build and test from the project root:
+1. Install **Android Studio** (it brings the Android SDK and `adb`) and **Node.js**.
+2. On the phone: *Settings → About phone →* tap **Build number** 7 times, then turn on **USB debugging**.
+3. Install the Firebase tools once:
 ```powershell
-.\gradlew.bat assembleDebug
+cd tools\rules-tests; npm install; cd ..\..
 ```
-```powershell
-.\gradlew.bat testDebugUnitTest
-```
-```powershell
-.\gradlew.bat lintDebug
-```
-3. Local Firebase (no cloud account needed). Needs Node.js and Java:
-```powershell
-cd tools\rules-tests; npm install; npm test; cd ..\..
-```
+</details>
+
+**Every time** (PowerShell, in the project folder):
+
+**1 · Start the local Firebase emulators.** Keep this terminal open.
 ```powershell
 npx --prefix tools/rules-tests firebase emulators:start --only auth,firestore,storage --project demo-fyp-orbit
 ```
-   In a second terminal:
+**2 · Load the demo data** (second terminal; repeat after every emulator start, because emulator data is not kept):
 ```powershell
 node tools/seed/seed-emulator.mjs
 ```
-   (`--reset` first wipes the emulator data.) Optional realistic demo data: `node tools/seed/seed-showcase.mjs`
-   (group "Orbit Coders" with chat, tasks, a held defense and a published result).
-   The rules tests start their **own** emulator on ports 8180/9299 (`firebase.rules-tests.json`), so they never wipe
-   this development data.
-4. Run the app on the Android emulator (it reaches the PC at 10.0.2.2). For a USB phone:
 ```powershell
-adb reverse tcp:9099 tcp:9099; adb reverse tcp:8080 tcp:8080; adb reverse tcp:9199 tcp:9199
+node tools/seed/seed-showcase.mjs
 ```
-   and set `fypOrbit.emulatorHost=127.0.0.1` in `gradle.properties`.
-5. Device tests (emulator + Firebase emulators running and seeded):
+**3 · Connect the phone by USB** and forward the emulator ports (tap *Allow* on the phone). Repeat after re-plugging.
 ```powershell
-.\gradlew.bat connectedDebugAndroidTest
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
 ```
-6. Hosted Firebase: see section 5 of [docs/handoff/p1-auth-roles.md](docs/handoff/p1-auth-roles.md).
-   Never commit `app/google-services.json`.
+```powershell
+foreach ($p in 9099,8080,9199) { & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:$p tcp:$p }
+```
+**4 · Install and open** the app (icon: *FYP Orbit*):
+```powershell
+.\gradlew.bat installDebug -PfypOrbit.emulatorHost=127.0.0.1
+```
+On the Android Studio emulator, skip step 3 and the `-P` flag (it reaches the PC at `10.0.2.2`).
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
-All accounts and records in the seed script are fictional (`example.edu`).
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+| Problem | Fix |
+|---|---|
+| "Something went wrong" at sign-in | The emulator terminal was closed: start step 1 again, then step 3 |
+| Phone missing in `adb devices` | Try another cable; set USB mode to *File transfer* |
+| Port 8080 already in use | An old Firestore emulator is still running: stop it, then repeat step 1 (command below) |
+| 🎤 Speak in Viva Coach says "Network not connected" | Google speech needs internet: turn on WiFi |
+
+```powershell
+Get-CimInstance Win32_Process -Filter "Name='java.exe'" | Where-Object { $_.CommandLine -like "*cloud-firestore-emulator*" } | ForEach-Object { Stop-Process -Id $_.ProcessId }
+```
+</details>
+
+---
+
+## 🔑 Demo accounts
+
+Fictional accounts that exist only in the local emulator. **Password for all:** the `DEV_PASSWORD` value on line 13 of
+[`tools/seed/seed-emulator.mjs`](tools/seed/seed-emulator.mjs) (emulator only, never a real password).
+
+| Role | Email | Best for showing |
+|---|---|---|
+| 🎓 Student · showcase | `sana.iqbal@example.edu` | Group leader, Viva Coach, Help Desk, result 76/90 A- |
+| 🎓 Student · showcase | `hamza.raza@example.edu` | Late task, extension request, flagged in fair share |
+| 👩‍🏫 Supervisor · showcase | `amna.siddiqui@example.edu` | Risk triage, Help Desk approvals, Auto Planner, grade sheet |
+| 🎓 Students | `student.a@` · `student.b@` · `student.c@` · `student.d@example.edu` | New group, proposal v1 → v2 |
+| 🧑‍⚖️ Committee | `committee@example.edu` · `committee2@example.edu` | Review, allocation, similarity, matching |
+| 👩‍🏫 Supervisors | `supervisor1@example.edu` · `supervisor2@example.edu` | Panels, marks |
+| 📚 Faculty | `faculty@example.edu` | Expertise, workload |
+| 🗂️ Coordinator | `coordinator@example.edu` | Staff approval, defense schedule, publish grades |
+
+The 5-minute role-switching demo is in [DEMO.md](DEMO.md).
+
+---
+
+## 🧱 Architecture
+
+<p align="center"><img src="docs/assets/architecture.svg" alt="UI → ViewModel → Core → Repositories → Firebase" width="100%"></p>
+
+- **OOP:** abstract `User` → `Student`, `Supervisor`, `Faculty`, `CommitteeMember`, `Coordinator` (each builds its own dashboard) · `UserFactory` (Factory) · `ServiceLocator` (Singleton) · `RecordListActivity`, `InsightScreenActivity`, `ChartView` (Template Method) · repository interfaces (abstraction).
+- **Concurrency (Java lab):** `ChatOutbox` (wait/notifyAll producer–consumer) · `PeriodicWorker` threads · `synchronized` attendance · `AppExecutors` thread pool · Firestore transactions for capacity, bookings and extensions.
+- **Security on the server:** `firestore.rules` and `storage.rules` enforce roles, ownership, supervisor capacity, defense bookings, grade publication and deadline changes; a modified app cannot bypass them.
+- **No secrets in the app:** no `google-services.json`, keys or keystores in git; everything runs on the local emulator.
+
+<details>
+<summary><b>Project layout</b></summary>
+
+```
+app/src/main/java/com/fyporbit/app/
+  core/             ServiceLocator, SessionManager, AppError, Callback
+    validation/     input, proposal, task and defense validators (pure Java)
+    security/       login attempt limiter, session guard
+    concurrent/     ChatOutbox, PeriodicWorker, QR token rotation, attendance, thread pool
+    insight/        TF-IDF similarity, domain classifier, summaries, trends, recommenders, Gale–Shapley
+    schedule/       DefenseScheduler (30-minute slots, clash detection)
+    grading/        Criterion, GradeCalculator (17/20 rule, letter scale)
+    analytics/      deadline radar, readiness, badges, fair share, risk triage, workload
+    assistant/      Orbit Assistant intents, Smart tools
+    chat/           chat timeline (day separators, grouped bubbles)
+    viva/           Viva Coach: question bank, answer coach, session
+    support/        Help Desk policy (who may do what)
+    plan/           Auto Planner (phases + pace forecast)
+  data/model/       User hierarchy, Group, Proposal(+Revision/Review), Task, Milestone, Defense, SupportItem …
+  data/repository/  interfaces + Firestore implementations
+  ui/               auth · dashboard · group · proposal · committee · supervisor · faculty · coordinator ·
+                    workspace · chat · meetings · announcements · insight · grading · report (PDF) ·
+                    assistant · viva · help · plan · chart · widget (Aurora motion) · common · base
+tools/seed/         emulator seed + showcase data (fictional)
+tools/rules-tests/  Firestore + Storage security rules tests (own emulator, never wipes dev data)
+```
+</details>
+
+---
+
+## ✅ Tests and evidence
+
+| Check | Command | Result |
+|---|---|---|
+| Unit tests | `.\gradlew.bat testDebugUnitTest` | **123 / 123** |
+| Security rules | `cd tools\rules-tests; npm test` | **45 / 45** |
+| Device tests (phone) | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` | **6 / 6** on Infinix X625C |
+| Lint | `.\gradlew.bat lintDebug` | **No issues** |
+
+Still pending (needs extra hardware or a hosted project): two-phone Jitsi call, camera QR scan, push notifications,
+a spoken Viva answer with internet, a teammate repeating the setup. Details and dates: [TEST_RESULTS.md](TEST_RESULTS.md).
+
+---
+
+## 📚 Documents
+
+| Document | What it is for |
+|---|---|
+| [DEMO.md](DEMO.md) | 5-minute role-switching demo and one exercise per module |
+| [VIVA.md](VIVA.md) | Viva question bank with Roman Urdu answers and the file to open |
+| [TEST_RESULTS.md](TEST_RESULTS.md) | Every automated and manual check, with dates and what is pending |
+| [PROGRESS.md](PROGRESS.md) | Phase-by-phase log and where to resume |
+| [docs/HANDOFF_INDEX.md](docs/HANDOFF_INDEX.md) | One handoff per feature: code trace, exercise, viva questions |
+| [docs/JAVA_LAB_CONCEPTS.md](docs/JAVA_LAB_CONCEPTS.md) | Where each Java lab topic (threads, OOP, patterns) lives in the code |
+| [docs/DEMO_ACCOUNTS.md](docs/DEMO_ACCOUNTS.md) | How to repeat the live sign-up and staff-approval demo |
+| [FYP_Orbit_Handbook.md](FYP_Orbit_Handbook.md) | Requirements, data model, security and AI plan |
+| [CLAUDE.md](CLAUDE.md) | Phase plan and working rules for the coding agent |
+
+<p align="center"><sub>All names, emails and records are fictional (<code>example.edu</code>). Built with Java, XML and Firebase.</sub></p>
