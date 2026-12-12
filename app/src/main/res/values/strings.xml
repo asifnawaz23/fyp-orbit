@@ -123,7 +123,7 @@
     <string name="allocation_no_supervisors">No other supervisor is available.</string>
 
     <!-- Supervisor / faculty -->
-    <string name="supervised_title">Assigned groups</string>
+    <string name="supervised_title">My groups</string>
     <string name="supervised_intro">Riskiest group first · tap to open</string>
     <string name="supervised_empty">No groups assigned yet.</string>
     <string name="action_open_proposal">Proposal</string>

@@ -97,6 +97,7 @@ public class AssistantActivity extends SecureActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityChatBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        binding.photoButton.setVisibility(android.view.View.GONE);   // the chat layout's photo button is for group chat only
         me = currentUser();
         if (me == null) return;
         binding.toolbar.setTitle(R.string.assistant_title);

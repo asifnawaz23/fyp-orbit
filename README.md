@@ -85,35 +85,33 @@
 
 ## 📱 Screenshots
 
-All screens use fictional data on the local Firebase emulator.
+Taken on a real budget phone (Infinix X625C, Android 9) with fictional data on the local Firebase emulator.
 
-### Look and feel: the "Aurora" UI
-| Sign in | Dashboard (light) | Dashboard (dark) | This-week radar | Archive (dark) |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/aurora-login-light.png" width="160"> | <img src="docs/screenshots/aurora-dashboard-light.png" width="160"> | <img src="docs/screenshots/aurora-dashboard-dark.png" width="160"> | <img src="docs/screenshots/p6-radar-light.png" width="160"> | <img src="docs/screenshots/aurora-archive-dark.png" width="160"> |
-
-### Smart tools
-| Viva Coach | Help Desk: supervisor | Help Desk: student | Auto Planner |
+### 🎓 Student
+| Sign in | Dashboard | This week | 8 tiles, live counts |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/viva-coach-feedback.png" width="190"> | <img src="docs/screenshots/help-desk-supervisor.png" width="190"> | <img src="docs/screenshots/help-desk-student-fixed.png" width="190"> | <img src="docs/screenshots/auto-planner.png" width="190"> |
+| <img src="docs/screenshots/01-login.png" width="170" alt="Sign in"> | <img src="docs/screenshots/02-student-dashboard.png" width="170" alt="Dashboard"> | <img src="docs/screenshots/03-this-week.png" width="170" alt="This week"> | <img src="docs/screenshots/04-student-tiles.png" width="170" alt="8 tiles, live counts"> |
 
-| Assistant (Roman Urdu) | Assistant (deadlines) | Group chat | Risk triage | Fair share |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/assistant-roman-urdu.png" width="160"> | <img src="docs/screenshots/assistant-deadlines.png" width="160"> | <img src="docs/screenshots/chat-redesign.png" width="160"> | <img src="docs/screenshots/p6-supervisor-triage.png" width="160"> | <img src="docs/screenshots/p6-fair-share.png" width="160"> |
+| Workspace | Help Desk | Auto Planner | Group chat (photo + link) |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/05-workspace.png" width="170" alt="Workspace"> | <img src="docs/screenshots/06-help-desk.png" width="170" alt="Help Desk"> | <img src="docs/screenshots/07-planner.png" width="170" alt="Auto Planner"> | <img src="docs/screenshots/08-group-chat.png" width="170" alt="Group chat (photo + link)"> |
 
-### Usability round (Infinix phone)
-| Supervisor counts | To review inbox | Quick remarks | Updates | Chat photo + link |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/supervisor-counts.png" width="160"> | <img src="docs/screenshots/review-inbox.png" width="160"> | <img src="docs/screenshots/quick-remarks.png" width="160"> | <img src="docs/screenshots/updates.png" width="160"> | <img src="docs/screenshots/chat-photo-link.png" width="160"> |
+| Viva Coach | Results & badges | Group Finder | Ideas & Archive |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/09-viva-coach.png" width="170" alt="Viva Coach"> | <img src="docs/screenshots/10-results.png" width="170" alt="Results & badges"> | <img src="docs/screenshots/11-group-finder.png" width="170" alt="Group Finder"> | <img src="docs/screenshots/12-ideas.png" width="170" alt="Ideas & Archive"> |
 
-| Committee: what changed v1 to v2 |
-|:---:|
-| <img src="docs/screenshots/revision-diff.png" width="200"> |
+| Updates | Orbit Assistant | My profile |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/13-updates.png" width="170" alt="Updates"> | <img src="docs/screenshots/14-assistant.png" width="170" alt="Orbit Assistant"> | <img src="docs/screenshots/15-profile.png" width="170" alt="My profile"> |
 
-### Defense and grades
-| Defense schedule | Grade sheet | Grades & reports | Results | Readiness & badges |
-|:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/p6-defense-schedule.png" width="160"> | <img src="docs/screenshots/p6-grade-sheet.png" width="160"> | <img src="docs/screenshots/p6-grades.png" width="160"> | <img src="docs/screenshots/p6-results.png" width="160"> | <img src="docs/screenshots/p6-readiness-badges.png" width="160"> |
+### 👩‍🏫 Supervisor · 🧑‍⚖️ Committee · 🗂️ Coordinator
+| Supervisor dashboard | My groups (riskiest first) | What changed v1 to v2 | Proposal pipeline |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/16-supervisor-dashboard.png" width="170" alt="Supervisor dashboard"> | <img src="docs/screenshots/17-my-groups.png" width="170" alt="My groups (riskiest first)"> | <img src="docs/screenshots/19-proposal-diff.png" width="170" alt="What changed v1 to v2"> | <img src="docs/screenshots/20-pipeline.png" width="170" alt="Proposal pipeline"> |
+
+| Coordinator dashboard | Defense schedule | Grades & reports |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/21-coordinator-dashboard.png" width="170" alt="Coordinator dashboard"> | <img src="docs/screenshots/22-defense-schedule.png" width="170" alt="Defense schedule"> | <img src="docs/screenshots/23-grades.png" width="170" alt="Grades & reports"> |
 
 📄 A PDF transcript generated on the phone: [docs/samples/transcript-orbit-coders.pdf](docs/samples/transcript-orbit-coders.pdf)
 

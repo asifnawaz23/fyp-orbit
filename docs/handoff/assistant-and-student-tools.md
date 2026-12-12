@@ -39,6 +39,5 @@ the person may already see (the security rules are unchanged by these features).
 
 ## Evidence and limitations
 Unit tests PASS (see TEST_RESULTS.md). Checked by hand on the Pixel 7 emulator (assistant, chat, radar, results) and the
-Infinix phone (triage, fair share, results, grade sheet, PDF); screenshots `docs/screenshots/assistant-*.png`,
-`chat-redesign.png`, `p6-*.png`. Limitations: the assistant has a fixed set of intents (unknown questions get the help
+Infinix phone (triage, fair share, results, grade sheet, PDF); screenshots `docs/screenshots/14-assistant.png`, `08-group-chat.png`, `10-results.png`. Limitations: the assistant has a fixed set of intents (unknown questions get the help
 menu); conversation is not saved after the screen closes.

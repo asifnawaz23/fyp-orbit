@@ -45,11 +45,11 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | P5 Idea Lab / archive / insights | Infinix | Done |
 | P6 defense list, grade sheet 76/90 A-, PDF transcript opened | Infinix | Done (`docs/samples/transcript-orbit-coders.pdf`) |
 | Assistant, chat, radar, results (Aurora UI) | Pixel 7 emulator | Done |
-| Viva Coach (typed answers 4% → 92%, follow-up, next question), Help Desk (stuck → reply & resolve; Hamza's extension → Amna approves → task due Dec 7 ➡️ Dec 12 in Workspace; to-do → Sana marks fixed), supervisor list "🆘 2 in Help Desk", Auto Planner (held defense, 6 phases) | Infinix | Done 2026-12-09 (`docs/screenshots/viva-coach-feedback.png`, `help-desk-*.png`, `auto-planner.png`) |
+| Viva Coach (typed answers 4% → 92%, follow-up, next question), Help Desk (stuck → reply & resolve; Hamza's extension → Amna approves → task due Dec 7 ➡️ Dec 12 in Workspace; to-do → Sana marks fixed), supervisor list "🆘 2 in Help Desk", Auto Planner (held defense, 6 phases) | Infinix | Done 2026-12-09 (`docs/screenshots/09-viva-coach.png`, `06-help-desk.png`, `07-planner.png`) |
 | Viva Coach spoken answer | Infinix | **Pending**: the Speak button opens Google speech, which needs internet (phone was offline) and a person speaking |
 | Usability round (forgot password, counts, bell, Group Finder, supervisor inbox, quick remarks, Updates) | Infinix | Done 2026-12-12 |
 | Chat link + photo, committee counts | Pixel 7 emulator | Done 2026-12-12 |
-| Revision diff card on a real v1 → v2 proposal | Infinix | Done 2026-12-12 (`docs/screenshots/revision-diff.png`) |
+| Revision diff card on a real v1 → v2 proposal | Infinix | Done 2026-12-12 (`docs/screenshots/19-proposal-diff.png`) |
 | Scrolling speed after the lite-motion pass | Infinix | Done 2026-12-12: median frame 81 ms → 34 ms; cold start 1.7–1.9 s |
 | Background phone notification after ~15 min | — | **Pending** (timing not observed) |
 | Proposal PDF picked through the phone's file picker | — | **Pending** |
