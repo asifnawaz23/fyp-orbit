@@ -167,6 +167,47 @@
                         </LinearLayout>
                     </com.fyporbit.app.ui.widget.TiltCardView>
 
+                    <!-- What changed since the previous revision (word diff) -->
+                    <com.fyporbit.app.ui.widget.TiltCardView
+                        android:id="@+id/diffCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone"
+                        app:maxTilt="2">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="18dp">
+
+                            <TextView
+                                android:id="@+id/diffHeading"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textAppearance="@style/TextAppearance.FypOrbit.Overline" />
+
+                            <TextView
+                                android:id="@+id/diffSummary"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/diffText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="10dp"
+                                android:lineSpacingExtra="3dp"
+                                android:textColor="@color/text_primary"
+                                android:textIsSelectable="true"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+                    </com.fyporbit.app.ui.widget.TiltCardView>
+
                     <!-- Committee decision panel (only while status = submitted) -->
                     <com.fyporbit.app.ui.widget.TiltCardView
                         android:id="@+id/reviewCard"

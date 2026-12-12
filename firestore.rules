@@ -352,11 +352,25 @@ service cloud.firestore {
       match /messages/{mid} {
         allow read: if canSeeGroup(gid);
         allow create: if (isMemberOf(gid) || supervises(gid))
-          && request.resource.data.keys().hasOnly(['senderUid', 'senderName', 'text', 'clientSeq', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['senderUid', 'senderName', 'text', 'clientSeq', 'createdAt', 'imageId'])
+          && (!('imageId' in request.resource.data)
+              || existsAfter(docPath('groups/' + gid + '/chatFiles/' + request.resource.data.imageId)))
           && request.resource.data.senderUid == uid()
           && strLen(request.resource.data.senderName, 1, 60)
           && strLen(request.resource.data.text, 1, 1000)
           && request.resource.data.clientSeq is int
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      // ---------- chat photos stored in Firestore (≤ 300 KB, free plan; immutable) ----------
+      match /chatFiles/{fid} {
+        allow read: if canSeeGroup(gid);
+        allow create: if (isMemberOf(gid) || supervises(gid))
+          && request.resource.data.keys().hasOnly(['data', 'senderUid', 'createdAt'])
+          && request.resource.data.senderUid == uid()
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() <= 300 * 1024
           && request.resource.data.createdAt == request.time;
         allow update, delete: if false;
       }

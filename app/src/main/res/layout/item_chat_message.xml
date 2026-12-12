@@ -39,13 +39,24 @@
             android:layout_marginBottom="2dp"
             android:textAppearance="@style/TextAppearance.FypOrbit.Overline" />
 
+        <ImageView
+            android:id="@+id/photo"
+            android:layout_width="220dp"
+            android:layout_height="220dp"
+            android:layout_marginBottom="4dp"
+            android:adjustViewBounds="true"
+            android:background="@drawable/bg_day_pill"
+            android:contentDescription="@string/chat_photo"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:autoLink="web"
             android:lineSpacingExtra="2dp"
             android:maxWidth="264dp"
-            android:textIsSelectable="true"
             android:textSize="15sp" />
 
         <com.google.android.material.chip.ChipGroup

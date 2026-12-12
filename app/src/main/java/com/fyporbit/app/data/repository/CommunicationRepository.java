@@ -22,6 +22,14 @@ public interface CommunicationRepository {
      * BLOCKING send, called on the ChatOutbox thread (never the UI thread).
      * @return true when delivered (or permanently refused), false to retry later (e.g. no internet).
      */
+    /**
+     * Photo in chat without paid Storage: the compressed JPEG (≤ 250 KB) is kept in Firestore at
+     * groups/{gid}/chatFiles/{id} and the message points to it. One batch, so both appear together.
+     */
+    void sendPhoto(String groupId, User sender, byte[] jpeg, Callback<Void> callback);
+
+    void loadPhoto(String groupId, String imageId, Callback<byte[]> callback);
+
     boolean sendMessageBlocking(String groupId, User sender, ChatOutbox.Outgoing message) throws InterruptedException;
 
     // ---- meetings ----

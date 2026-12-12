@@ -106,6 +106,7 @@ public class ChatActivity extends SecureActivity {
         });
 
         binding.sendButton.setOnClickListener(v -> send());
+        binding.photoButton.setOnClickListener(v -> pickPhoto.launch("image/*"));
         binding.input.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {
                 send();
@@ -122,6 +123,41 @@ public class ChatActivity extends SecureActivity {
                 binding.toolbar.setTitle(group.getName());
                 binding.toolbar.setSubtitle(getString(R.string.chat_subtitle, group.getMemberUids().size()));
                 viewModel.start(me, group.getId());
+                adapter.setPhotoLoader(new ChatRowsAdapter.PhotoLoader() {
+                    @Override
+                    public void load(String imageId, java.util.function.Consumer<android.graphics.Bitmap> done) {
+                        android.graphics.Bitmap cached = photoCache.get(imageId);
+                        if (cached != null) {
+                            done.accept(cached);
+                            return;
+                        }
+                        com.fyporbit.app.core.ServiceLocator.get(ChatActivity.this).communicationRepository()
+                                .loadPhoto(group.getId(), imageId, new com.fyporbit.app.core.Callback<byte[]>() {
+                                    @Override
+                                    public void onSuccess(byte[] bytes) {
+                                        android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                                        if (bmp == null) return;
+                                        photoCache.put(imageId, bmp);
+                                        done.accept(bmp);
+                                    }
+
+                                    @Override
+                                    public void onError(com.fyporbit.app.core.AppError error) {
+                                        // the bubble stays as a grey placeholder
+                                    }
+                                });
+                    }
+
+                    @Override
+                    public void open(android.graphics.Bitmap bitmap) {
+                        android.widget.ImageView full = new android.widget.ImageView(ChatActivity.this);
+                        full.setAdjustViewBounds(true);
+                        full.setImageBitmap(bitmap);
+                        new com.google.android.material.dialog.MaterialAlertDialogBuilder(ChatActivity.this)
+                                .setView(full).setPositiveButton(R.string.action_ok, null).show();
+                    }
+                });
+                photoGroupId = group.getId();
             }
 
             @Override
@@ -174,6 +210,49 @@ public class ChatActivity extends SecureActivity {
             });
             binding.quickReplies.addView(chip);
         }
+    }
+
+    private final android.util.LruCache<String, android.graphics.Bitmap> photoCache =
+            new android.util.LruCache<String, android.graphics.Bitmap>(8 * 1024 * 1024) {
+                @Override
+                protected int sizeOf(String key, android.graphics.Bitmap value) {
+                    return value.getByteCount();
+                }
+            };
+    @androidx.annotation.Nullable private String photoGroupId;
+
+    private final androidx.activity.result.ActivityResultLauncher<String> pickPhoto = registerForActivityResult(
+            new androidx.activity.result.contract.ActivityResultContracts.GetContent(), this::onPhotoPicked);
+
+    /** Shrinks the photo (long side ≤ 1280 px, JPEG ≤ 250 KB) off the main thread, then sends it. */
+    private void onPhotoPicked(@androidx.annotation.Nullable android.net.Uri uri) {
+        com.fyporbit.app.data.model.User me = currentUser();
+        if (uri == null || me == null || photoGroupId == null) return;
+        String gid = photoGroupId;
+        com.google.android.material.snackbar.Snackbar.make(binding.getRoot(), R.string.chat_photo_sending,
+                com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+        com.fyporbit.app.core.concurrent.AppExecutors.get().io().execute(() -> {
+            byte[] jpeg = PhotoShrinker.shrink(getContentResolver(), uri);
+            runOnUiThread(() -> {
+                if (jpeg == null) {
+                    com.google.android.material.snackbar.Snackbar.make(binding.getRoot(), R.string.chat_photo_failed,
+                            com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
+                    return;
+                }
+                com.fyporbit.app.core.ServiceLocator.get(this).communicationRepository().sendPhoto(gid, me, jpeg,
+                        new com.fyporbit.app.core.Callback<Void>() {
+                            @Override
+                            public void onSuccess(Void value) {
+                            }
+
+                            @Override
+                            public void onError(com.fyporbit.app.core.AppError error) {
+                                com.google.android.material.snackbar.Snackbar.make(binding.getRoot(), error.getMessage(),
+                                        com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
+                            }
+                        });
+            });
+        });
     }
 
     private void send() {

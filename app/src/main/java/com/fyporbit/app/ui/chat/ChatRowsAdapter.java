@@ -43,6 +43,19 @@ public class ChatRowsAdapter extends ListAdapter<ChatTimeline.Row, RecyclerView.
     private ActionListener actionListener = a -> { };
     private boolean firstFill = true;
 
+    /** Loads a chat photo's bytes (only the chat screen sets this). */
+    public interface PhotoLoader {
+        void load(String imageId, java.util.function.Consumer<android.graphics.Bitmap> done);
+
+        void open(android.graphics.Bitmap bitmap);
+    }
+
+    @androidx.annotation.Nullable private PhotoLoader photoLoader;
+
+    public void setPhotoLoader(@androidx.annotation.Nullable PhotoLoader loader) {
+        photoLoader = loader;
+    }
+
     public ChatRowsAdapter() {
         super(new DiffUtil.ItemCallback<ChatTimeline.Row>() {
             @Override
@@ -111,8 +124,28 @@ public class ChatRowsAdapter extends ListAdapter<ChatTimeline.Row, RecyclerView.
         b.sender.setText(row.message.getSenderName());
 
         b.bubble.setBackgroundResource(mine ? R.drawable.bg_bubble_mine : R.drawable.bg_bubble_other);
+        String imageId = row.message.getImageId();
+        b.photo.setVisibility(imageId != null ? View.VISIBLE : View.GONE);
+        b.photo.setImageDrawable(null);
+        b.photo.setOnClickListener(null);
+        if (imageId != null && photoLoader != null) {
+            b.photo.setTag(imageId);
+            photoLoader.load(imageId, bmp -> {
+                if (!imageId.equals(b.photo.getTag())) return;     // the row was recycled meanwhile
+                b.photo.setImageBitmap(bmp);
+                b.photo.setOnClickListener(v -> photoLoader.open(bmp));
+            });
+        }
+        b.text.setVisibility(imageId != null ? View.GONE : View.VISIBLE);
         b.text.setText(row.message.getText());
         b.text.setTextColor(c.getColor(mine ? R.color.button_text : R.color.text_primary));
+        b.text.setLinkTextColor(c.getColor(mine ? R.color.button_text : R.color.orbit_cyan));
+        b.text.setOnLongClickListener(v -> {
+            android.content.ClipboardManager cm = c.getSystemService(android.content.ClipboardManager.class);
+            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("message", row.message.getText()));
+            android.widget.Toast.makeText(c, R.string.chat_copied, android.widget.Toast.LENGTH_SHORT).show();
+            return true;
+        });
         boolean pending = row.message.getCreatedAtMillis() == 0;
         String time = pending ? c.getString(R.string.chat_time_sending)
                 : ChatTimeline.clock(row.message.getCreatedAtMillis(), TimeZone.getDefault());

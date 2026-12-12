@@ -425,8 +425,8 @@ public class DashboardActivity extends SecureActivity {
 
     private String timeOfDay() {
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        if (hour < 12) return "Good morning";
-        if (hour < 17) return "Good afternoon";
-        return "Good evening";
+        if (hour < 12) return getString(R.string.greet_morning);
+        if (hour < 17) return getString(R.string.greet_afternoon);
+        return getString(R.string.greet_evening);
     }
 }

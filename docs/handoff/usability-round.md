@@ -61,6 +61,18 @@ dashboard bell (`DashboardActivity.watchNotices`) shows "🔔 1"; `NoticeWorker`
 4. **Supervisor inbox kaise banta hai?** Har assigned group ke tasks ka live listener; `ReviewInbox.build()` submitted tasks ko sab se purane pehle sort karta hai.
 5. **Code kahan?** `core/analytics/DashboardSignals.java`, `core/analytics/ReviewInbox.java`, `data/repository/FirestoreNoticeRepository.java`, `ui/notice/NoticeWorker.java`, `ui/group/GroupFinderActivity.java`, `firestore.rules`.
 
+## Round 2 (2026-12-12): chat photos and links, revision diff
+| Feature | How (free) | Code |
+|---|---|---|
+| **Links in chat** are tappable; long-press copies a message | `autoLink="web"` | `item_chat_message.xml`, `ChatRowsAdapter` |
+| **Photos in chat** | picked photo is shrunk to ≤ 1280 px and ≤ 250 KB JPEG (`PhotoShrinker`) and stored as bytes in Firestore `groups/{gid}/chatFiles/{id}` (no paid Storage); the message points to it (`imageId`); tap opens it full size | `FirestoreCommunicationRepository.sendPhoto/loadPhoto`, rules `match /chatFiles/{fid}` (members/supervisor, ≤ 300 KB, immutable; a message may only point at an existing photo) |
+| **What changed v1 → v2** for the committee | word-level LCS diff of title, domain, description, objectives and technologies: green = added, red struck = removed, with counts | `core/text/WordDiff.java`, `ProposalDetailActivity.renderDiff()` |
+
+An Urdu language option was built and then removed at the user's request.
+Evidence: unit 130/130 (`WordDiffTest`), rules 52/52 (`CHAT photos`), lint clean. Pixel 7 emulator: link sent and
+underlined, a test picture sent and shown in the bubble, committee dashboard counts. The diff card on a real
+v1 → v2 proposal: **Pending** by hand (covered by unit tests).
+
 ## 7. Evidence and limitations
 | Check | Result |
 |---|---|

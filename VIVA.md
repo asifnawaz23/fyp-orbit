@@ -34,6 +34,9 @@ More questions per feature are in each handoff (`docs/handoff/*.md`) and [docs/J
 30. **Notifications free kaise?** Jo kaam karta hai wahi `users/{uid}/notices` mein likhta hai; WorkManager har ~15 minute check karta hai. Koi paid server nahi.
 31. **Gmail se account kyun nahi?** App aur rules (`uniEmail()`) dono university domain check karte hain.
 
+32. **Chat photo free kaise?** Photo 250 KB tak chhoti karke Firestore mein bytes ki shakal mein; rules 300 KB se bari file rokte hain. Paid Storage nahi.
+33. **v1 aur v2 ka farq kaise?** Words ka LCS (longest common subsequence): jo naya hai sabz, jo hata laal. `core/text/WordDiff.java`.
+
 ## Concurrency (Java lab)
 19. **`Thread.stop()` kyun nahi?** Unsafe hai; `volatile` flag + `interrupt()` se thread khud saaf band hota hai (`PeriodicWorker.stopWorker()`).
 20. **`wait()` `while` mein kyun?** Spurious wakeup ya koi aur thread item pehle le le; condition dobara check hoti hai (`ChatOutbox.nextOrWait()`).

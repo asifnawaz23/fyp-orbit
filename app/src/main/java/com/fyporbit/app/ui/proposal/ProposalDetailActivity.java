@@ -123,6 +123,8 @@ public class ProposalDetailActivity extends SecureActivity {
             binding.noPdf.setVisibility(shown.hasPdf() ? View.GONE : View.VISIBLE);
         }
 
+        renderDiff(revs, p.getCurrentRevision());
+
         boolean canDecide = user.getRole() == Role.COMMITTEE && p.getStatus().canCommitteeReview();
         binding.reviewCard.setVisibility(canDecide ? View.VISIBLE : View.GONE);
         if (canDecide) binding.reviewHeading.setText(getString(R.string.review_heading, p.getCurrentRevision()));
@@ -144,6 +146,39 @@ public class ProposalDetailActivity extends SecureActivity {
                     viewModel.review(user, outcome, remark);
                 })
                 .show();
+    }
+
+    /** Highlights what changed from revision n-1 to n: added words green, removed words red and struck. */
+    private void renderDiff(@androidx.annotation.Nullable List<ProposalRevision> revs, int current) {
+        ProposalRevision now = null, before = null;
+        if (revs != null) for (ProposalRevision r : revs) {
+            if (r.getNumber() == current) now = r;
+            if (r.getNumber() == current - 1) before = r;
+        }
+        binding.diffCard.setVisibility(now != null && before != null ? View.VISIBLE : View.GONE);
+        if (now == null || before == null) return;
+        String a = flatten(before), b = flatten(now);
+        List<com.fyporbit.app.core.text.WordDiff.Piece> pieces = com.fyporbit.app.core.text.WordDiff.diff(a, b);
+        int[] c = com.fyporbit.app.core.text.WordDiff.counts(pieces);
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
+        for (com.fyporbit.app.core.text.WordDiff.Piece piece : pieces) {
+            int start = sb.length();
+            sb.append(piece.text);
+            if (piece.kind == com.fyporbit.app.core.text.WordDiff.Kind.ADDED) {
+                sb.setSpan(new android.text.style.BackgroundColorSpan(0x5534D399), start, sb.length(), 0);
+            } else if (piece.kind == com.fyporbit.app.core.text.WordDiff.Kind.REMOVED) {
+                sb.setSpan(new android.text.style.BackgroundColorSpan(0x55F87171), start, sb.length(), 0);
+                sb.setSpan(new android.text.style.StrikethroughSpan(), start, sb.length(), 0);
+            }
+        }
+        binding.diffHeading.setText(getString(R.string.diff_heading, before.getNumber(), now.getNumber()));
+        binding.diffSummary.setText(getString(R.string.diff_summary, c[0], c[1]));
+        binding.diffText.setText(sb);
+    }
+
+    private static String flatten(ProposalRevision r) {
+        return "Title: " + r.getTitle() + "\nDomain: " + r.getDomain() + "\n\n" + r.getDescription()
+                + "\n\nObjectives: " + r.getObjectives() + "\n\nTechnologies: " + String.join(", ", r.getTechnologies());
     }
 
     private void renderReviewState(ActionState s) {

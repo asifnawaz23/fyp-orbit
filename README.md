@@ -7,8 +7,8 @@
   <img src="https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20Storage-f59e0b?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase">
   <img src="https://img.shields.io/badge/Material-3-ec4899?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material 3">
   <br>
-  <img src="https://img.shields.io/badge/unit%20tests-128%20pass-22c55e?style=flat-square" alt="128 unit tests">
-  <img src="https://img.shields.io/badge/security%20rules%20tests-51%20pass-22c55e?style=flat-square" alt="51 rules tests">
+  <img src="https://img.shields.io/badge/unit%20tests-130%20pass-22c55e?style=flat-square" alt="130 unit tests">
+  <img src="https://img.shields.io/badge/security%20rules%20tests-52%20pass-22c55e?style=flat-square" alt="52 rules tests">
   <img src="https://img.shields.io/badge/device%20tests-6%2F6%20on%20phone-22c55e?style=flat-square" alt="6 device tests">
   <img src="https://img.shields.io/badge/lint-clean-22c55e?style=flat-square" alt="lint clean">
   <img src="https://img.shields.io/badge/phases-P0%E2%86%92P7%20done-8b5cf6?style=flat-square" alt="P0 to P7">
@@ -65,6 +65,8 @@
 | 🔔 | **Updates** | Free notifications: the bell counts what happened to you (reviews, decisions, replies, meetings) and the phone shows them, with no paid server. |
 | 🤝 | **Group Finder** | "I need a group" and "We need a member" cards with skills and an Email button. |
 | 📥 | **Supervisor inbox** | All submitted work and all late work across your groups, oldest first, with quick remarks. |
+| 🖼️ | **Chat photos and links** | Send a photo (shrunk and stored free in the database) or a tappable link. |
+| 🔍 | **What changed v1 → v2** | The committee sees the revised proposal with added words in green and removed words struck out in red. |
 | 🔢 | **Live tile counts** | "1 late", "3 new", "2 to fix", "3 waiting": the dashboard tells you where to go. |
 
 > All smart tools run **on the phone** and are clearly labelled *not AI*: every number can be explained and is unit tested.
@@ -100,9 +102,9 @@ All screens use fictional data on the local Firebase emulator.
 | <img src="docs/screenshots/assistant-roman-urdu.png" width="160"> | <img src="docs/screenshots/assistant-deadlines.png" width="160"> | <img src="docs/screenshots/chat-redesign.png" width="160"> | <img src="docs/screenshots/p6-supervisor-triage.png" width="160"> | <img src="docs/screenshots/p6-fair-share.png" width="160"> |
 
 ### Usability round (Infinix phone)
-| Supervisor counts | To review inbox | Quick remarks | Updates |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/supervisor-counts.png" width="190"> | <img src="docs/screenshots/review-inbox.png" width="190"> | <img src="docs/screenshots/quick-remarks.png" width="190"> | <img src="docs/screenshots/updates.png" width="190"> |
+| Supervisor counts | To review inbox | Quick remarks | Updates | Chat photo + link |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/supervisor-counts.png" width="160"> | <img src="docs/screenshots/review-inbox.png" width="160"> | <img src="docs/screenshots/quick-remarks.png" width="160"> | <img src="docs/screenshots/updates.png" width="160"> | <img src="docs/screenshots/chat-photo-link.png" width="160"> |
 
 ### Defense and grades
 | Defense schedule | Grade sheet | Grades & reports | Results | Readiness & badges |
@@ -241,8 +243,8 @@ tools/rules-tests/  Firestore + Storage security rules tests (own emulator, neve
 
 | Check | Command | Result |
 |---|---|---|
-| Unit tests | `.\gradlew.bat testDebugUnitTest` | **128 / 128** |
-| Security rules | `cd tools\rules-tests; npm test` | **51 / 51** |
+| Unit tests | `.\gradlew.bat testDebugUnitTest` | **130 / 130** |
+| Security rules | `cd tools\rules-tests; npm test` | **52 / 52** |
 | Device tests (phone) | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` | **6 / 6** on Infinix X625C |
 | Lint | `.\gradlew.bat lintDebug` | **No issues** |
 

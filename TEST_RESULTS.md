@@ -6,8 +6,8 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 ## Automated
 | Suite | Command (project root unless noted) | Last result | Date |
 |---|---|---|---|
-| Unit tests (JVM) | `.\gradlew.bat testDebugUnitTest` | **128 / 128 pass** | 2026-12-09 |
-| Firestore + Storage security rules | `cd tools\rules-tests; npm test` (starts its own emulator on ports 8180/9299) | **51 / 51 pass** | 2026-12-09 |
+| Unit tests (JVM) | `.\gradlew.bat testDebugUnitTest` | **130 / 130 pass** | 2026-12-09 |
+| Firestore + Storage security rules | `cd tools\rules-tests; npm test` (starts its own emulator on ports 8180/9299) | **52 / 52 pass** | 2026-12-09 |
 | Lint | `.\gradlew.bat lintDebug` | **No issues** | 2026-12-09 |
 | Debug build | `.\gradlew.bat assembleDebug` | BUILD SUCCESSFUL → `app/build/outputs/apk/debug/app-debug.apk` | 2026-12-09 |
 | Device tests | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` (needs `adb reverse` 9099/8080/9199 for a USB phone) | see below | |
@@ -48,6 +48,8 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | Viva Coach (typed answers 4% → 92%, follow-up, next question), Help Desk (stuck → reply & resolve; Hamza's extension → Amna approves → task due Dec 7 ➡️ Dec 12 in Workspace; to-do → Sana marks fixed), supervisor list "🆘 2 in Help Desk", Auto Planner (held defense, 6 phases) | Infinix | Done 2026-12-09 (`docs/screenshots/viva-coach-feedback.png`, `help-desk-*.png`, `auto-planner.png`) |
 | Viva Coach spoken answer | Infinix | **Pending**: the Speak button opens Google speech, which needs internet (phone was offline) and a person speaking |
 | Usability round (forgot password, counts, bell, Group Finder, supervisor inbox, quick remarks, Updates) | Infinix | Done 2026-12-12 |
+| Chat link + photo, committee counts | Pixel 7 emulator | Done 2026-12-12 |
+| Revision diff card on a real v1 → v2 proposal | — | **Pending** (unit tested) |
 | Background phone notification after ~15 min | — | **Pending** (timing not observed) |
 | Proposal PDF picked through the phone's file picker | — | **Pending** |
 | Two-device Jitsi call | — | **Pending** (needs two phones) |

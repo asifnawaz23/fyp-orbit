@@ -8,7 +8,7 @@ import {
   initializeTestEnvironment, assertSucceeds, assertFails,
 } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, setDoc, updateDoc, writeBatch, runTransaction, serverTimestamp, collection, query, where, getDocs, arrayUnion, deleteDoc, Timestamp, deleteField,
+  doc, getDoc, setDoc, updateDoc, writeBatch, runTransaction, serverTimestamp, collection, query, where, getDocs, arrayUnion, deleteDoc, Timestamp, deleteField, Bytes,
 } from 'firebase/firestore';
 import { ref, uploadBytes, getBytes } from 'firebase/storage';
 
@@ -939,4 +939,26 @@ test('FINDER students post one card each; staff cannot read; a member card needs
   await assertSucceeds(setDoc(doc(as('alice'), 'teamPosts/alice'), card('alice', { kind: 'team', groupName: 'Team Orbit' })));
   await assertSucceeds(getDoc(doc(as('dan'), 'teamPosts/carol')));
   await assertFails(getDoc(doc(as('sup1'), 'teamPosts/carol')));
+});
+
+test('CHAT photos: members post a small photo with its message; strangers, big files and edits refused', async () => {
+  await workspaceGroup();
+  const small = Bytes.fromUint8Array(new Uint8Array(50 * 1024));
+  const big = Bytes.fromUint8Array(new Uint8Array(400 * 1024));
+  const photo = (db, who, fid, data) => {
+    const b = writeBatch(db);
+    b.set(doc(db, `groups/w1/chatFiles/${fid}`), { data, senderUid: who, createdAt: serverTimestamp() });
+    b.set(doc(db, `groups/w1/messages/m-${fid}`), { senderUid: who, senderName: PEOPLE[who].name, text: 'Photo',
+      clientSeq: 1, imageId: fid, createdAt: serverTimestamp() });
+    return b.commit();
+  };
+  await assertSucceeds(photo(as('alice'), 'alice', 'f1', small));
+  await assertSucceeds(photo(as('sup1'), 'sup1', 'f2', small));
+  await assertFails(photo(as('carol'), 'carol', 'f3', small));                 // not in the group
+  await assertFails(photo(as('alice'), 'alice', 'f4', big));                   // over 300 KB
+  await assertFails(setDoc(doc(as('alice'), 'groups/w1/messages/m-ghost'), { senderUid: 'alice', senderName: 'Ayesha Khan',
+    text: 'Photo', clientSeq: 1, imageId: 'missing', createdAt: serverTimestamp() }));   // points at nothing
+  await assertSucceeds(getDoc(doc(as('bob'), 'groups/w1/chatFiles/f1')));
+  await assertFails(getDoc(doc(as('carol'), 'groups/w1/chatFiles/f1')));
+  await assertFails(updateDoc(doc(as('alice'), 'groups/w1/chatFiles/f1'), { data: small }));
 });

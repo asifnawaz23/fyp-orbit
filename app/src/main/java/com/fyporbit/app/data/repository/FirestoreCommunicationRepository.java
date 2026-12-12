@@ -74,6 +74,37 @@ public class FirestoreCommunicationRepository implements CommunicationRepository
     }
 
     @Override
+    public void sendPhoto(String groupId, User sender, byte[] jpeg, Callback<Void> callback) {
+        DocumentReference file = group(groupId).collection("chatFiles").document();
+        DocumentReference msg = group(groupId).collection("messages").document();
+        Map<String, Object> f = new HashMap<>();
+        f.put("data", com.google.firebase.firestore.Blob.fromBytes(jpeg));
+        f.put("senderUid", sender.getUid());
+        f.put("createdAt", FieldValue.serverTimestamp());
+        Map<String, Object> m = new HashMap<>();
+        m.put("senderUid", sender.getUid());
+        m.put("senderName", sender.getName());
+        m.put("text", "Photo");
+        m.put("clientSeq", System.currentTimeMillis());
+        m.put("imageId", file.getId());
+        m.put("createdAt", FieldValue.serverTimestamp());
+        db.batch().set(file, f).set(msg, m).commit()
+                .addOnSuccessListener(v -> callback.onSuccess(null))
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
+    }
+
+    @Override
+    public void loadPhoto(String groupId, String imageId, Callback<byte[]> callback) {
+        group(groupId).collection("chatFiles").document(imageId).get()
+                .addOnSuccessListener(d -> {
+                    com.google.firebase.firestore.Blob b = d.getBlob("data");
+                    if (b == null) callback.onError(new AppError(AppError.Kind.NOT_FOUND, "Photo not found."));
+                    else callback.onSuccess(b.toBytes());
+                })
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
+    }
+
+    @Override
     public boolean sendMessageBlocking(String groupId, User sender, ChatOutbox.Outgoing message)
             throws InterruptedException {
         DocumentReference ref = group(groupId).collection("messages").document(message.clientId);

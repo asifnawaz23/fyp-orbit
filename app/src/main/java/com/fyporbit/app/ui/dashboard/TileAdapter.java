@@ -26,6 +26,25 @@ public class TileAdapter extends RecyclerView.Adapter<TileAdapter.TileHolder> {
             {R.color.tile_a1, R.color.tile_a2}, {R.color.tile_b1, R.color.tile_b2}, {R.color.tile_c1, R.color.tile_c2},
             {R.color.tile_d1, R.color.tile_d2}, {R.color.tile_e1, R.color.tile_e2}, {R.color.tile_f1, R.color.tile_f2}};
 
+    /** Module → {title, subtitle} string resources for the student tiles (translatable). */
+    private static final java.util.Map<com.fyporbit.app.data.model.Module, int[]> TEXT = new java.util.EnumMap<>(
+            com.fyporbit.app.data.model.Module.class);
+
+    static {
+        TEXT.put(com.fyporbit.app.data.model.Module.GROUP_AND_PROPOSAL, new int[]{R.string.tile_t_group, R.string.tile_s_group});
+        TEXT.put(com.fyporbit.app.data.model.Module.GROUP_FINDER, new int[]{R.string.tile_t_finder, R.string.tile_s_finder});
+        TEXT.put(com.fyporbit.app.data.model.Module.WORKSPACE, new int[]{R.string.tile_t_workspace, R.string.tile_s_workspace});
+        TEXT.put(com.fyporbit.app.data.model.Module.VIVA, new int[]{R.string.tile_t_viva, R.string.tile_s_viva});
+        TEXT.put(com.fyporbit.app.data.model.Module.HELP_DESK, new int[]{R.string.tile_t_help, R.string.tile_s_help});
+        TEXT.put(com.fyporbit.app.data.model.Module.PLANNER, new int[]{R.string.tile_t_planner, R.string.tile_s_planner});
+        TEXT.put(com.fyporbit.app.data.model.Module.MEETINGS, new int[]{R.string.tile_t_meetings, R.string.tile_s_meetings});
+        TEXT.put(com.fyporbit.app.data.model.Module.CHAT, new int[]{R.string.tile_t_chat, R.string.tile_s_chat});
+        TEXT.put(com.fyporbit.app.data.model.Module.IDEAS, new int[]{R.string.tile_t_ideas, R.string.tile_s_ideas});
+        TEXT.put(com.fyporbit.app.data.model.Module.ARCHIVE, new int[]{R.string.tile_t_archive, R.string.tile_s_archive});
+        TEXT.put(com.fyporbit.app.data.model.Module.ANNOUNCEMENTS, new int[]{R.string.tile_t_announcements, R.string.tile_s_announcements});
+        TEXT.put(com.fyporbit.app.data.model.Module.RESULTS, new int[]{R.string.tile_t_results, R.string.tile_s_results});
+    }
+
     private final List<DashboardTile> tiles = new ArrayList<>();
     private final OnTileClick listener;
     private int animatedUpTo = -1;
@@ -70,8 +89,10 @@ public class TileAdapter extends RecyclerView.Adapter<TileAdapter.TileHolder> {
         DashboardTile tile = tiles.get(position);
         ItemDashboardTileBinding b = holder.binding;
         b.tileIcon.setImageResource(tile.getIconRes());
-        b.tileTitle.setText(tile.getTitle());
-        b.tileSubtitle.setText(tile.getSubtitle());
+        int[] text = TEXT.get(tile.getModule());
+        // translated title/subtitle when the app language has one (values-ur), otherwise the model's text
+        b.tileTitle.setText(text != null ? holder.itemView.getContext().getString(text[0]) : tile.getTitle());
+        b.tileSubtitle.setText(text != null ? holder.itemView.getContext().getString(text[1]) : tile.getSubtitle());
         android.content.Context ctx = b.getRoot().getContext();
         int[] pair = ICON_GRADIENTS[position % ICON_GRADIENTS.length];
         android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable(

@@ -12,6 +12,8 @@ public final class ChatMessage {
     private final String text;
     private final long seq;
     private final long createdAtMillis;
+    /** Set when the message is a photo: groups/{gid}/chatFiles/{imageId}. */
+    @androidx.annotation.Nullable private String imageId;
 
     public ChatMessage(String id, String senderUid, String senderName, String text, long seq, long createdAtMillis) {
         this.id = id;
@@ -24,8 +26,15 @@ public final class ChatMessage {
 
     public static ChatMessage fromMap(String id, Map<String, Object> data) {
         MapReader r = new MapReader(data);
-        return new ChatMessage(id, r.string("senderUid", ""), r.string("senderName", "Member"),
+        ChatMessage m = new ChatMessage(id, r.string("senderUid", ""), r.string("senderName", "Member"),
                 r.string("text", ""), r.longValue("clientSeq", 0), r.millis("createdAt"));
+        m.imageId = r.stringOrNull("imageId");
+        return m;
+    }
+
+    @androidx.annotation.Nullable
+    public String getImageId() {
+        return imageId;
     }
 
     public boolean isFrom(String uid) {
