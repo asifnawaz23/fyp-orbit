@@ -100,6 +100,23 @@ public class TaskDetailActivity extends SecureActivity {
                 .setPositiveButton(R.string.action_delete, (d, w) -> viewModel.delete())
                 .show());
         binding.openEvidenceButton.setOnClickListener(v -> viewModel.openEvidence(getCacheDir()));
+        binding.editButton.setOnClickListener(v -> showEdit(gid, tid));
+        for (String r : getResources().getStringArray(R.array.quick_remarks)) {
+            com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(this);
+            chip.setText(r);
+            chip.setOnClickListener(v -> {
+                String cur = Texts.of(binding.reviewRemarkInput.getText()).trim();
+                binding.reviewRemarkInput.setText(cur.isEmpty() ? r : cur + " " + r);
+                binding.reviewRemarkInput.setSelection(binding.reviewRemarkInput.length());
+            });
+            binding.quickRemarks.addView(chip);
+        }
+        binding.calendarButton.setOnClickListener(v -> {
+            Task t = viewModel.getTask().getValue();
+            if (t != null && t.getDueAtMillis() > 0) {
+                com.fyporbit.app.ui.common.CalendarExport.deadline(this, t.getTitle(), t.getDueAtMillis());
+            }
+        });
 
         viewModel.getTask().observe(this, t -> render());
         viewModel.getGroup().observe(this, g -> render());
@@ -115,6 +132,59 @@ public class TaskDetailActivity extends SecureActivity {
         viewModel.getAction().observe(this, this::renderAction);
         viewModel.getOpenedFile().observe(this, this::launchFile);
         viewModel.start(user, gid, tid);
+    }
+
+    /** Creator or supervisor fixes title, details or assignee. Deadlines change via an extension request. */
+    private void showEdit(String gid, String tid) {
+        Task t = viewModel.getTask().getValue();
+        com.fyporbit.app.data.model.Group g = viewModel.getGroup().getValue();
+        if (t == null || g == null) return;
+        com.fyporbit.app.databinding.DialogTaskBinding d =
+                com.fyporbit.app.databinding.DialogTaskBinding.inflate(getLayoutInflater());
+        d.dueButton.setVisibility(View.GONE);
+        d.titleInput.setText(t.getTitle());
+        d.descriptionInput.setText(t.getDescription());
+        java.util.List<String> uids = new java.util.ArrayList<>(g.getMemberUids());
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (String u : uids) {
+            String n = g.getMemberNames().get(u);
+            names.add(n == null ? "Member" : n);
+        }
+        final String[] assignee = {t.getAssigneeUid()};
+        d.assigneeInput.setSimpleItems(names.toArray(new String[0]));
+        d.assigneeInput.setText(t.getAssigneeName(), false);
+        d.assigneeInput.setOnItemClickListener((parent, view, position, id) -> assignee[0] = uids.get(position));
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.edit_task_title)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_save, null)
+                .show();
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String title = Texts.of(d.titleInput.getText());
+            if (title.trim().length() < 3) {
+                d.titleLayout.setError(getString(R.string.error_title_short));
+                return;
+            }
+            int idx = uids.indexOf(assignee[0]);
+            String name = idx < 0 ? t.getAssigneeName() : names.get(idx);
+            v.setEnabled(false);
+            com.fyporbit.app.core.ServiceLocator.get(this).workspaceRepository().editTask(gid, tid, title,
+                    Texts.of(d.descriptionInput.getText()), assignee[0], name, new com.fyporbit.app.core.Callback<Void>() {
+                        @Override
+                        public void onSuccess(Void value) {
+                            dialog.dismiss();
+                            com.google.android.material.snackbar.Snackbar.make(binding.getRoot(), R.string.task_saved,
+                                    com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+                        }
+
+                        @Override
+                        public void onError(com.fyporbit.app.core.AppError error) {
+                            v.setEnabled(true);
+                            d.titleLayout.setError(error.getMessage());
+                        }
+                    });
+        });
     }
 
     private void render() {
@@ -150,6 +220,9 @@ public class TaskDetailActivity extends SecureActivity {
         binding.startButton.setVisibility(member && s.studentCanMoveTo(TaskStatus.IN_PROGRESS) ? View.VISIBLE : View.GONE);
         binding.reviewCard.setVisibility(supervisor && s.supervisorCanReview() ? View.VISIBLE : View.GONE);
         binding.deleteButton.setVisibility((member || supervisor) && s == TaskStatus.OPEN ? View.VISIBLE : View.GONE);
+        com.fyporbit.app.data.model.User me = currentUser();
+        boolean creator = me != null && me.getUid().equals(t.getCreatedBy());
+        binding.editButton.setVisibility((creator || supervisor) && s != TaskStatus.APPROVED ? View.VISIBLE : View.GONE);
     }
 
     private void renderAction(ActionState a) {

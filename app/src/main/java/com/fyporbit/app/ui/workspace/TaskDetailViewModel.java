@@ -142,6 +142,10 @@ public class TaskDetailViewModel extends AndroidViewModel {
             public void onSuccess(Void unused) {
                 requestId = UUID.randomUUID().toString();
                 evidence.setValue(null);
+                Task done = task.getValue();
+                com.fyporbit.app.ui.notice.Notify.supervisor(getApplication(), user, group.getValue(),
+                        "Submitted: " + (done == null ? "a task" : done.getTitle()),
+                        (user == null ? "A member" : user.getName()) + " sent work for review.");
                 action.setValue(ActionState.success("Submitted for supervisor review."));
             }
 
@@ -160,8 +164,24 @@ public class TaskDetailViewModel extends AndroidViewModel {
             return;
         }
         action.setValue(ActionState.running("Saving review…"));
-        workspace.reviewTask(user, groupId, taskId, outcome, remark == null ? "" : remark,
-                done(outcome == TaskStatus.APPROVED ? "Task approved." : "Changes requested."));
+        Task reviewed = task.getValue();
+        Callback<Void> after = done(outcome == TaskStatus.APPROVED ? "Task approved." : "Changes requested.");
+        workspace.reviewTask(user, groupId, taskId, outcome, remark == null ? "" : remark, new Callback<Void>() {
+            @Override
+            public void onSuccess(Void v) {
+                if (reviewed != null) {
+                    com.fyporbit.app.ui.notice.Notify.person(getApplication(), user, group.getValue(), reviewed.getAssigneeUid(),
+                            (outcome == TaskStatus.APPROVED ? "Approved: " : "Changes requested: ") + reviewed.getTitle(),
+                            remark == null || remark.trim().isEmpty() ? "By " + user.getName() : remark.trim());
+                }
+                after.onSuccess(v);
+            }
+
+            @Override
+            public void onError(AppError e) {
+                after.onError(e);
+            }
+        });
     }
 
     public void delete() {

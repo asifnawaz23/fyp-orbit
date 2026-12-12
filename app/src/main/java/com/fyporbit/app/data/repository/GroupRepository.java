@@ -26,4 +26,13 @@ public interface GroupRepository {
 
     /** Idempotent: retrying after a lost response reports success instead of a duplicate. */
     void joinGroup(User student, String inviteCode, Callback<String> callback);
+
+    /** A member (not the leader) leaves while the group is still forming. */
+    void leaveGroup(User student, String groupId, Callback<Void> callback);
+
+    /** The leader removes another member while the group is still forming. */
+    void removeMember(User leader, String groupId, String memberUid, Callback<Void> callback);
+
+    /** The leader hands leadership to another member. */
+    void transferLeadership(User leader, String groupId, String newLeaderUid, Callback<Void> callback);
 }

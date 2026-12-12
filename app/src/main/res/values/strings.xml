@@ -429,7 +429,6 @@ staff access.</string>
     <string name="contribution_value">approved %1$d · %2$d%%</string>
     <string name="contribution_empty">No approved tasks yet</string>
     <string name="contribution_verdict">%1$s · fair share %2$d%%</string>
-    <string name="smart_tools_label">QUICK TOOLS</string>
 
     <!-- Mock Viva Trainer -->
     <string name="viva_title">Viva Coach</string>
@@ -526,4 +525,90 @@ staff access.</string>
     <string name="planner_add_failed">Not added: %1$d. Try again.</string>
     <string name="action_open_help">Help Desk</string>
     <string name="action_open_planner">Planner</string>
+    <!-- account basics -->
+    <string name="action_forgot_password">Forgot password?</string>
+    <string name="forgot_title">Reset password</string>
+    <string name="forgot_message">We will email you a reset link.</string>
+    <string name="action_send_link">Send link</string>
+    <string name="forgot_sent">If this email has an account, a reset link is on its way.</string>
+    <string name="verify_banner">Verify your email. Check your inbox.</string>
+    <string name="action_resend">Resend</string>
+    <string name="verify_sent">Verification email sent.</string>
+    <string name="draft_restored">Draft restored.</string>
+    <string name="similar_near">Close to a past project: %1$d%% like \"%2$s\" (%3$d). Make yours different.</string>
+    <string name="similar_related">Related past project: %1$d%% like \"%2$s\" (%3$d).</string>
+    <!-- supervisor inbox -->
+    <string name="inbox_title">To review</string>
+    <string name="inbox_intro">All your groups · oldest first</string>
+    <string name="inbox_empty">Nothing waiting for you.</string>
+    <string name="inbox_late_title">Late work</string>
+    <string name="inbox_late_intro">All your groups · most overdue first</string>
+    <string name="inbox_late_empty">Nothing is late.</string>
+    <string name="inbox_today">today</string>
+    <string name="inbox_days_waiting">waiting %1$dd</string>
+    <string name="inbox_days_late">late %1$dd</string>
+    <string name="inbox_due">Due %1$s</string>
+    <string name="inbox_open">Open</string>
+    <!-- group management, profile, task edit -->
+    <string name="action_manage_members">Manage members</string>
+    <string name="members_locked">Members are fixed once a supervisor is assigned.</string>
+    <string name="leave_q">Leave %1$s?</string>
+    <string name="leave_message">You can join or start another group after this.</string>
+    <string name="action_leave">Leave</string>
+    <string name="left_group">You left the group.</string>
+    <string name="members_none">No other members yet. Share the invite code.</string>
+    <string name="action_make_leader">Make leader</string>
+    <string name="action_remove_member">Remove from group</string>
+    <string name="leader_changed">Leader changed.</string>
+    <string name="member_removed">Member removed.</string>
+    <string name="profile_title">My profile</string>
+    <string name="label_roll_number">Roll number</string>
+    <string name="label_program">Program / batch</string>
+    <string name="label_skills">Skills (comma separated)</string>
+    <string name="label_about">About me</string>
+    <string name="profile_saved">Profile saved.</string>
+    <string name="action_edit">Edit</string>
+    <string name="edit_task_title">Edit task</string>
+    <string name="task_saved">Task updated.</string>
+    <string name="error_title_short">Title needs 3+ characters.</string>
+    <!-- updates (free notifications) -->
+    <string name="notices_title">Updates</string>
+    <string name="notices_intro">Reviews, decisions, replies and meetings</string>
+    <string name="notices_empty">No updates yet.</string>
+    <string name="notice_new">New</string>
+    <string name="notice_seen">Seen</string>
+    <string name="notice_bell">🔔</string>
+    <string name="notice_bell_count">🔔 %1$d</string>
+    <string name="notice_channel">Updates</string>
+    <string name="action_add_calendar">Add to calendar</string>
+    <string name="no_calendar_app">No calendar app on this phone.</string>
+    <string name="action_results_csv">Export results CSV</string>
+    <string-array name="quick_remarks">
+        <item>Good work.</item>
+        <item>Add screenshots as proof.</item>
+        <item>Add test cases.</item>
+        <item>Explain your approach.</item>
+        <item>Fix the UI issues.</item>
+        <item>Cite your sources.</item>
+    </string-array>
+    <!-- group finder -->
+    <string name="finder_title">Group Finder</string>
+    <string name="finder_intro">Students and groups looking for each other</string>
+    <string name="finder_empty">No cards yet. Post yours.</string>
+    <string name="finder_post">Post or update my card</string>
+    <string name="finder_no_skills">No skills listed</string>
+    <string name="finder_team_title">%1$s needs a member</string>
+    <string name="finder_kind_team">Group</string>
+    <string name="finder_kind_member">Needs a group</string>
+    <string name="finder_email">Email</string>
+    <string name="finder_remove">Remove mine</string>
+    <string name="finder_hint_member">What you want to build, your strengths</string>
+    <string name="finder_hint_team">Who you need and for what</string>
+    <string name="finder_dialog_member">I need a group</string>
+    <string name="finder_dialog_team">My group needs a member</string>
+    <string name="finder_skills_note">Your skills come from My profile.</string>
+    <string name="finder_about_error">Write 5 to 200 characters.</string>
+    <string name="finder_posted">Card posted.</string>
+    <string name="finder_mail_subject">FYP group (via FYP Orbit)</string>
+    <string name="focus_all_clear">All clear. Nothing waiting for you.</string>
 </resources>

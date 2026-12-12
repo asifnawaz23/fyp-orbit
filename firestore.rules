@@ -26,6 +26,8 @@ service cloud.firestore {
     function canSeeGroup(gid) { return isMemberOf(gid) || supervises(gid) || isCommittee() || isCoordinator(); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function validName(name) { return name is string && name.size() >= 2 && name.size() <= 60; }
+    // University email rule for self sign-up. Keep in step with fypOrbit.emailDomains (app/build.gradle).
+    function uniEmail() { return request.auth.token.email.matches('.*[@.]example[.]edu$'); }
     function strLen(s, lo, hi) { return s is string && s.size() >= lo && s.size() <= hi; }
 
     // ---------- users/{uid}: role profiles ----------
@@ -39,6 +41,7 @@ service cloud.firestore {
       allow create: if isSelf(userId)
         && validName(request.resource.data.name)
         && request.resource.data.email == request.auth.token.email
+        && uniEmail()
         && request.resource.data.active == true
         && request.resource.data.createdAt == request.time
         && (
@@ -80,11 +83,23 @@ service cloud.firestore {
 
       allow update: if isSelf(userId) && (
         // (a) harmless profile fields; never role, active, email, cap, groupId
-        (changed().hasOnly(['name', 'skills', 'expertise', 'available'])
+        (changed().hasOnly(['name', 'skills', 'expertise', 'available', 'rollNumber', 'program', 'about'])
           && validName(request.resource.data.name)
+          && strLen(request.resource.data.get('rollNumber', ''), 0, 30)
+          && strLen(request.resource.data.get('program', ''), 0, 60)
+          && strLen(request.resource.data.get('about', ''), 0, 280)
+          && request.resource.data.get('skills', []) is list
+          && request.resource.data.get('skills', []).size() <= 30
           && request.resource.data.get('expertise', []) is list
           && request.resource.data.get('expertise', []).size() <= 20
           && request.resource.data.get('available', true) is bool)
+        ||
+        // (c) a student who left or was removed clears their old group
+        (changed().hasOnly(['groupId'])
+          && resource.data.role == 'student'
+          && resource.data.get('groupId', null) != null
+          && request.resource.data.get('groupId', null) == null
+          && !(userId in getAfter(docPath('groups/' + resource.data.groupId)).data.memberUids))
         ||
         // (b) a student records the ONE group they created/joined, in the same transaction
         (changed().hasOnly(['groupId'])
@@ -98,6 +113,42 @@ service cloud.firestore {
     }
 
     // ---------- invites/{code}: one-time-readable join codes ----------
+    // ---------- users/{uid}/notices: free in-app + phone notifications (no server) ----------
+    // Whoever acts writes a notice for people in that group (members or its supervisor).
+    match /users/{userId}/notices/{nid} {
+      allow read, delete: if isSelf(userId);
+      allow update: if isSelf(userId) && changed().hasOnly(['read']) && request.resource.data.read == true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['title', 'body', 'groupId', 'senderUid', 'senderName', 'read', 'createdAt'])
+        && request.resource.data.senderUid == uid()
+        && userId != uid()
+        && strLen(request.resource.data.title, 1, 80)
+        && strLen(request.resource.data.body, 0, 200)
+        && strLen(request.resource.data.senderName, 1, 60)
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time
+        && canSeeGroup(request.resource.data.groupId)
+        && (userId in groupOf(request.resource.data.groupId).memberUids
+            || groupOf(request.resource.data.groupId).get('supervisorUid', null) == userId);
+    }
+
+    // ---------- teamPosts/{uid}: Group Finder cards (students only, one card each) ----------
+    match /teamPosts/{postUid} {
+      allow read: if isStudent();
+      allow delete: if isSelf(postUid);
+      allow create, update: if isSelf(postUid) && isStudent()
+        && request.resource.data.keys().hasOnly(['kind', 'name', 'email', 'about', 'skills', 'groupName', 'updatedAt'])
+        && request.resource.data.kind in ['member', 'team']
+        && validName(request.resource.data.name)
+        && request.resource.data.email == request.auth.token.email
+        && strLen(request.resource.data.about, 5, 200)
+        && request.resource.data.skills is list && request.resource.data.skills.size() <= 30
+        && (request.resource.data.kind == 'member'
+            ? (me().get('groupId', null) == null && request.resource.data.groupName == null)
+            : (me().get('groupId', null) != null && strLen(request.resource.data.groupName, 3, 40)))
+        && request.resource.data.updatedAt == request.time;
+    }
+
     match /invites/{code} {
       // A student can look up one code they were given; listing (guessing) is impossible.
       allow get: if isStudent();
@@ -151,6 +202,33 @@ service cloud.firestore {
           && get(docPath('invites/' + request.resource.data.lastJoinCode)).data.active == true
           && request.resource.data.updatedAt == request.time
           && getAfter(docPath('users/' + uid())).data.groupId == gid)
+        ||
+        // Leave / remove (only while forming, before a supervisor is assigned): one member goes.
+        // A member removes themself (never the leader); the leader removes someone else.
+        (isStudent()
+          && resource.data.get('supervisorUid', null) == null
+          && changed().hasOnly(['memberUids', 'memberNames', 'updatedAt'])
+          && resource.data.memberUids.hasAll(request.resource.data.memberUids)
+          && resource.data.memberUids.removeAll(request.resource.data.memberUids).size() == 1
+          && request.resource.data.memberNames.keys().hasOnly(request.resource.data.memberUids)
+          && request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys()
+               .hasOnly(resource.data.memberUids.removeAll(request.resource.data.memberUids))
+          && request.resource.data.updatedAt == request.time
+          && (
+            (resource.data.memberUids.removeAll(request.resource.data.memberUids)[0] == uid()
+              && resource.data.leaderUid != uid()
+              && getAfter(docPath('users/' + uid())).data.get('groupId', null) == null)
+            ||
+            (resource.data.leaderUid == uid()
+              && resource.data.memberUids.removeAll(request.resource.data.memberUids)[0] != uid())
+          ))
+        ||
+        // Hand over leadership to another member.
+        (resource.data.leaderUid == uid()
+          && changed().hasOnly(['leaderUid', 'updatedAt'])
+          && request.resource.data.leaderUid in resource.data.memberUids
+          && request.resource.data.leaderUid != uid()
+          && request.resource.data.updatedAt == request.time)
         ||
         // Assign / reassign supervisor: committee only, approved proposal, loads updated in the same transaction.
         (isCommittee()
@@ -216,6 +294,16 @@ service cloud.firestore {
             && request.resource.data.reviewedAt == request.time
             && strLen(request.resource.data.reviewRemark, 0, 1000)
             && (request.resource.data.status == 'approved' || request.resource.data.reviewRemark.size() > 0));
+
+        // Edit details: the task's creator or the supervisor fixes title, description or assignee
+        // (not after approval). Deadlines move only through an approved extension (below).
+        allow update: if (resource.data.createdBy == uid() || supervises(gid))
+          && resource.data.status != 'approved'
+          && onlyChanged(['title', 'description', 'assigneeUid', 'assigneeName', 'updatedAt'])
+          && strLen(request.resource.data.title, 3, 120)
+          && strLen(request.resource.data.description, 0, 1000)
+          && isMemberUid(request.resource.data.assigneeUid)
+          && request.resource.data.updatedAt == request.time;
 
         // Help Desk: the supervisor moves a deadline only in the same write that approves that task's
         // extension request, and only to the requested date.

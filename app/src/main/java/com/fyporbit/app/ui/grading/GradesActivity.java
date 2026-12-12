@@ -74,6 +74,10 @@ public class GradesActivity extends RecordListActivity {
         pdf.setText(R.string.action_results_pdf);
         pdf.setOnClickListener(v -> exportPdf());
         header.addView(pdf);
+        AppCompatButton csv = (AppCompatButton) LayoutInflater.from(this).inflate(R.layout.header_action_button, header, false);
+        csv.setText(R.string.action_results_csv);
+        csv.setOnClickListener(v -> exportCsv());
+        header.addView(csv);
         setHeader(header);
         ServiceLocator sl = ServiceLocator.get(this);
         subs.add(sl.defenseRepository().observeAllDefenses(new Callback<List<Defense>>() {
@@ -133,6 +137,27 @@ public class GradesActivity extends RecordListActivity {
     @Override
     public void onOpen(RecordItem item) {
         startActivity(GradeSheetActivity.intent(this, item.id));
+    }
+
+    /** Results as a CSV file, shared to Sheets / Excel / email. */
+    private void exportCsv() {
+        List<PublishedResult> copy = new ArrayList<>(results.values());
+        copy.sort((a, b) -> a.getGroupName().compareTo(b.getGroupName()));
+        try {
+            File dir = new File(getCacheDir(), "pdf");
+            if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("no folder");
+            File f = new File(dir, "fyp-results.csv");
+            try (java.io.Writer w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(f),
+                    java.nio.charset.StandardCharsets.UTF_8)) {
+                w.write(com.fyporbit.app.core.grading.CsvExport.results(copy));
+            }
+            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".files", f);
+            startActivity(android.content.Intent.createChooser(new android.content.Intent(android.content.Intent.ACTION_SEND)
+                    .setType("text/csv").putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                    .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION), f.getName()));
+        } catch (java.io.IOException e) {
+            toast(getString(R.string.pdf_failed));
+        }
     }
 
     private void exportPdf() {

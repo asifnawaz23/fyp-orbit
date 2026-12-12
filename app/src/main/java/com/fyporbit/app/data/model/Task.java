@@ -20,11 +20,21 @@ public final class Task {
     @Nullable private final String reviewRemark;
     @Nullable private final String reviewerName;
     private final long updatedAtMillis;
+    private final String createdBy;
 
     public Task(String id, String title, String description, String assigneeUid, String assigneeName,
                 long dueAtMillis, TaskStatus status, @Nullable String evidencePath, @Nullable String evidenceName,
                 @Nullable String evidenceNote, @Nullable String reviewRemark, @Nullable String reviewerName,
                 long updatedAtMillis) {
+        this(id, title, description, assigneeUid, assigneeName, dueAtMillis, status, evidencePath, evidenceName,
+                evidenceNote, reviewRemark, reviewerName, updatedAtMillis, "");
+    }
+
+    public Task(String id, String title, String description, String assigneeUid, String assigneeName,
+                long dueAtMillis, TaskStatus status, @Nullable String evidencePath, @Nullable String evidenceName,
+                @Nullable String evidenceNote, @Nullable String reviewRemark, @Nullable String reviewerName,
+                long updatedAtMillis, String createdBy) {
+        this.createdBy = createdBy == null ? "" : createdBy;
         this.id = id;
         this.title = title;
         this.description = description;
@@ -46,7 +56,7 @@ public final class Task {
                 r.string("assigneeName", "Unassigned"), r.millis("dueAt"),
                 TaskStatus.fromStoredValue(r.stringOrNull("status")), r.stringOrNull("evidencePath"),
                 r.stringOrNull("evidenceName"), r.stringOrNull("evidenceNote"), r.stringOrNull("reviewRemark"),
-                r.stringOrNull("reviewerName"), r.millis("updatedAt"));
+                r.stringOrNull("reviewerName"), r.millis("updatedAt"), r.string("createdBy", ""));
     }
 
     /** Late = past its deadline and not yet approved. */
@@ -113,6 +123,10 @@ public final class Task {
     @Nullable
     public String getReviewerName() {
         return reviewerName;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
     }
 
     public long getUpdatedAtMillis() {

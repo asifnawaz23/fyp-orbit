@@ -61,7 +61,15 @@ public class FirestoreGroupRepository implements GroupRepository {
                         return;
                     }
                     groupListener[0] = db.collection("groups").document(gid)
-                            .addSnapshotListener((g, ge) -> deliverGroup(g, ge, callback));
+                            .addSnapshotListener((g, ge) -> {
+                                // Removed from the group: clear the stale link so they can join another one.
+                                if (ge != null && ge.getCode() == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                                    db.collection("users").document(studentUid).update("groupId", null);
+                                    callback.onSuccess(null);
+                                    return;
+                                }
+                                deliverGroup(g, ge, callback);
+                            });
                 });
         return () -> {
             userListener.remove();
@@ -197,6 +205,61 @@ public class FirestoreGroupRepository implements GroupRepository {
     private static boolean isPermissionDenied(Exception e) {
         return e instanceof FirebaseFirestoreException
                 && ((FirebaseFirestoreException) e).getCode() == FirebaseFirestoreException.Code.PERMISSION_DENIED;
+    }
+
+    @Override
+    public void leaveGroup(User student, String groupId, Callback<Void> callback) {
+        changeMembers(groupId, student.getUid(), student, true, callback);
+    }
+
+    @Override
+    public void removeMember(User leader, String groupId, String memberUid, Callback<Void> callback) {
+        changeMembers(groupId, memberUid, leader, false, callback);
+    }
+
+    /** One transaction: drop exactly one member (and, when leaving, clear the leaver's groupId). */
+    private void changeMembers(String gid, String goneUid, User actor, boolean self, Callback<Void> callback) {
+        DocumentReference ref = db.collection("groups").document(gid);
+        db.runTransaction(tx -> {
+            DocumentSnapshot snap = tx.get(ref);
+            if (!snap.exists() || snap.getData() == null) {
+                throw new com.fyporbit.app.core.DomainException(AppError.Kind.NOT_FOUND, "Group not found.");
+            }
+            Group g = Group.fromMap(gid, snap.getData());
+            if (!g.isMember(goneUid)) return null;                         // retry: already gone
+            if (g.hasSupervisor()) {
+                throw new com.fyporbit.app.core.DomainException(AppError.Kind.CONFLICT,
+                        "Members can change only before a supervisor is assigned.");
+            }
+            if (self && g.isLeader(goneUid)) {
+                throw new com.fyporbit.app.core.DomainException(AppError.Kind.CONFLICT,
+                        "Make someone else the leader first.");
+            }
+            if (!self && !g.isLeader(actor.getUid())) {
+                throw new com.fyporbit.app.core.DomainException(AppError.Kind.PERMISSION_DENIED,
+                        "Only the leader can remove members.");
+            }
+            List<String> left = new ArrayList<>(g.getMemberUids());
+            left.remove(goneUid);
+            Map<String, Object> u = new HashMap<>();
+            u.put("memberUids", left);
+            u.put("memberNames." + goneUid, FieldValue.delete());
+            u.put("updatedAt", FieldValue.serverTimestamp());
+            tx.update(ref, u);
+            if (self) tx.update(db.collection("users").document(goneUid), "groupId", null);
+            return null;
+        }).addOnSuccessListener(v -> callback.onSuccess(null))
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
+    }
+
+    @Override
+    public void transferLeadership(User leader, String groupId, String newLeaderUid, Callback<Void> callback) {
+        Map<String, Object> u = new HashMap<>();
+        u.put("leaderUid", newLeaderUid);
+        u.put("updatedAt", FieldValue.serverTimestamp());
+        db.collection("groups").document(groupId).update(u)
+                .addOnSuccessListener(v -> callback.onSuccess(null))
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
     }
 
     private static void deliverGroup(DocumentSnapshot g, FirebaseFirestoreException e, Callback<Group> cb) {

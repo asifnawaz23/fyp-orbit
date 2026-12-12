@@ -60,6 +60,7 @@ public class LoginActivity extends SecureActivity {
         binding.envBadge.setVisibility(BuildConfig.USE_FIREBASE_EMULATOR ? View.VISIBLE : View.GONE);
 
         binding.signInButton.setOnClickListener(v -> submit());
+        binding.forgotButton.setOnClickListener(v -> showForgotPassword());
         binding.passwordInput.setOnEditorActionListener((v, actionId, event) -> {
             boolean hardwareEnter = event != null && event.getKeyCode() == android.view.KeyEvent.KEYCODE_ENTER
                     && event.getAction() == android.view.KeyEvent.ACTION_DOWN;
@@ -75,6 +76,46 @@ public class LoginActivity extends SecureActivity {
         // Clear a field's error as soon as the user starts fixing it.
         binding.emailInput.addTextChangedListener(new ClearErrorWatcher(() -> binding.emailLayout.setError(null)));
         binding.passwordInput.addTextChangedListener(new ClearErrorWatcher(() -> binding.passwordLayout.setError(null)));
+    }
+
+    /** Sends a reset link; the answer is the same whether or not the account exists. */
+    private void showForgotPassword() {
+        com.fyporbit.app.databinding.DialogTextBinding d =
+                com.fyporbit.app.databinding.DialogTextBinding.inflate(getLayoutInflater());
+        d.textLayout.setHint(getString(R.string.label_email));
+        d.textLayout.setCounterEnabled(false);
+        d.textInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        d.textInput.setMinLines(1);
+        d.textInput.setText(text(binding.emailInput.getText()));
+        androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.forgot_title)
+                .setMessage(R.string.forgot_message)
+                .setView(d.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_send_link, null)
+                .show();
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String email = com.fyporbit.app.core.validation.InputValidator.normalizeEmail(text(d.textInput.getText()));
+            ValidationResult r = com.fyporbit.app.core.validation.InputValidator.validateLogin(email, "x");
+            d.textLayout.setError(r.errorFor(ValidationResult.EMAIL));
+            if (r.errorFor(ValidationResult.EMAIL) != null) return;
+            v.setEnabled(false);
+            com.fyporbit.app.core.ServiceLocator.get(this).authRepository().sendPasswordReset(email,
+                    new com.fyporbit.app.core.Callback<Void>() {
+                        @Override
+                        public void onSuccess(Void value) {
+                            dialog.dismiss();
+                            Snackbar.make(binding.getRoot(), R.string.forgot_sent, Snackbar.LENGTH_LONG).show();
+                        }
+
+                        @Override
+                        public void onError(com.fyporbit.app.core.AppError error) {
+                            v.setEnabled(true);
+                            d.textLayout.setError(error.getMessage());
+                        }
+                    });
+        });
     }
 
     private void submit() {

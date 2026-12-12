@@ -213,6 +213,16 @@
                                 android:textColor="@color/text_secondary" />
 
                             <TextView
+                                android:id="@+id/manageButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:background="?attr/selectableItemBackground"
+                                android:gravity="center_vertical"
+                                android:text="@string/action_manage_members"
+                                android:textColor="@color/orbit_cyan"
+                                android:textSize="14sp" />
+
+                            <TextView
                                 android:id="@+id/supervisorLine"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
@@ -239,10 +249,14 @@
                                     android:layout_height="wrap_content"
                                     android:layout_weight="1"
                                     android:fontFamily="monospace"
-                                    android:letterSpacing="0.25"
+                                    android:letterSpacing="0.12"
+                                    android:maxLines="1"
                                     android:textColor="@color/orbit_amber"
                                     android:textIsSelectable="true"
                                     android:textSize="24sp"
+                                    app:autoSizeMaxTextSize="24sp"
+                                    app:autoSizeMinTextSize="14sp"
+                                    app:autoSizeTextType="uniform"
                                     android:textStyle="bold" />
 
                                 <com.google.android.material.button.MaterialButton

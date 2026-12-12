@@ -160,6 +160,8 @@ public class AllocationActivity extends RecordListActivity {
                 busy = false;
                 rebuild();
                 com.fyporbit.app.ui.widget.ConfettiView.celebrate(AllocationActivity.this);
+                com.fyporbit.app.ui.notice.Notify.members(AllocationActivity.this, currentUser(), g, "Supervisor assigned",
+                        o.getName() + " now guides your group.");
                 toast(getString(R.string.allocation_done, o.getName(), g.getName()));
             }
 

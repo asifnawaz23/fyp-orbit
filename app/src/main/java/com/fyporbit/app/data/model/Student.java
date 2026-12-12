@@ -53,6 +53,7 @@ public class Student extends User {
     public List<DashboardTile> getDashboardTiles() {
         return Arrays.asList(
                 DashboardTile.ready(Module.GROUP_AND_PROPOSAL, "Group & Proposal", "Create or join, submit and revise", R.drawable.ic_tile_group),
+                DashboardTile.ready(Module.GROUP_FINDER, "Group Finder", "Find a team or a teammate", R.drawable.ic_tile_group),
                 DashboardTile.ready(Module.WORKSPACE, "Workspace", "Tasks, milestones and live progress", R.drawable.ic_tile_tasks),
                 DashboardTile.ready(Module.VIVA, "Viva Coach", "Practise your viva, by voice", R.drawable.ic_tile_ai),
                 DashboardTile.ready(Module.HELP_DESK, "Help Desk", "Stuck? Need time? To-dos", R.drawable.ic_tile_chat),

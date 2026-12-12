@@ -40,7 +40,8 @@ public class SignUpViewModel extends AndroidViewModel {
         AuthUiState current = state.getValue();
         if (current != null && current.isBusy()) return;
 
-        ValidationResult validation = InputValidator.validateSignUp(name, email, password, confirm);
+        ValidationResult validation = InputValidator.validateSignUp(name, email, password, confirm,
+                com.fyporbit.app.BuildConfig.UNIVERSITY_EMAIL_DOMAINS);
         if (!validation.isValid()) {
             state.setValue(AuthUiState.invalid(validation));
             return;

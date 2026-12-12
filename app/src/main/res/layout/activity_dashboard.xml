@@ -48,6 +48,15 @@
                 android:layout_weight="1" />
 
             <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/noticeButton"
+                style="@style/Widget.FypOrbit.PillButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@string/notices_title"
+                android:text="@string/notice_bell" />
+
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/themeButton"
                 style="@style/Widget.FypOrbit.PillButton"
                 android:layout_width="wrap_content"
@@ -139,30 +148,34 @@
             </LinearLayout>
         </com.fyporbit.app.ui.widget.TiltCardView>
 
-        <!-- "Smart tools": one tap to each problem-solving feature (SmartTools.forRole) -->
-        <TextView
-            android:id="@+id/smartLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/smart_tools_label"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <HorizontalScrollView
+        <!-- Email not verified yet: one-line banner with Resend -->
+        <LinearLayout
+            android:id="@+id/verifyBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:clipToPadding="false"
-            android:scrollbars="none">
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_day_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="6dp"
+            android:visibility="gone">
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/smartTools"
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/verify_banner"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/resendButton"
+                style="@style/Widget.FypOrbit.PillButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:singleLine="true" />
-        </HorizontalScrollView>
+                android:text="@string/action_resend" />
+        </LinearLayout>
 
         <!-- Student "This week" radar: late work first, then the next 7 days (DeadlineRadar) -->
         <com.fyporbit.app.ui.widget.TiltCardView

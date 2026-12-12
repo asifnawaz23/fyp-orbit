@@ -117,6 +117,8 @@ public class ChatActivity extends SecureActivity {
         scope = GroupScope.resolve(this, me, getIntent().getStringExtra(EXTRA_GROUP), new GroupScope.Listener() {
             @Override
             public void onGroup(Group group) {
+                seenGroupId = group.getId();
+                ChatSeen.markNow(ChatActivity.this, me.getUid(), group.getId());
                 binding.toolbar.setTitle(group.getName());
                 binding.toolbar.setSubtitle(getString(R.string.chat_subtitle, group.getMemberUids().size()));
                 viewModel.start(me, group.getId());
@@ -183,5 +185,14 @@ public class ChatActivity extends SecureActivity {
     protected void onDestroy() {
         scope.cancel();
         super.onDestroy();
+    }
+
+    @androidx.annotation.Nullable private String seenGroupId;
+
+    @Override
+    protected void onPause() {
+        com.fyporbit.app.data.model.User u = currentUser();
+        if (u != null && seenGroupId != null) ChatSeen.markNow(this, u.getUid(), seenGroupId);
+        super.onPause();
     }
 }

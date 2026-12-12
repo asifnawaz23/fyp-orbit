@@ -9,6 +9,8 @@ if (file('google-services.json').exists()) {
 
 def useEmulator = (project.findProperty('fypOrbit.useEmulator') ?: 'true').toString()
 def emulatorHost = (project.findProperty('fypOrbit.emulatorHost') ?: '10.0.2.2').toString()
+// University email domains allowed at sign-up (comma separated). Change to the real domain, e.g. 'uet.edu.pk'.
+def emailDomains = (project.findProperty('fypOrbit.emailDomains') ?: 'example.edu').toString()
 
 android {
     namespace 'com.fyporbit.app'
@@ -24,6 +26,7 @@ android {
 
         buildConfigField 'String', 'FIREBASE_PROJECT_ID', '"demo-fyp-orbit"'
         buildConfigField 'int', 'MAX_LOGIN_ATTEMPTS', '5'
+        buildConfigField 'String', 'UNIVERSITY_EMAIL_DOMAINS', "\"${emailDomains}\""
         buildConfigField 'long', 'INACTIVITY_TIMEOUT_MS', '900000L' // 15 minutes
     }
 
@@ -71,6 +74,8 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.7'
     implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.work:work-runtime:2.9.1'   // free background check for new notices
+    implementation 'com.google.guava:guava:33.3.1-android'   // ListenableFuture for WorkManager
 
     implementation platform('com.google.firebase:firebase-bom:33.7.0')
     implementation 'com.google.firebase:firebase-auth'

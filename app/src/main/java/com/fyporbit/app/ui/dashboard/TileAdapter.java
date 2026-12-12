@@ -29,6 +29,20 @@ public class TileAdapter extends RecyclerView.Adapter<TileAdapter.TileHolder> {
     private final List<DashboardTile> tiles = new ArrayList<>();
     private final OnTileClick listener;
     private int animatedUpTo = -1;
+    private java.util.Map<com.fyporbit.app.data.model.Module, com.fyporbit.app.core.analytics.DashboardSignals.Signal> signals =
+            java.util.Collections.emptyMap();
+
+    /** Live counts and locks per module (see DashboardSignals). */
+    public void setSignals(java.util.Map<com.fyporbit.app.data.model.Module,
+            com.fyporbit.app.core.analytics.DashboardSignals.Signal> s) {
+        signals = s;
+        notifyItemRangeChanged(0, tiles.size(), "signal");
+    }
+
+    @androidx.annotation.Nullable
+    public com.fyporbit.app.core.analytics.DashboardSignals.Signal signalFor(com.fyporbit.app.data.model.Module m) {
+        return signals.get(m);
+    }
 
     public TileAdapter(OnTileClick listener) {
         this.listener = listener;
@@ -67,7 +81,15 @@ public class TileAdapter extends RecyclerView.Adapter<TileAdapter.TileHolder> {
         b.tileIcon.setBackground(circle);
         androidx.core.widget.ImageViewCompat.setImageTintList(b.tileIcon,
                 android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE));
-        if (tile.isAvailable()) {
+        com.fyporbit.app.core.analytics.DashboardSignals.Signal sig = signals.get(tile.getModule());
+        b.getRoot().setAlpha(sig != null && sig.locked ? 0.55f : 1f);
+        if (tile.isAvailable() && sig != null) {
+            b.tileBadge.setText(sig.locked ? "\uD83D\uDD12 " + sig.text : sig.text);
+            b.tileBadge.setTextColor(ctx.getColor(sig.locked ? R.color.text_secondary
+                    : sig.alert ? R.color.status_error : R.color.orbit_cyan));
+            b.tileBadge.setBackgroundResource(sig.alert ? R.drawable.bg_badge : R.drawable.bg_env_badge);
+            b.getRoot().setContentDescription(tile.getTitle() + ". " + sig.text);
+        } else if (tile.isAvailable()) {
             b.tileBadge.setText(R.string.tile_open);
             b.tileBadge.setTextColor(ctx.getColor(R.color.status_success));
             b.tileBadge.setBackgroundResource(R.drawable.bg_env_badge);

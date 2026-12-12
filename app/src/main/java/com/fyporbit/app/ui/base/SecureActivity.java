@@ -123,6 +123,7 @@ public abstract class SecureActivity extends AppCompatActivity {
 
     protected void signOutAndGoToLogin(@Nullable String notice) {
         ServiceLocator locator = ServiceLocator.get(this);
+        com.fyporbit.app.ui.notice.NoticeWorker.cancel(this);
         locator.authRepository().signOut();
         locator.sessionManager().clear();
         clearDownloadedFiles();

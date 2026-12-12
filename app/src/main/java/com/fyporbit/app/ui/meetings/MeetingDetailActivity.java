@@ -100,6 +100,11 @@ public class MeetingDetailActivity extends SecureActivity {
 
         binding.joinButton.setOnClickListener(v -> joinCall());
         binding.remindButton.setOnClickListener(v -> askThenRemind());
+        binding.calendarButton.setOnClickListener(v -> {
+            if (meeting == null) return;
+            com.fyporbit.app.ui.common.CalendarExport.event(this, meeting.getTitle(), meeting.getAgenda(),
+                    meeting.getStartsAtMillis(), meeting.getStartsAtMillis() + meeting.getDurationMinutes() * 60_000L);
+        });
         binding.scanButton.setOnClickListener(v -> scanner.launch(new ScanOptions()
                 .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
                 .setPrompt(getString(R.string.scan_prompt))

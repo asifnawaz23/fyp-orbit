@@ -50,7 +50,11 @@ public final class ModuleRouter {
             case WORKSPACE:
                 return WorkspaceActivity.forMyGroup(c);
             case TASKS:
+                return com.fyporbit.app.ui.supervisor.ReviewInboxActivity.intent(c,
+                        com.fyporbit.app.core.analytics.ReviewInbox.Mode.TO_REVIEW);
             case LATE_WORK:
+                return com.fyporbit.app.ui.supervisor.ReviewInboxActivity.intent(c,
+                        com.fyporbit.app.core.analytics.ReviewInbox.Mode.LATE);
             case CHARTS:
                 return new Intent(c, SupervisedGroupsActivity.class);
             case PIPELINE:
@@ -79,6 +83,8 @@ public final class ModuleRouter {
                 return new Intent(c, DefenseScheduleActivity.class);
             case GRADES:
                 return new Intent(c, GradesActivity.class);
+            case GROUP_FINDER:
+                return new Intent(c, com.fyporbit.app.ui.group.GroupFinderActivity.class);
             case VIVA:
                 return new Intent(c, com.fyporbit.app.ui.viva.VivaActivity.class);
             case HELP_DESK:

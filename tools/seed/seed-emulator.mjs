@@ -45,6 +45,11 @@ async function ensureAuthUser(email) {
     r = await post(`${AUTH}/accounts:signInWithPassword?key=demo-api-key`, body);
   }
   if (!r.ok) throw new Error(`Auth failed for ${email}: ${JSON.stringify(r.json)}`);
+  // demo accounts count as verified (the emulator has no real inbox)
+  await fetch(`${AUTH.replace('/v1', '/v1/projects/demo-fyp-orbit')}/accounts:update`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
+    body: JSON.stringify({ localId: r.json.localId, emailVerified: true }),
+  });
   return r.json.localId;
 }
 

@@ -102,6 +102,46 @@ public class ProposalFormActivity extends SecureActivity {
             viewModel.consumePrefill();
         });
 
+        drafts = new DraftStore(this);
+        if (savedInstanceState == null && !revise) restoreDraft(user);
+        android.text.TextWatcher autosave = new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                drafts.save(user.getUid(), groupId, expectedRevision, Texts.of(binding.titleInput.getText()),
+                        Texts.of(binding.domainInput.getText()), Texts.of(binding.descriptionInput.getText()),
+                        Texts.of(binding.objectivesInput.getText()), Texts.of(binding.technologiesInput.getText()));
+                scheduleSimilarity();
+            }
+        };
+        binding.titleInput.addTextChangedListener(autosave);
+        binding.domainInput.addTextChangedListener(autosave);
+        binding.descriptionInput.addTextChangedListener(autosave);
+        binding.objectivesInput.addTextChangedListener(autosave);
+        binding.technologiesInput.addTextChangedListener(autosave);
+        archiveSub = com.fyporbit.app.core.ServiceLocator.get(this).archiveRepository().observeArchive(
+                new com.fyporbit.app.core.Callback<java.util.List<com.fyporbit.app.data.model.ArchiveProject>>() {
+                    @Override
+                    public void onSuccess(java.util.List<com.fyporbit.app.data.model.ArchiveProject> list) {
+                        com.fyporbit.app.core.concurrent.AppExecutors.get().io().execute(() -> {
+                            checker = new com.fyporbit.app.core.insight.SimilarityChecker(list);
+                            runOnUiThread(ProposalFormActivity.this::scheduleSimilarity);
+                        });
+                    }
+
+                    @Override
+                    public void onError(com.fyporbit.app.core.AppError error) {
+                        // the hint is optional; the committee still runs the full check
+                    }
+                });
+
         binding.attachButton.setOnClickListener(v -> pickPdf.launch(new String[]{PdfPolicy.MIME}));
         binding.removeAttachmentButton.setOnClickListener(v -> viewModel.setAttachment(null));
         binding.submitButton.setOnClickListener(v -> viewModel.submit(user, groupId,
@@ -110,6 +150,59 @@ public class ProposalFormActivity extends SecureActivity {
         viewModel.getAttachment().observe(this, this::renderAttachment);
         viewModel.getState().observe(this, this::render);
         if (savedInstanceState == null) Motion.flyIn(binding.formCard, 60);
+    }
+
+    private DraftStore drafts;
+    @Nullable private volatile com.fyporbit.app.core.insight.SimilarityChecker checker;
+    private com.fyporbit.app.core.Subscription archiveSub = com.fyporbit.app.core.Subscription.NONE;
+    private final Runnable similarityTask = this::runSimilarity;
+
+    private void restoreDraft(User user) {
+        String[] d = drafts.load(user.getUid(), groupId, expectedRevision);
+        if (d == null) return;
+        binding.titleInput.setText(d[0]);
+        binding.domainInput.setText(d[1], false);
+        binding.descriptionInput.setText(d[2]);
+        binding.objectivesInput.setText(d[3]);
+        binding.technologiesInput.setText(d[4]);
+        Snackbar.make(binding.getRoot(), R.string.draft_restored, Snackbar.LENGTH_SHORT).show();
+    }
+
+    /** Waits until typing pauses, then checks title + description against the archive. */
+    private void scheduleSimilarity() {
+        binding.similarityHint.removeCallbacks(similarityTask);
+        binding.similarityHint.postDelayed(similarityTask, 700);
+    }
+
+    private void runSimilarity() {
+        com.fyporbit.app.core.insight.SimilarityChecker c = checker;
+        String text = Texts.of(binding.titleInput.getText()) + " " + Texts.of(binding.descriptionInput.getText());
+        if (c == null || text.trim().length() < 25) {
+            binding.similarityHint.setVisibility(View.GONE);
+            return;
+        }
+        com.fyporbit.app.core.concurrent.AppExecutors.get().io().execute(() -> {
+            java.util.List<com.fyporbit.app.core.insight.SimilarityChecker.Result> top = c.check(text, 1, null);
+            runOnUiThread(() -> {
+                if (isFinishing() || top.isEmpty()
+                        || top.get(0).level == com.fyporbit.app.core.insight.SimilarityChecker.Level.UNRELATED) {
+                    binding.similarityHint.setVisibility(View.GONE);
+                    return;
+                }
+                com.fyporbit.app.core.insight.SimilarityChecker.Result r = top.get(0);
+                boolean near = r.level == com.fyporbit.app.core.insight.SimilarityChecker.Level.NEAR_MATCH;
+                binding.similarityHint.setText(getString(near ? R.string.similar_near : R.string.similar_related,
+                        r.percent(), r.project.getTitle(), r.project.getYear()));
+                binding.similarityHint.setTextColor(getColor(near ? R.color.status_warning : R.color.text_secondary));
+                binding.similarityHint.setVisibility(View.VISIBLE);
+            });
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        archiveSub.cancel();
+        super.onDestroy();
     }
 
     private ProposalDraft readDraft() {
@@ -181,6 +274,8 @@ public class ProposalFormActivity extends SecureActivity {
                 bar.show();
                 break;
             case SUCCESS:
+                User me = currentUser();
+                if (me != null && drafts != null) drafts.clear(me.getUid(), groupId, expectedRevision);
                 Snackbar.make(binding.getRoot(), String.valueOf(s.getMessage()), Snackbar.LENGTH_SHORT).show();
                 com.fyporbit.app.ui.widget.ConfettiView.celebrate(this);
                 binding.getRoot().postDelayed(this::finish, 1500);

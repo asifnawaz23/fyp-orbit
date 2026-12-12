@@ -72,6 +72,7 @@ Next work: restart the Firebase emulators and re-run the full device suite on th
 | 2026-12-09 | All | Full device suite on Infinix after the emulator restart | **6/6 PASS** (0 skipped) | — |
 | 2026-12-09 | P2 | Proposal submit/revise and PDF upload made leader-only (app, repository, firestore.rules, storage.rules) | Unit 124/124, rules 46/46, lint clean | Phone check Pending (phone disconnected) |
 | 2026-12-09 | UX | Plain-language pass: decorative emoji and repeated "not AI" labels removed, long messages shortened, Today's focus now follows the student's real stage | Unit 125/125, lint clean, checked on the Pixel 7 emulator | — |
+| 2026-12-12 | UX | Real-user test on the phone → 15 weaknesses; usability round built with free tools only | Unit 128/128, rules 51/51, lint clean, phone checks done | Background notification timing Pending |
 
 Last working screen: student Results & Badges on the Infinix (76/90 A-).
 First failing check: full device suite on the phone while the Auth/Storage emulators were down (environment, not code).

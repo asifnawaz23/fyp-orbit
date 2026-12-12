@@ -89,11 +89,11 @@ public class HelpDeskActivity extends SecureActivity {
 
         binding.stuckButton.setOnClickListener(v -> askText(R.string.help_stuck_title, R.string.help_stuck_hint, null,
                 text -> ServiceLocator.get(this).supportRepository().raiseStuck(me, gid(), text,
-                        done(R.string.help_sent_stuck))));
+                        done(R.string.help_sent_stuck, () -> com.fyporbit.app.ui.notice.Notify.supervisor(this, me, group, "Stuck: " + me.getName(), text)))));
         binding.extensionButton.setOnClickListener(v -> pickTaskForExtension(me));
         binding.todoButton.setOnClickListener(v -> askText(R.string.help_todo_title, R.string.help_todo_hint, null,
                 text -> ServiceLocator.get(this).supportRepository().addTodo(me, gid(), text,
-                        done(R.string.help_sent_todo))));
+                        done(R.string.help_sent_todo, () -> com.fyporbit.app.ui.notice.Notify.members(this, me, group, "New to-do", text)))));
 
         subs.add(GroupScope.resolve(this, me, getIntent().getStringExtra(EXTRA_GROUP_ID), new GroupScope.Listener() {
             @Override
@@ -275,10 +275,11 @@ public class HelpDeskActivity extends SecureActivity {
                     : a == SupportPolicy.Action.REOPEN ? R.string.help_reopen_title
                     : a == SupportPolicy.Action.REJECT ? R.string.help_reject_title : R.string.help_reply_title;
             askText(title, R.string.help_note_hint, s.text, note -> ServiceLocator.get(this).supportRepository()
-                    .act(me, gid(), s.id, a, note, done(R.string.help_saved)));
+                    .act(me, gid(), s.id, a, note, done(R.string.help_saved, () -> tell(me, s, a, note))));
         } else {
             ServiceLocator.get(this).supportRepository().act(me, gid(), s.id, a, "", done(
-                    a == SupportPolicy.Action.APPROVE ? R.string.help_approved : R.string.help_saved));
+                    a == SupportPolicy.Action.APPROVE ? R.string.help_approved : R.string.help_saved,
+                    () -> tell(me, s, a, "")));
         }
     }
 
@@ -319,7 +320,8 @@ public class HelpDeskActivity extends SecureActivity {
             }
             askText(R.string.help_reason_title, R.string.help_reason_hint, null, reason ->
                     ServiceLocator.get(this).supportRepository().requestExtension(me, gid(), t, requested, reason,
-                            done(R.string.help_sent_extension)));
+                            done(R.string.help_sent_extension, () -> com.fyporbit.app.ui.notice.Notify.supervisor(this, me, group,
+                                    "More time asked: " + t.getTitle(), reason))));
         });
         dp.show(getSupportFragmentManager(), "extension_date");
     }
@@ -351,12 +353,27 @@ public class HelpDeskActivity extends SecureActivity {
         });
     }
 
+    /** Who hears about a Help Desk action: the student for supervisor answers, the supervisor for fixes. */
+    private void tell(User me, SupportItem s, SupportPolicy.Action a, String note) {
+        String body = note == null || note.isEmpty() ? s.text : note;
+        if (a == SupportPolicy.Action.MARK_FIXED) {
+            com.fyporbit.app.ui.notice.Notify.supervisor(this, me, group, "To-do fixed", body);
+        } else if (a != SupportPolicy.Action.SELF_SOLVED) {
+            com.fyporbit.app.ui.notice.Notify.person(this, me, group, s.createdBy, s.kind.label + ": " + a.result.label, body);
+        }
+    }
+
     private Callback<Void> done(int message) {
+        return done(message, null);
+    }
+
+    private Callback<Void> done(int message, @Nullable Runnable after) {
         return new Callback<Void>() {
             @Override
             public void onSuccess(Void value) {
                 busy = false;
                 snack(getString(message));
+                if (after != null) after.run();
             }
 
             @Override

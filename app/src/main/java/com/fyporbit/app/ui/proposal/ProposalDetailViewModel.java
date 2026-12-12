@@ -131,6 +131,9 @@ public class ProposalDetailViewModel extends AndroidViewModel {
                     @Override
                     public void onSuccess(Void unused) {
                         reviewRequestRevision = -1;
+                        com.fyporbit.app.ui.notice.Notify.membersOf(getApplication(), reviewer, p.getId(),
+                                "Proposal: " + outcome.getActionLabel(),
+                                remark == null || remark.trim().isEmpty() ? p.getTitle() : remark.trim());
                         reviewState.setValue(ActionState.success("Decision saved: " + outcome.getActionLabel().toLowerCase(java.util.Locale.ROOT)
                                 + " (revision " + p.getCurrentRevision() + ")."));
                     }

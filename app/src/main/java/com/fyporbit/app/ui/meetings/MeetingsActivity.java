@@ -194,6 +194,8 @@ public class MeetingsActivity extends RecordListActivity {
                         public void onSuccess(String id) {
                             dialog.dismiss();
                             toast(getString(R.string.meeting_scheduled));
+                            com.fyporbit.app.ui.notice.Notify.members(MeetingsActivity.this, me, group, "Meeting: " + title,
+                                    com.fyporbit.app.ui.common.Formats.dateTime(startsAt));
                         }
 
                         @Override

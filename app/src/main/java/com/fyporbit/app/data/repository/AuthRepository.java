@@ -30,6 +30,15 @@ public interface AuthRepository {
 
     void signOut();
 
+    /** Sends a reset link. Always reports success for an unknown email, so accounts cannot be guessed. */
+    void sendPasswordReset(String email, Callback<Void> callback);
+
+    /** Sends (again) the verification link to the signed-in user's email. */
+    void sendEmailVerification(Callback<Void> callback);
+
+    /** True when the signed-in user has opened the verification link (reloads from the server). */
+    void checkEmailVerified(Callback<Boolean> callback);
+
     @Nullable
     String currentUid();
 }

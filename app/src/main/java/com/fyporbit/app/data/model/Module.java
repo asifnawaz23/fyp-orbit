@@ -32,5 +32,6 @@ public enum Module {
     PANELS,
     VIVA,
     HELP_DESK,
-    PLANNER
+    PLANNER,
+    GROUP_FINDER
 }

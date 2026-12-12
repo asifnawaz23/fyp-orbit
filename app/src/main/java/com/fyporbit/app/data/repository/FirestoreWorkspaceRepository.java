@@ -233,6 +233,20 @@ public class FirestoreWorkspaceRepository implements WorkspaceRepository {
     }
 
     @Override
+    public void editTask(String groupId, String taskId, String title, String description, String assigneeUid,
+                         String assigneeName, Callback<Void> callback) {
+        Map<String, Object> u = new HashMap<>();
+        u.put("title", title.trim());
+        u.put("description", description.trim());
+        u.put("assigneeUid", assigneeUid);
+        u.put("assigneeName", assigneeName);
+        u.put("updatedAt", FieldValue.serverTimestamp());
+        tasks(groupId).document(taskId).update(u)
+                .addOnSuccessListener(v -> callback.onSuccess(null))
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
+    }
+
+    @Override
     public void deleteOpenTask(String groupId, String taskId, Callback<Void> callback) {
         tasks(groupId).document(taskId).delete()
                 .addOnSuccessListener(v -> callback.onSuccess(null))

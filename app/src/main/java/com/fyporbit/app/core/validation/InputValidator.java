@@ -58,12 +58,47 @@ public final class InputValidator {
     public static final String STAFF_ROLE = "staffRole";
     public static final String STAFF_ID = "staffId";
 
+    /**
+     * Sign-up with the university-domain rule: only addresses ending in one of {@code domains}
+     * (comma separated, e.g. "uet.edu.pk,student.uet.edu.pk") may register. Subdomains count.
+     */
+    public static ValidationResult validateSignUp(@Nullable String name, @Nullable String email,
+                                                  @Nullable String password, @Nullable String confirm,
+                                                  @Nullable String domains) {
+        ValidationResult r = validateSignUp(name, email, password, confirm);
+        if (r.errorFor(ValidationResult.EMAIL) == null && !isUniversityEmail(email, domains)) {
+            r.addError(ValidationResult.EMAIL, "Use your university email (" + firstDomain(domains) + ")");
+        }
+        return r;
+    }
+
+    public static boolean isUniversityEmail(@Nullable String email, @Nullable String domains) {
+        if (domains == null || domains.trim().isEmpty()) return true;
+        String e = normalizeEmail(email);
+        int at = e.lastIndexOf('@');
+        if (at < 0) return false;
+        String host = e.substring(at + 1);
+        for (String d : domains.split(",")) {
+            String dom = d.trim().toLowerCase(java.util.Locale.ROOT);
+            if (dom.isEmpty()) continue;
+            if (host.equals(dom) || host.endsWith("." + dom)) return true;
+        }
+        return false;
+    }
+
+    private static String firstDomain(@Nullable String domains) {
+        if (domains == null) return "";
+        String[] parts = domains.split(",");
+        return parts.length == 0 ? "" : "@" + parts[0].trim();
+    }
+
     /** Staff access request = sign-up rules + a requestable role + department (+ optional staff id). */
     public static ValidationResult validateStaffRequest(@Nullable String name, @Nullable String email,
                                                         @Nullable String password, @Nullable String confirm,
                                                         @Nullable com.fyporbit.app.data.model.Role role,
                                                         @Nullable String department, @Nullable String staffId) {
-        ValidationResult r = validateSignUp(name, email, password, confirm);
+        ValidationResult r = validateSignUp(name, email, password, confirm,
+                com.fyporbit.app.BuildConfig.UNIVERSITY_EMAIL_DOMAINS);
         if (role == null || !role.isRequestableStaffRole()) {
             r.addError(STAFF_ROLE, "Choose Faculty, Supervisor or Committee");
         }

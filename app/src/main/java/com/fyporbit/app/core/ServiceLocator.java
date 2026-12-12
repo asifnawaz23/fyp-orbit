@@ -53,6 +53,14 @@ public final class ServiceLocator {
     private ArchiveRepository archiveRepository;
     private DefenseRepository defenseRepository;
     private com.fyporbit.app.data.repository.SupportRepository supportRepository;
+    private com.fyporbit.app.data.repository.NoticeRepository noticeRepository;
+
+    public synchronized com.fyporbit.app.data.repository.NoticeRepository noticeRepository() {
+        if (noticeRepository == null) {
+            noticeRepository = new com.fyporbit.app.data.repository.FirestoreNoticeRepository(FirebaseFirestore.getInstance());
+        }
+        return noticeRepository;
+    }
 
     private ServiceLocator(Context appContext) {
         sessionGuard = new SessionGuard(Clock.SYSTEM, BuildConfig.INACTIVITY_TIMEOUT_MS);

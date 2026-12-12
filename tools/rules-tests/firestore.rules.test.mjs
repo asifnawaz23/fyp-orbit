@@ -8,7 +8,7 @@ import {
   initializeTestEnvironment, assertSucceeds, assertFails,
 } from '@firebase/rules-unit-testing';
 import {
-  doc, getDoc, setDoc, updateDoc, writeBatch, runTransaction, serverTimestamp, collection, query, where, getDocs, arrayUnion, deleteDoc, Timestamp,
+  doc, getDoc, setDoc, updateDoc, writeBatch, runTransaction, serverTimestamp, collection, query, where, getDocs, arrayUnion, deleteDoc, Timestamp, deleteField,
 } from 'firebase/firestore';
 import { ref, uploadBytes, getBytes } from 'firebase/storage';
 
@@ -849,4 +849,94 @@ test('HELP to-do: supervisor adds, group fixes with a note, supervisor verifies 
   await assertSucceeds(helpStep(as('alice'), 'd1', { status: 'fixed', fixNote: 'Email now required' }));
   await assertSucceeds(helpStep(as('sup1'), 'd1', { status: 'resolved', resolvedAt: serverTimestamp(), reply: 'Good', replyByName: 'Dr. Usman Tariq' }));
   await assertFails(deleteDoc(doc(as('sup1'), 'groups/w1/support/d1')));
+});
+
+// ================= Usability round: university email, group changes, task edit, notices, Group Finder =================
+
+test('ACCOUNT only a university email can create a student profile; profile details are self-editable', async () => {
+  const gmail = env.authenticatedContext('zed', { email: 'zed@gmail.com' }).firestore();
+  await assertFails(setDoc(doc(gmail, 'users/zed'), { role: 'student', name: 'Zed Khan', email: 'zed@gmail.com',
+    skills: [], active: true, createdAt: serverTimestamp() }));
+  const uni = env.authenticatedContext('zee', { email: 'zee@example.edu' }).firestore();
+  await assertSucceeds(setDoc(doc(uni, 'users/zee'), { role: 'student', name: 'Zee Khan', email: 'zee@example.edu',
+    skills: [], active: true, createdAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(uni, 'users/zee'), { rollNumber: 'FA22-BSE-001', program: 'BSE 2022',
+    skills: ['Java', 'Firebase'], about: 'Android and backend' }));
+  await assertFails(updateDoc(doc(uni, 'users/zee'), { role: 'committee' }));
+});
+
+test('GROUP a member leaves, the leader removes and hands over; nobody else can, and not after a supervisor', async () => {
+  await createGroupBatch(as('alice'), 'alice', 'g1', 'ABC234');
+  await joinBatch(as('bob'), 'bob', 'ABC234');
+  await joinBatch(as('carol'), 'carol', 'ABC234');
+  const leave = (db, me) => {
+    const b = writeBatch(db);
+    b.update(doc(db, 'groups/g1'), { memberUids: ['alice', me === 'bob' ? 'carol' : 'bob'],
+      [`memberNames.${me}`]: deleteField(), updatedAt: serverTimestamp() });
+    b.update(doc(db, `users/${me}`), { groupId: null });
+    return b.commit();
+  };
+  await assertSucceeds(leave(as('bob'), 'bob'));
+  // the leader cannot leave without handing over; an outsider cannot remove anyone
+  await assertFails(updateDoc(doc(as('alice'), 'groups/g1'), { memberUids: ['carol'],
+    'memberNames.alice': deleteField(), updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(as('dan'), 'groups/g1'), { memberUids: ['alice'],
+    'memberNames.carol': deleteField(), updatedAt: serverTimestamp() }));
+  // hand over, then the new leader removes the old one
+  await assertFails(updateDoc(doc(as('carol'), 'groups/g1'), { leaderUid: 'carol', updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(as('alice'), 'groups/g1'), { leaderUid: 'carol', updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(as('carol'), 'groups/g1'), { memberUids: ['carol'],
+    'memberNames.alice': deleteField(), updatedAt: serverTimestamp() }));
+  // the removed student clears the stale link and can start again
+  await assertSucceeds(updateDoc(doc(as('alice'), 'users/alice'), { groupId: null }));
+  // once a supervisor is assigned, members are fixed
+  await workspaceGroup('w9');
+  await assertFails(updateDoc(doc(as('alice'), 'groups/w9'), { memberUids: ['alice'],
+    'memberNames.bob': deleteField(), updatedAt: serverTimestamp() }));
+});
+
+test('TASK the creator or supervisor edits details; others and approved tasks cannot; deadlines stay locked', async () => {
+  await workspaceGroup();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'groups/w1/tasks/t1'), newTask('alice', 'alice'));
+    await setDoc(doc(ctx.firestore(), 'groups/w1/tasks/t2'), newTask('alice', 'alice', { status: 'approved' }));
+  });
+  const edit = (db, tid, extra = {}) => updateDoc(doc(db, `groups/w1/tasks/${tid}`), { title: 'ER diagram v2',
+    description: 'Updated', assigneeUid: 'bob', assigneeName: 'Bilal Ahmed', updatedAt: serverTimestamp(), ...extra });
+  await assertSucceeds(edit(as('alice'), 't1'));
+  await assertSucceeds(edit(as('sup1'), 't1', { title: 'ER diagram v3' }));
+  await assertFails(edit(as('bob'), 't1', { title: 'Not my task' }));          // not the creator
+  await assertFails(edit(as('alice'), 't2'));                                     // approved
+  await assertFails(edit(as('alice'), 't1', { dueAt: Timestamp.fromMillis(Date.now() + 9 * DAY) }));
+  await assertFails(edit(as('alice'), 't1', { assigneeUid: 'carol', assigneeName: 'Chand Bibi' }));  // outsider
+});
+
+test('NOTICE group people notify each other; strangers cannot; only the owner reads and marks read', async () => {
+  await workspaceGroup();
+  const notice = (from, extra = {}) => ({ title: 'Approved: ER diagram', body: 'Good work', groupId: 'w1',
+    senderUid: from, senderName: PEOPLE[from].name, read: false, createdAt: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(as('sup1'), 'users/alice/notices/n1'), notice('sup1')));
+  await assertSucceeds(setDoc(doc(as('alice'), 'users/sup1/notices/n2'), notice('alice')));
+  await assertFails(setDoc(doc(as('carol'), 'users/alice/notices/n3'), notice('carol')));     // not in the group
+  await assertFails(setDoc(doc(as('sup1'), 'users/carol/notices/n4'), notice('sup1')));       // recipient outside
+  await assertFails(setDoc(doc(as('sup1'), 'users/alice/notices/n5'), notice('bob')));        // impersonation
+  await assertFails(getDoc(doc(as('bob'), 'users/alice/notices/n1')));
+  await assertSucceeds(getDoc(doc(as('alice'), 'users/alice/notices/n1')));
+  await assertSucceeds(updateDoc(doc(as('alice'), 'users/alice/notices/n1'), { read: true }));
+  await assertFails(updateDoc(doc(as('alice'), 'users/alice/notices/n1'), { title: 'changed' }));
+});
+
+test('FINDER students post one card each; staff cannot read; a member card needs no group', async () => {
+  await workspaceGroup();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await updateDoc(doc(ctx.firestore(), 'users/alice'), { groupId: 'w1' });
+  });
+  const card = (who, extra = {}) => ({ kind: 'member', name: PEOPLE[who].name, email: `${who}@example.edu`,
+    about: 'Android and ML, looking for a team', skills: ['Java'], groupName: null, updatedAt: serverTimestamp(), ...extra });
+  await assertSucceeds(setDoc(doc(as('carol'), 'teamPosts/carol'), card('carol')));
+  await assertFails(setDoc(doc(as('carol'), 'teamPosts/dan'), card('dan')));                  // someone else's card
+  await assertFails(setDoc(doc(as('alice'), 'teamPosts/alice'), card('alice')));              // alice has a group
+  await assertSucceeds(setDoc(doc(as('alice'), 'teamPosts/alice'), card('alice', { kind: 'team', groupName: 'Team Orbit' })));
+  await assertSucceeds(getDoc(doc(as('dan'), 'teamPosts/carol')));
+  await assertFails(getDoc(doc(as('sup1'), 'teamPosts/carol')));
 });

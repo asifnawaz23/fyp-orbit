@@ -150,6 +150,10 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.help.HelpDeskActivity" android:exported="false" />
+        <activity android:name=".ui.supervisor.ReviewInboxActivity" android:exported="false" />
+        <activity android:name=".ui.notice.NoticesActivity" android:exported="false" />
+        <activity android:name=".ui.group.GroupFinderActivity" android:exported="false" />
+        <activity android:name=".ui.profile.ProfileActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.plan.PlannerActivity" android:exported="false" />
         <activity android:name=".ui.grading.WorkloadActivity" android:exported="false" />
         <activity

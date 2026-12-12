@@ -46,6 +46,7 @@ public class FirebaseAuthRepository implements AuthRepository {
                     users.createStudentProfile(fbUser.getUid(), name, email, new Callback<User>() {
                         @Override
                         public void onSuccess(User value) {
+                            fbUser.sendEmailVerification();   // best effort; the dashboard can resend
                             callback.onSuccess(value);
                         }
 
@@ -107,6 +108,44 @@ public class FirebaseAuthRepository implements AuthRepository {
                     if (!error.isRetryable()) auth.signOut();
                     callback.onError(error);
                 });
+    }
+
+    @Override
+    public void sendPasswordReset(String email, Callback<Void> callback) {
+        auth.sendPasswordResetEmail(email)
+                .addOnSuccessListener(v -> callback.onSuccess(null))
+                .addOnFailureListener(e -> {
+                    AppError err = FirebaseErrorMapper.map(e);
+                    // unknown email: answer exactly like success (no account enumeration)
+                    if (err.getKind() == AppError.Kind.NETWORK || err.getKind() == AppError.Kind.TOO_MANY_REQUESTS) {
+                        callback.onError(err);
+                    } else {
+                        callback.onSuccess(null);
+                    }
+                });
+    }
+
+    @Override
+    public void sendEmailVerification(Callback<Void> callback) {
+        FirebaseUser u = auth.getCurrentUser();
+        if (u == null) {
+            callback.onError(new AppError(AppError.Kind.PROFILE, "Sign in first."));
+            return;
+        }
+        u.sendEmailVerification().addOnSuccessListener(v -> callback.onSuccess(null))
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
+    }
+
+    @Override
+    public void checkEmailVerified(Callback<Boolean> callback) {
+        FirebaseUser u = auth.getCurrentUser();
+        if (u == null) {
+            callback.onSuccess(false);
+            return;
+        }
+        u.reload().addOnSuccessListener(v -> callback.onSuccess(auth.getCurrentUser() != null
+                        && auth.getCurrentUser().isEmailVerified()))
+                .addOnFailureListener(e -> callback.onSuccess(u.isEmailVerified()));
     }
 
     @Override

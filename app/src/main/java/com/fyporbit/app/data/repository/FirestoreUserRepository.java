@@ -66,6 +66,27 @@ public class FirestoreUserRepository implements UserRepository {
     }
 
     @Override
+    public void loadProfileFields(String uid, Callback<Map<String, Object>> callback) {
+        db.collection(USERS).document(uid).get()
+                .addOnSuccessListener(d -> callback.onSuccess(d.getData() == null ? new HashMap<>() : d.getData()))
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
+    }
+
+    @Override
+    public void updateProfile(String uid, String name, String rollNumber, String program, java.util.List<String> skills,
+                              String about, Callback<Void> callback) {
+        Map<String, Object> u = new HashMap<>();
+        u.put("name", name.trim());
+        u.put("rollNumber", rollNumber.trim());
+        u.put("program", program.trim());
+        u.put("skills", skills);
+        u.put("about", about.trim());
+        db.collection(USERS).document(uid).update(u)
+                .addOnSuccessListener(v -> callback.onSuccess(null))
+                .addOnFailureListener(e -> callback.onError(FirebaseErrorMapper.map(e)));
+    }
+
+    @Override
     public void createStaffRequest(String uid, String name, String email, Role requestedRole, String department,
                                    String staffId, java.util.List<String> expertise, Callback<User> callback) {
         // Exactly the fields firestore.rules allow for a staff request. role is "pending":

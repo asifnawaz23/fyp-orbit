@@ -161,6 +161,19 @@
                         app:indicatorSize="26dp"
                         app:trackThickness="3dp" />
                 </FrameLayout>
+
+                <TextView
+                    android:id="@+id/forgotButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="4dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:text="@string/action_forgot_password"
+                    android:textColor="@color/orbit_cyan"
+                    android:textSize="14sp" />
             </LinearLayout>
         </com.fyporbit.app.ui.widget.TiltCardView>
 

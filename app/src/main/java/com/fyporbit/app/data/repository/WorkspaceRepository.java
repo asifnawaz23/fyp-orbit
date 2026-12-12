@@ -55,6 +55,10 @@ public interface WorkspaceRepository {
     void reviewTask(User supervisor, String groupId, String taskId, TaskStatus outcome, String remark,
                     Callback<Void> callback);
 
+    /** Creator or supervisor fixes title, description or assignee (deadlines move via extensions). */
+    void editTask(String groupId, String taskId, String title, String description, String assigneeUid,
+                  String assigneeName, Callback<Void> callback);
+
     void deleteOpenTask(String groupId, String taskId, Callback<Void> callback);
 
     void addMilestone(User supervisor, String groupId, String title, long dueAtMillis, Callback<Void> callback);

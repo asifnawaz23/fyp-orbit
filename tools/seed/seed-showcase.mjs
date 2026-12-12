@@ -41,6 +41,10 @@ async function ensureAccount(email, password) {
     j = await r.json();
   }
   if (!r.ok) throw new Error(`auth ${email}: ${JSON.stringify(j)}`);
+  await fetch(`${AUTH.replace('/v1', '/v1/projects/demo-fyp-orbit')}/accounts:update`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' },
+    body: JSON.stringify({ localId: j.localId, emailVerified: true }),
+  });
   return j.localId;
 }
 async function uidOf(email) {

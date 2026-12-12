@@ -166,16 +166,44 @@
                             android:textColor="@color/text_primary" />
                     </LinearLayout>
 
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/calendarButton"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
+                        android:minHeight="48dp"
+                        android:text="@string/action_add_calendar"
+                        android:textColor="@color/orbit_cyan" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/editButton"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
+                        android:minHeight="48dp"
+                        android:text="@string/action_edit"
+                        android:textColor="@color/orbit_cyan"
+                        android:visibility="gone" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/deleteButton"
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="0dp"
                         android:minHeight="48dp"
                         android:text="@string/action_delete_task"
                         android:textColor="@color/status_error"
                         android:visibility="gone" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.fyporbit.app.ui.widget.TiltCardView>
 
@@ -312,6 +340,19 @@
                             android:minLines="2"
                             android:textColor="@color/text_primary" />
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:scrollbars="none">
+
+                        <com.google.android.material.chip.ChipGroup
+                            android:id="@+id/quickRemarks"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:singleLine="true" />
+                    </HorizontalScrollView>
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/approveButton"

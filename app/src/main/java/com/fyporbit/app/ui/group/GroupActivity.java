@@ -69,6 +69,7 @@ public class GroupActivity extends SecureActivity {
         binding.joinButton.setOnClickListener(v ->
                 viewModel.joinGroup(Texts.of(binding.inviteInput.getText())));
         binding.copyCodeButton.setOnClickListener(v -> copyInvite());
+        binding.manageButton.setOnClickListener(v -> manageMembers());
         binding.shareCodeButton.setOnClickListener(v -> shareInvite());
 
         viewModel.getLoaded().observe(this, done -> {
@@ -172,6 +173,69 @@ public class GroupActivity extends SecureActivity {
             bar.show();
             viewModel.consumeAction();
         }
+    }
+
+    /** Leader: hand over leadership or remove someone. Member: leave (only before a supervisor). */
+    private void manageMembers() {
+        Group g = viewModel.getGroup().getValue();
+        User me = currentUser();
+        if (g == null || me == null) return;
+        com.fyporbit.app.data.repository.GroupRepository repo =
+                com.fyporbit.app.core.ServiceLocator.get(this).groupRepository();
+        if (!g.isLeader(me.getUid())) {
+            if (g.hasSupervisor()) {
+                Snackbar.make(binding.getRoot(), R.string.members_locked, Snackbar.LENGTH_LONG).show();
+                return;
+            }
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(getString(R.string.leave_q, g.getName()))
+                    .setMessage(R.string.leave_message)
+                    .setNegativeButton(R.string.action_cancel, null)
+                    .setPositiveButton(R.string.action_leave, (d, w) -> repo.leaveGroup(me, g.getId(), done(R.string.left_group)))
+                    .show();
+            return;
+        }
+        java.util.List<String> others = new java.util.ArrayList<>(g.getMemberUids());
+        others.remove(me.getUid());
+        if (others.isEmpty()) {
+            Snackbar.make(binding.getRoot(), R.string.members_none, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        String[] names = new String[others.size()];
+        for (int i = 0; i < names.length; i++) {
+            String n = g.getMemberNames().get(others.get(i));
+            names[i] = n == null ? "Member" : n;
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.action_manage_members)
+                .setItems(names, (d, which) -> {
+                    String uid = others.get(which);
+                    String[] options = g.hasSupervisor()
+                            ? new String[]{getString(R.string.action_make_leader)}
+                            : new String[]{getString(R.string.action_make_leader), getString(R.string.action_remove_member)};
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                            .setTitle(names[which])
+                            .setItems(options, (d2, opt) -> {
+                                if (opt == 0) repo.transferLeadership(me, g.getId(), uid, done(R.string.leader_changed));
+                                else repo.removeMember(me, g.getId(), uid, done(R.string.member_removed));
+                            })
+                            .show();
+                })
+                .show();
+    }
+
+    private com.fyporbit.app.core.Callback<Void> done(int message) {
+        return new com.fyporbit.app.core.Callback<Void>() {
+            @Override
+            public void onSuccess(Void value) {
+                Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(com.fyporbit.app.core.AppError error) {
+                Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+            }
+        };
     }
 
     private void copyInvite() {
