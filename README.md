@@ -122,7 +122,10 @@ Taken on a real budget phone (Infinix X625C, Android 9) with fictional data on t
 <details open>
 <summary><b>One-time setup</b></summary>
 
-1. Install **Android Studio** (it brings the Android SDK and `adb`) and **Node.js**.
+1. Install **Android Studio** (it brings the Android SDK and `adb`) and **Node.js**, then **open this folder once in
+   Android Studio** and let Gradle sync. That writes `local.properties` with your SDK path; without it a
+   command-line build stops with *"SDK location not found"*. (Or create `local.properties` yourself with one line:
+   `sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`.)
 2. On the phone: *Settings → About phone →* tap **Build number** 7 times, then turn on **USB debugging**.
 3. Install the Firebase tools once:
 ```powershell
@@ -154,6 +157,11 @@ foreach ($p in 9099,8080,9199) { & "$env:LOCALAPPDATA\Android\Sdk\platform-tools
 ```powershell
 .\gradlew.bat installDebug -PfypOrbit.emulatorHost=127.0.0.1
 ```
+**For the viva demo, use the fast build** (optimised like a release, about 4× smaller, opens in ~0.4 s on a budget phone):
+```powershell
+.\gradlew.bat installDemo -PfypOrbit.emulatorHost=127.0.0.1
+```
+The APK is `app/build/outputs/apk/demo/app-demo.apk`.
 On the Android Studio emulator, skip step 3 and the `-P` flag (it reaches the PC at `10.0.2.2`).
 The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 

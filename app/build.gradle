@@ -43,6 +43,16 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        // Fast build for the viva demo: optimised like release (not debuggable, R8), but still talks to
+        // the local Firebase emulators. Signed with the debug key, so it is not for the Play Store.
+        // Build: .\gradlew.bat assembleDemo   →  app/build/outputs/apk/demo/app-demo.apk
+        demo {
+            initWith release
+            buildConfigField 'boolean', 'USE_FIREBASE_EMULATOR', useEmulator
+            buildConfigField 'String', 'EMULATOR_HOST', "\"${emulatorHost}\""
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['release']
+        }
     }
 
     compileOptions {

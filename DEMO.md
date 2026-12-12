@@ -11,8 +11,8 @@ node tools/seed/seed-emulator.mjs
 ```powershell
 node tools/seed/seed-showcase.mjs
 ```
-USB phone: `adb reverse tcp:9099 tcp:9099; adb reverse tcp:8080 tcp:8080; adb reverse tcp:9199 tcp:9199`, then install
-`app/build/outputs/apk/debug/app-debug.apk` (or `.\gradlew.bat installDebug -PfypOrbit.emulatorHost=127.0.0.1`).
+USB phone: `adb reverse tcp:9099 tcp:9099; adb reverse tcp:8080 tcp:8080; adb reverse tcp:9199 tcp:9199`, then install the
+fast demo build: `.\gradlew.bat installDemo -PfypOrbit.emulatorHost=127.0.0.1` (APK: `app/build/outputs/apk/demo/app-demo.apk`).
 Accounts and password: `docs/DEMO_ACCOUNTS.md` and `tools/seed/seed-emulator.mjs` (`DEV_PASSWORD`). All data is fictional.
 
 | Time | Who | Do | Say |

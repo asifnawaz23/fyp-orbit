@@ -19,6 +19,7 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | Pixel 7 emulator (Android 16) | Login, P2, P3, P4, P5 (P2/P3 with their own supervisors) | **5/5 pass** (0 skipped) | 2026-12-08 |
 | Pixel 7 emulator (Android 16) | P6FlowTest | **1/1 pass** | 2026-12-08 |
 | Infinix X625C (Android 9) | Login, P2, P3, P4, P5, P6 (after the emulator restart) | **6/6 pass** (0 skipped, 2 m 32 s) | 2026-12-09 |
+| Infinix X625C (Android 9) | Login, P2–P6 + **UsabilityFlowTest** (leave, hand-over, remove, stale link cleared, task edit, outsider refused, notice delivered and marked read) | **7/7 pass** (0 skipped, 2 m 10 s) | 2026-12-12 |
 | Infinix X625C (Android 9) | all 6 | **Not valid: environment.** The Firebase CLI hosting the Auth and Storage emulators had stopped (Firestore kept running), so 5 tests failed with "UNKNOWN" at sign-in. **Re-run Pending** after restarting the emulators (see README → Setup) | 2026-12-08 |
 
 ### What the automated tests prove (selection)
@@ -51,7 +52,9 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | Chat link + photo, committee counts | Pixel 7 emulator | Done 2026-12-12 |
 | Revision diff card on a real v1 → v2 proposal | Infinix | Done 2026-12-12 (`docs/screenshots/19-proposal-diff.png`) |
 | Scrolling speed after the lite-motion pass | Infinix | Done 2026-12-12: median frame 81 ms → 34 ms; cold start 1.7–1.9 s |
-| Background phone notification after ~15 min | — | **Pending** (timing not observed) |
+| Background phone notification | Infinix | Done 2026-12-12: app sent to background 21:05:19, notification shown 21:19:02 (WorkManager, ~14 min) |
+| Fast demo build (`assembleDemo`, R8, not debuggable) | Infinix | Done 2026-12-12: 4 MB APK, cold start ~0.4 s, scroll median frame 12 ms, every student screen opened with no crash |
+| Fresh clone of the GitHub repo, build + unit tests | Laptop | Done 2026-12-12: builds once `local.properties` exists (README now says so); 130/130 unit tests |
 | Proposal PDF picked through the phone's file picker | — | **Pending** |
 | Two-device Jitsi call | — | **Pending** (needs two phones) |
 | QR attendance scanned with the real camera | — | **Pending** |
