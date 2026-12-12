@@ -6,7 +6,7 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 ## Automated
 | Suite | Command (project root unless noted) | Last result | Date |
 |---|---|---|---|
-| Unit tests (JVM) | `.\gradlew.bat testDebugUnitTest` | **130 / 130 pass** | 2026-12-09 |
+| Unit tests (JVM) | `.\gradlew.bat testDebugUnitTest` | **130 / 130 pass** | 2026-12-12 |
 | Firestore + Storage security rules | `cd tools\rules-tests; npm test` (starts its own emulator on ports 8180/9299) | **52 / 52 pass** | 2026-12-09 |
 | Lint | `.\gradlew.bat lintDebug` | **No issues** | 2026-12-09 |
 | Debug build | `.\gradlew.bat assembleDebug` | BUILD SUCCESSFUL → `app/build/outputs/apk/debug/app-debug.apk` | 2026-12-09 |
@@ -61,3 +61,12 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | Push notifications (FCM) | — | **Pending** (needs hosted Firebase + Cloud Functions) |
 | Second team member repeats setup + student → committee → supervisor flow from README | — | **Pending** (owner: a teammate) |
 | Hosted Firebase project (`google-services.json`) | — | **Pending** (owner decision: Blaze plan) |
+
+## Still to do by hand (needs people or hardware)
+| Check | How | Owner |
+|---|---|---|
+| Two-phone video call | Two phones signed in to the same group → Meetings → the live meeting → **Join video call** on both (needs internet) | team member with a second phone |
+| QR attendance with the real camera | Supervisor phone: open a live meeting → **Start attendance QR**; student phone: **Scan attendance QR** and point the camera at it; scan again → still one record | two phones |
+| Spoken Viva answer | WiFi on → Viva Coach → **Speak** → answer aloud → **Check my answer** | any student |
+| Hosted Firebase (examiners install on their own phone) | Create a free Firebase project, add `app/google-services.json`, deploy `firestore.rules`; file uploads need the Blaze plan | project owner |
+| A teammate repeats the README setup on their laptop | Follow README → *Run it on your phone* and the 5-minute flow in DEMO.md | team member |

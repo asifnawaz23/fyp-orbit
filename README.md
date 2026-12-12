@@ -9,7 +9,7 @@
   <br>
   <img src="https://img.shields.io/badge/unit%20tests-130%20pass-22c55e?style=flat-square" alt="130 unit tests">
   <img src="https://img.shields.io/badge/security%20rules%20tests-52%20pass-22c55e?style=flat-square" alt="52 rules tests">
-  <img src="https://img.shields.io/badge/device%20tests-6%2F6%20on%20phone-22c55e?style=flat-square" alt="6 device tests">
+  <img src="https://img.shields.io/badge/device%20tests-7%2F7%20on%20phone-22c55e?style=flat-square" alt="7 device tests">
   <img src="https://img.shields.io/badge/lint-clean-22c55e?style=flat-square" alt="lint clean">
   <img src="https://img.shields.io/badge/phases-P0%E2%86%92P7%20done-8b5cf6?style=flat-square" alt="P0 to P7">
 </p>
@@ -255,11 +255,11 @@ tools/rules-tests/  Firestore + Storage security rules tests (own emulator, neve
 |---|---|---|
 | Unit tests | `.\gradlew.bat testDebugUnitTest` | **130 / 130** |
 | Security rules | `cd tools\rules-tests; npm test` | **52 / 52** |
-| Device tests (phone) | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` | **6 / 6** on Infinix X625C |
+| Device tests (phone) | `.\gradlew.bat connectedDebugAndroidTest -PfypOrbit.emulatorHost=127.0.0.1` | **7 / 7** on Infinix X625C |
 | Lint | `.\gradlew.bat lintDebug` | **No issues** |
 
-Still pending (needs extra hardware or a hosted project): two-phone Jitsi call, camera QR scan, push notifications,
-a spoken Viva answer with internet, a teammate repeating the setup. Details and dates: [TEST_RESULTS.md](TEST_RESULTS.md).
+Still pending (needs a second phone, a person or a hosted project): two-phone video call, camera QR scan,
+a spoken Viva answer, hosted Firebase, a teammate repeating the setup. Steps for each are in TEST_RESULTS.md. Details and dates: [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ---
 

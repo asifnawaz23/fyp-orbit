@@ -78,6 +78,10 @@ Next work: restart the Firebase emulators and re-run the full device suite on th
 | 2026-12-12 | + | Revision diff checked on the Infinix: "Smart Attendance (one campus)" v1 → v2 shows "(one campus)" in green | Done | — |
 | 2026-12-12 | Perf | Re-measured on the Infinix after freeing space: cold start 1.7–1.9 s (then a 1 s splash, full 2.8 s only on first launch); dashboard scroll median frame 81 ms → 34 ms after caching the still aurora and the orbit as GPU layers and dropping the extra window background (GPU time per frame was the bottleneck: ~42 ms) | Done | Release build will be faster still |
 | 2026-12-12 | UX | Student dashboard 13 → 8 tiles (Help Desk + Planner inside Workspace, Ideas & Archive merged, Announcements inside Updates); supervisor 10 → 7 tiles ("My Groups") | Unit 130/130, lint clean, checked on the Infinix | — |
+| 2026-12-12 | Tests | Full device suite on the Infinix: 7/7 (new UsabilityFlowTest). The first run hit the same Firebase CLI crash as on 2026-12-08 (Auth/Storage stopped mid-run, "An unexpected error has occurred"); emulators restarted with --debug logging and the re-run passed with the emulators up | Done | If it happens again: restart the emulators (README → Troubleshooting) |
+| 2026-12-12 | Build | `demo` build type (release-like, R8, debug-signed, talks to the emulators): 4 MB, ~0.4 s cold start, 12 ms median frame on the Infinix | Done | — |
+| 2026-12-12 | Notify | Background phone notification observed after ~14 min (WorkManager) | Done | — |
+| 2026-12-12 | Setup | Fresh clone builds and passes 130 unit tests once `local.properties` exists; README now explains it | Done | Teammate repeat Pending |
 
 Last working screen: student Results & Badges on the Infinix (76/90 A-).
 First failing check: full device suite on the phone while the Auth/Storage emulators were down (environment, not code).
