@@ -57,10 +57,11 @@ public final class DashboardSignals {
             else if (x.getStatus() == TaskStatus.OPEN || x.getStatus() == TaskStatus.IN_PROGRESS
                     || x.getStatus() == TaskStatus.NEEDS_CHANGES) todo++;
         }
+        int fix = support == null ? 0 : SupportPolicy.openTodos(support);
         if (late > 0) out.put(Module.WORKSPACE, new Signal(late + " late", false, true));
+        else if (fix > 0) out.put(Module.WORKSPACE, new Signal(fix + " to fix", false, true));
         else if (todo > 0) out.put(Module.WORKSPACE, new Signal(todo + " to do", false, false));
         if (unreadChat > 0) out.put(Module.CHAT, new Signal(unreadChat > 99 ? "99+ new" : unreadChat + " new", false, false));
-        int fix = support == null ? 0 : SupportPolicy.openTodos(support);
         if (fix > 0) out.put(Module.HELP_DESK, new Signal(fix + " to fix", false, true));
         return out;
     }

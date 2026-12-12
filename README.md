@@ -75,9 +75,9 @@
 
 | Role | Main screens |
 |---|---|
-| 🎓 **Student** | Group & Proposal · Workspace · Chat · Meetings · Viva Coach · Help Desk · Auto Planner · Idea Lab · Results & Badges |
+| 🎓 **Student** (8 tiles) | Group & Proposal · Group Finder · Workspace (with Help Desk and Planner) · Viva Coach · Meetings · Chat · Ideas & Archive · Results & Badges |
 | 🧑‍⚖️ **Committee** | Review queue · Allocation · Pipeline · Similarity check · Matching · Defense panels · Grades |
-| 👩‍🏫 **Supervisor** | Assigned groups (by risk) · Task reviews · Milestones & remarks · Meetings with QR · Help Desk · Panels · Workload |
+| 👩‍🏫 **Supervisor** (7 tiles) | My Groups (by risk) · To Review · Late Work · Defense Panels · Workload · Expertise · Archive |
 | 📚 **Faculty** | Expertise & availability · Panels · Workload |
 | 🗂️ **Coordinator** | Staff requests · Defense schedule · Publish grades · Archive · Announcements · Staff workload |
 

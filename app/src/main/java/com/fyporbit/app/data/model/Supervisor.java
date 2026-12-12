@@ -55,13 +55,10 @@ public class Supervisor extends User {
     @Override
     public List<DashboardTile> getDashboardTiles() {
         return Arrays.asList(
-                DashboardTile.ready(Module.ASSIGNED_GROUPS, "Assigned Groups", "Your groups and their proposals", R.drawable.ic_tile_group),
+                DashboardTile.ready(Module.ASSIGNED_GROUPS, "My Groups", "Workspace, meetings, chat, charts", R.drawable.ic_tile_group),
                 DashboardTile.ready(Module.FACULTY_PROFILE, "Expertise", "Domains and availability", R.drawable.ic_tile_profile),
                 DashboardTile.ready(Module.TASKS, "To Review", "Submitted work from all groups", R.drawable.ic_tile_tasks),
                 DashboardTile.ready(Module.LATE_WORK, "Late Work", "Overdue tasks, all groups", R.drawable.ic_tile_calendar),
-                DashboardTile.ready(Module.SUPERVISOR_MEETINGS, "Meetings & Chat", "Open a group to host calls, QR attendance and chat", R.drawable.ic_tile_meeting),
-                DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Notices from the department", R.drawable.ic_tile_chat),
-                DashboardTile.ready(Module.CHARTS, "Analytics", "Live charts per group", R.drawable.ic_tile_chart),
                 DashboardTile.ready(Module.PANELS, "Defense Panels", "Enter rubric marks", R.drawable.ic_tile_grade),
                 DashboardTile.ready(Module.WORKLOAD, "Workload", "Groups and panels", R.drawable.ic_tile_calendar),
                 DashboardTile.ready(Module.ARCHIVE, "Project Archive", "Past projects you and others guided", R.drawable.ic_tile_archive));

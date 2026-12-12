@@ -38,6 +38,13 @@ public class NoticesActivity extends RecordListActivity {
     protected void startLoading() {
         User me = currentUser();
         if (me == null) return;
+        // department notices live here too, so there is one place for news
+        androidx.appcompat.widget.AppCompatButton notices = (androidx.appcompat.widget.AppCompatButton)
+                android.view.LayoutInflater.from(this).inflate(R.layout.header_action_button, null, false);
+        notices.setText(R.string.action_announcements);
+        notices.setOnClickListener(v -> startActivity(new android.content.Intent(this,
+                com.fyporbit.app.ui.announcements.AnnouncementsActivity.class)));
+        setHeader(notices);
         sub = ServiceLocator.get(this).noticeRepository().observe(me.getUid(), new Callback<List<Notice>>() {
             @Override
             public void onSuccess(List<Notice> list) {

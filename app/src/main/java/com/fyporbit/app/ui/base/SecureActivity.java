@@ -79,6 +79,7 @@ public abstract class SecureActivity extends AppCompatActivity {
         FrameLayout root = auroraRoot();
         root.addView(view, params);
         super.setContentView(root);
+        getWindow().setBackgroundDrawable(null);   // the aurora covers the screen: no extra full-screen fill
         Motion.makePressable(view);       // springy press on every button of the layout
     }
 

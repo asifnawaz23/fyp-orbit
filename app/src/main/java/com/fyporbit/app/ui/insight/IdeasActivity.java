@@ -66,6 +66,13 @@ public class IdeasActivity extends InsightScreenActivity {
     protected void startLoading() {
         form = FormIdeasBinding.inflate(LayoutInflater.from(this));
         setTop(form.getRoot());
+        // Ideas & Archive share one dashboard tile: the archive is one tap away
+        android.view.ViewGroup formBody = (android.view.ViewGroup) ((android.view.ViewGroup) form.getRoot()).getChildAt(0);
+        androidx.appcompat.widget.AppCompatButton archiveButton = (androidx.appcompat.widget.AppCompatButton)
+                LayoutInflater.from(this).inflate(R.layout.header_action_button, formBody, false);
+        archiveButton.setText(R.string.action_browse_archive);
+        archiveButton.setOnClickListener(v -> startActivity(new android.content.Intent(this, ArchiveActivity.class)));
+        formBody.addView(archiveButton, 0);
         User me = currentUser();
         if (me instanceof Student) form.skillsInput.setText(String.join(", ", ((Student) me).getSkills()));
         List<String> domains = new ArrayList<>();

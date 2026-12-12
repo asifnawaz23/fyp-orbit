@@ -623,7 +623,7 @@ staff access.</string>
     <string name="tile_t_finder">Group Finder</string>
     <string name="tile_s_finder">Find a team or a teammate</string>
     <string name="tile_t_workspace">Workspace</string>
-    <string name="tile_s_workspace">Tasks, milestones and live progress</string>
+    <string name="tile_s_workspace">Tasks, Help Desk and Planner</string>
     <string name="tile_t_viva">Viva Coach</string>
     <string name="tile_s_viva">Practise your viva, by voice</string>
     <string name="tile_t_help">Help Desk</string>
@@ -634,8 +634,8 @@ staff access.</string>
     <string name="tile_s_meetings">Join calls and check in by QR</string>
     <string name="tile_t_chat">Group Chat</string>
     <string name="tile_s_chat">Talk with members and supervisor</string>
-    <string name="tile_t_ideas">Idea Lab</string>
-    <string name="tile_s_ideas">Check your idea, get starter ideas</string>
+    <string name="tile_t_ideas">Ideas &amp; Archive</string>
+    <string name="tile_s_ideas">Check your idea, past projects</string>
     <string name="tile_t_archive">Project Archive</string>
     <string name="tile_s_archive">Past projects by year and tech</string>
     <string name="tile_t_announcements">Announcements</string>
@@ -645,4 +645,6 @@ staff access.</string>
     <string name="greet_morning">Good morning</string>
     <string name="greet_afternoon">Good afternoon</string>
     <string name="greet_evening">Good evening</string>
+    <string name="action_browse_archive">Browse past projects</string>
+    <string name="action_announcements">Department announcements</string>
 </resources>

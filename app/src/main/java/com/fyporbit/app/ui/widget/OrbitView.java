@@ -90,6 +90,9 @@ public class OrbitView extends View {
         int count = a.getInt(R.styleable.OrbitView_particleCount, 1400);
         if (MotionPrefs.lite(context)) count = Math.max(300, count / 3);   // modest phones: fewer particles
         frameDelay = MotionPrefs.lite(context) ? 50L : 0L;
+        // cache the ring as a GPU texture: while it holds still (scrolling) frames reuse it instead of
+        // re-rendering hundreds of round points
+        if (MotionPrefs.lite(context)) setLayerType(LAYER_TYPE_HARDWARE, null);
         a.recycle();
 
         particleColor = ContextCompat.getColor(context, R.color.particle);

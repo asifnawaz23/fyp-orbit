@@ -54,15 +54,11 @@ public class Student extends User {
         return Arrays.asList(
                 DashboardTile.ready(Module.GROUP_AND_PROPOSAL, "Group & Proposal", "Create or join, submit and revise", R.drawable.ic_tile_group),
                 DashboardTile.ready(Module.GROUP_FINDER, "Group Finder", "Find a team or a teammate", R.drawable.ic_tile_group),
-                DashboardTile.ready(Module.WORKSPACE, "Workspace", "Tasks, milestones and live progress", R.drawable.ic_tile_tasks),
+                DashboardTile.ready(Module.WORKSPACE, "Workspace", "Tasks, Help Desk and Planner", R.drawable.ic_tile_tasks),
                 DashboardTile.ready(Module.VIVA, "Viva Coach", "Practise your viva, by voice", R.drawable.ic_tile_ai),
-                DashboardTile.ready(Module.HELP_DESK, "Help Desk", "Stuck? Need time? To-dos", R.drawable.ic_tile_chat),
-                DashboardTile.ready(Module.PLANNER, "Auto Planner", "Roadmap to your defense", R.drawable.ic_tile_calendar),
                 DashboardTile.ready(Module.MEETINGS, "Meetings", "Join calls and check in by QR", R.drawable.ic_tile_meeting),
                 DashboardTile.ready(Module.CHAT, "Group Chat", "Talk with members and supervisor", R.drawable.ic_tile_chat),
-                DashboardTile.ready(Module.IDEAS, "Idea Lab", "Check your idea, get starter ideas", R.drawable.ic_tile_ai),
-                DashboardTile.ready(Module.ARCHIVE, "Project Archive", "Past projects by year and tech", R.drawable.ic_tile_archive),
-                DashboardTile.ready(Module.ANNOUNCEMENTS, "Announcements", "Notices from the department", R.drawable.ic_tile_calendar),
+                DashboardTile.ready(Module.IDEAS, "Ideas & Archive", "Check your idea, past projects", R.drawable.ic_tile_archive),
                 DashboardTile.ready(Module.RESULTS, "Results & Badges", "Result, readiness and badges", R.drawable.ic_tile_grade));
     }
 }

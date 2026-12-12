@@ -50,7 +50,7 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | Usability round (forgot password, counts, bell, Group Finder, supervisor inbox, quick remarks, Updates) | Infinix | Done 2026-12-12 |
 | Chat link + photo, committee counts | Pixel 7 emulator | Done 2026-12-12 |
 | Revision diff card on a real v1 → v2 proposal | Infinix | Done 2026-12-12 (`docs/screenshots/revision-diff.png`) |
-| Scrolling speed after the lite-motion pass | Infinix | **Pending** (phone storage full; app could not be reinstalled) |
+| Scrolling speed after the lite-motion pass | Infinix | Done 2026-12-12: median frame 81 ms → 34 ms; cold start 1.7–1.9 s |
 | Background phone notification after ~15 min | — | **Pending** (timing not observed) |
 | Proposal PDF picked through the phone's file picker | — | **Pending** |
 | Two-device Jitsi call | — | **Pending** (needs two phones) |
