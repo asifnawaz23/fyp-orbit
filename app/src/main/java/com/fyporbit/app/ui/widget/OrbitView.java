@@ -88,6 +88,8 @@ public class OrbitView extends View {
         boolean showStudent = a.getBoolean(R.styleable.OrbitView_showStudent, true);
         showStages = a.getBoolean(R.styleable.OrbitView_showStages, true);
         int count = a.getInt(R.styleable.OrbitView_particleCount, 1400);
+        if (MotionPrefs.lite(context)) count = Math.max(300, count / 3);   // modest phones: fewer particles
+        frameDelay = MotionPrefs.lite(context) ? 50L : 0L;
         a.recycle();
 
         particleColor = ContextCompat.getColor(context, R.color.particle);
@@ -140,10 +142,44 @@ public class OrbitView extends View {
         ringRadius = Math.min(w * 0.36f, h * 0.40f) * scale;
     }
 
+    private long frameDelay;
+    private final android.graphics.Rect visible = new android.graphics.Rect();
+    private boolean parked;
+    /** Scrolled back into view: start drawing again. */
+    private long lastScroll;
+    private final android.view.ViewTreeObserver.OnScrollChangedListener onScroll = () -> {
+        lastScroll = android.os.SystemClock.uptimeMillis();
+        if (parked && getLocalVisibleRect(visible)) {
+            parked = false;
+            invalidate();
+        }
+    };
+
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        getViewTreeObserver().addOnScrollChangedListener(onScroll);
         if (animate) postInvalidateOnAnimation();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnScrollChangedListener(onScroll);
+        super.onDetachedFromWindow();
+    }
+
+    /** Next frame only while some of the ring is on screen (no work when scrolled away). */
+    private void scheduleNextFrame() {
+        if (!animate || !isShown()) return;
+        if (!getLocalVisibleRect(visible)) {
+            parked = true;
+            return;
+        }
+        // while the page is being scrolled the orbit holds still, so scrolling gets the GPU
+        long sinceScroll = android.os.SystemClock.uptimeMillis() - lastScroll;
+        if (sinceScroll < 350) postInvalidateDelayed(350 - sinceScroll);
+        else if (frameDelay > 0) postInvalidateDelayed(frameDelay);
+        else postInvalidateOnAnimation();
     }
 
     @Override
@@ -193,7 +229,7 @@ public class OrbitView extends View {
         }
 
         if (showStages) drawStages(canvas, cosT);
-        if (animate && isShown()) postInvalidateOnAnimation();
+        scheduleNextFrame();
     }
 
     /** Stage names around the ring like the numbers on a dial. */

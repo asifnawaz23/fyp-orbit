@@ -49,7 +49,8 @@ against a hosted Firebase project. Dates are when the check was last run. The de
 | Viva Coach spoken answer | Infinix | **Pending**: the Speak button opens Google speech, which needs internet (phone was offline) and a person speaking |
 | Usability round (forgot password, counts, bell, Group Finder, supervisor inbox, quick remarks, Updates) | Infinix | Done 2026-12-12 |
 | Chat link + photo, committee counts | Pixel 7 emulator | Done 2026-12-12 |
-| Revision diff card on a real v1 → v2 proposal | — | **Pending** (unit tested) |
+| Revision diff card on a real v1 → v2 proposal | Infinix | Done 2026-12-12 (`docs/screenshots/revision-diff.png`) |
+| Scrolling speed after the lite-motion pass | Infinix | **Pending** (phone storage full; app could not be reinstalled) |
 | Background phone notification after ~15 min | — | **Pending** (timing not observed) |
 | Proposal PDF picked through the phone's file picker | — | **Pending** |
 | Two-device Jitsi call | — | **Pending** (needs two phones) |

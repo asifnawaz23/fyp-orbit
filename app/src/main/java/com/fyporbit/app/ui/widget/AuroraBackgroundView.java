@@ -25,7 +25,7 @@ import com.fyporbit.app.R;
  */
 public class AuroraBackgroundView extends View {
 
-    private static final long FRAME_MS = 33L;            // ~30 fps is plenty for a slow drift
+    private static final long FRAME_MS = 50L;            // ~20 fps is plenty for a 20-40 s drift
     private static final int BLOBS = 4;
     // per blob: x-speed, y-speed, phase, radius as a share of the larger screen side
     private static final float[] SPEED_X = {0.00028f, 0.00020f, 0.00032f, 0.00016f};   // ~20-40 s cycles
@@ -66,8 +66,12 @@ public class AuroraBackgroundView extends View {
         colors[2] = ContextCompat.getColor(context, R.color.aurora_3);
         colors[3] = ContextCompat.getColor(context, R.color.aurora_4);
         for (int i = 0; i < BLOBS; i++) paints[i] = new Paint(Paint.ANTI_ALIAS_FLAG);
-        animate = MotionPrefs.animationsEnabled(context);
+        // still on modest phones: a full-screen moving gradient is the most expensive thing to draw
+        animate = MotionPrefs.animationsEnabled(context) && !MotionPrefs.lite(context);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        // A still aurora is drawn once into a GPU layer and then reused as one texture every frame,
+        // instead of re-filling four screen-sized gradients while the page scrolls.
+        if (!animate) setLayerType(LAYER_TYPE_HARDWARE, null);
     }
 
     @Override

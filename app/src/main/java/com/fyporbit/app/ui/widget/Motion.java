@@ -92,7 +92,8 @@ public final class Motion {
             LinearGradient shader = new LinearGradient(0, 0, width, 0, colors, null, Shader.TileMode.MIRROR);
             text.getPaint().setShader(shader);
             text.invalidate();
-            if (!MotionPrefs.animationsEnabled(text.getContext())) return;
+            // modest phones keep the gradient but not the endless redraw
+            if (!MotionPrefs.animationsEnabled(text.getContext()) || MotionPrefs.lite(text.getContext())) return;
             Matrix matrix = new Matrix();
             ValueAnimator flow = ValueAnimator.ofFloat(0f, 2f * width);
             flow.setDuration(5200);

@@ -36,6 +36,7 @@ import com.fyporbit.app.ui.widget.MotionPrefs;
 public class WelcomeActivity extends SecureActivity {
 
     private static final long SHOW_MILLIS = 2800L;
+    private static final long RETURN_MILLIS = 1000L;
     private static final String EXTRA_ROUTE = "com.fyporbit.app.ROUTE";
     private static final String EXTRA_FORWARD = "com.fyporbit.app.FORWARD";
 
@@ -138,7 +139,11 @@ public class WelcomeActivity extends SecureActivity {
     private void startIntro() {
         if (binding == null) return;
         boolean motion = MotionPrefs.animationsEnabled(this);
-        long wait = motion ? SHOW_MILLIS : 600L;
+        // full intro on the very first launch, a short one afterwards (the app should feel quick)
+        android.content.SharedPreferences prefs = getSharedPreferences("welcome", MODE_PRIVATE);
+        boolean first = !prefs.getBoolean("seen", false);
+        if (first) prefs.edit().putBoolean("seen", true).apply();
+        long wait = !motion ? 600L : first ? SHOW_MILLIS : RETURN_MILLIS;
         if (motion) {
             Motion.flyIn(binding.headline, 150);
             Motion.flowingGradientText(binding.headline, getColor(R.color.grad_start), getColor(R.color.grad_mid), getColor(R.color.orbit_cyan));

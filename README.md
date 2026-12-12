@@ -106,6 +106,10 @@ All screens use fictional data on the local Firebase emulator.
 |:---:|:---:|:---:|:---:|:---:|
 | <img src="docs/screenshots/supervisor-counts.png" width="160"> | <img src="docs/screenshots/review-inbox.png" width="160"> | <img src="docs/screenshots/quick-remarks.png" width="160"> | <img src="docs/screenshots/updates.png" width="160"> | <img src="docs/screenshots/chat-photo-link.png" width="160"> |
 
+| Committee: what changed v1 to v2 |
+|:---:|
+| <img src="docs/screenshots/revision-diff.png" width="200"> |
+
 ### Defense and grades
 | Defense schedule | Grade sheet | Grades & reports | Results | Readiness & badges |
 |:---:|:---:|:---:|:---:|:---:|
